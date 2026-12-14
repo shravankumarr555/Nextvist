@@ -6,16 +6,19 @@ export function getLanOrigin(port = 3000): string | null {
     return configured;
   }
 
-  const nets = os.networkInterfaces();
   const candidates: string[] = [];
-
-  for (const ifaceList of Object.values(nets)) {
-    if (!ifaceList) continue;
-    for (const iface of ifaceList) {
-      if (iface.family === "IPv4" && !iface.internal) {
-        candidates.push(iface.address);
+  try {
+    const nets = os.networkInterfaces();
+    for (const ifaceList of Object.values(nets)) {
+      if (!ifaceList) continue;
+      for (const iface of ifaceList) {
+        if (iface.family === "IPv4" && !iface.internal) {
+          candidates.push(iface.address);
+        }
       }
     }
+  } catch {
+    return null;
   }
 
   // Prefer common private LAN ranges (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
