@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { JoinPassClient } from "@/components/JoinPassClient";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { getWalletPass, isMockWalletMode } from "@/lib/wallet-api";
+import type {
+  CustomerPass,
+  LoyaltyProgram,
+  Merchant,
+  WalletPassResult,
+} from "@/types/loyalty";
+
+export const metadata: Metadata = {
+  title: "NextVisit — Your Digital Loyalty Card",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function JoinProgramPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ programId: string }>;
+  searchParams: Promise<{ passId?: string }>;
+}) {
+  const { programId } = await params;
+  const { passId } = await searchParams;
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8">
+          <h1 className="text-xl font-bold text-zinc-950">
+            Supabase not configured
+          </h1>
+          <p className="mt-2 text-sm text-zinc-600">
+            Configure `.env.local` to load this loyalty program.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const dbClient = isSupabaseAdminConfigured()
+    ? createAdminClient()
+    : await createClient();
+
+  const { data: programRow } = await dbClient
+    .from("loyalty_programs")
+    .select("*, merchants(*)")
+    .eq("id", programId)
+    .maybeSingle();
+
+  if (!programRow || !programRow.merchants) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8 shadow-xs">
+          <h1 className="text-xl font-bold text-zinc-950">
+            Loyalty program not found
+          </h1>
+          <p className="mt-2 text-sm text-zinc-600">
+            This QR code may be outdated or the shop has not launched yet.
+          </p>
+          <Link
+            href="/"
+            className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Go home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const merchant = (
+    Array.isArray(programRow.merchants)
+      ? programRow.merchants[0]
+      : programRow.merchants
+  ) as Merchant;
+
+  const program: LoyaltyProgram = {
+    id: programRow.id,
+    merchant_id: programRow.merchant_id,
+    stamps_required: programRow.stamps_required,
+    reward_title: programRow.reward_title,
+    created_at: programRow.created_at,
+  };
+
+  let initialPass: CustomerPass | null = null;
+  let initialWallet: WalletPassResult | null = null;
+  if (passId) {
+    const { data: existingPass } = await dbClient
+      .from("customer_passes")
+      .select("*")
+      .eq("id", passId)
+      .eq("program_id", program.id)
+      .maybeSingle<CustomerPass>();
+    initialPass = existingPass ?? null;
+    if (initialPass) {
+      initialWallet = await getWalletPass(
+        initialPass.wallet_pass_id,
+        initialPass.id
+      );
+    }
+  }
+
+  return (
+    <JoinPassClient
+      merchant={merchant}
+      program={program}
+      initialPass={initialPass}
+      initialWallet={initialWallet}
+      mockWalletMode={isMockWalletMode()}
+    />
+  );
+}

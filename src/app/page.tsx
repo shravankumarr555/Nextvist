@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { Navbar } from "@/components/Navbar";
+import { HomeFuturisticClient } from "@/components/HomeFuturisticClient";
+
+export default function HomePage() {
+  return (
+    <div className="min-h-screen flex flex-col bg-[#06080F] text-white">
+      <Navbar variant="dark" />
+
+      <main className="flex-1">
+        <HomeFuturisticClient />
+      </main>
+
+      <footer className="border-t border-white/10 bg-[#06080F] py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-400 sm:flex-row sm:px-6">
+          <span>NextVisit — Digital loyalty cards in two minutes</span>
+          <div className="flex items-center gap-5">
+            <Link href="/start" className="transition-colors hover:text-white">
+              Create card
+            </Link>
+            <Link
+              href="/dashboard"
+              className="transition-colors hover:text-white"
+            >
+              Merchant dashboard
+            </Link>
+            <Link href="/scan" className="transition-colors hover:text-white">
+              Staff scanner
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Navbar } from "@/components/Navbar";
+import { LoginClient } from "@/components/LoginClient";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "NextVisit — Log in",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
+  const nextPath = params.next || "/dashboard";
+  const supabaseConfigured = isSupabaseConfigured();
+
+  if (supabaseConfigured) {
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        redirect(nextPath);
+      }
+    } catch {
+      // Allow rendering login form if session check errors
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
+      <Navbar />
+      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
+        <LoginClient
+          nextPath={nextPath}
+          supabaseConfigured={supabaseConfigured}
+        />
+      </main>
+    </div>
+  );
+}

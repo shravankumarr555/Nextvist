@@ -1,0 +1,126 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { getMemberCode } from "@/lib/colors";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function GET(request: Request) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Supabase environment variables are not configured." },
+      { status: 500 }
+    );
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const rawQuery = searchParams.get("q")?.trim() ?? "";
+
+    if (!rawQuery) {
+      return NextResponse.json(
+        { error: "Pass ID, member code, or phone number is required." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
+
+    // Fetch all loyalty programs owned by this merchant
+    const { data: programs, error: progError } = await dbClient
+      .from("loyalty_programs")
+      .select("*, merchants(*)")
+      .eq("merchant_id", user.id);
+
+    if (progError || !programs || programs.length === 0) {
+      return NextResponse.json(
+        { error: "No loyalty program found for your account." },
+        { status: 404 }
+      );
+    }
+
+    const programIds = programs.map((p) => p.id);
+
+    // Normalize scanned QR payload (supports plain UUID, nextvisit://pass/<uuid>, or fourthvisit://pass/<uuid>)
+    const normalizedId = rawQuery
+      .replace(/^(?:nextvisit|fourthvisit):\/\/pass\//i, "")
+      .trim();
+
+    let matchedPass = null;
+
+    if (UUID_REGEX.test(normalizedId)) {
+      const { data } = await dbClient
+        .from("customer_passes")
+        .select("*")
+        .eq("id", normalizedId)
+        .in("program_id", programIds)
+        .maybeSingle();
+      matchedPass = data;
+    }
+
+    if (!matchedPass) {
+      const { data: candidatePasses } = await dbClient
+        .from("customer_passes")
+        .select("*")
+        .in("program_id", programIds)
+        .order("created_at", { ascending: false })
+        .limit(200);
+
+      if (candidatePasses) {
+        const cleanQuery = rawQuery.replace(/\s+/g, "").toLowerCase();
+        matchedPass =
+          candidatePasses.find((p) => {
+            const codeMatch =
+              getMemberCode(p.id).toLowerCase() === cleanQuery;
+            const phoneDigits = p.customer_phone.replace(/\D/g, "");
+            const queryDigits = rawQuery.replace(/\D/g, "");
+            const phoneMatch =
+              queryDigits.length >= 4 && phoneDigits.includes(queryDigits);
+            const nameMatch =
+              p.customer_name.toLowerCase() === rawQuery.toLowerCase();
+            return codeMatch || phoneMatch || nameMatch;
+          }) ?? null;
+      }
+    }
+
+    if (!matchedPass) {
+      return NextResponse.json(
+        { error: "No matching customer pass found for your shop." },
+        { status: 404 }
+      );
+    }
+
+    const program = programs.find((p) => p.id === matchedPass.program_id)!;
+    const merchant = Array.isArray(program.merchants)
+      ? program.merchants[0]
+      : program.merchants;
+
+    const passRedemptions =
+      (user.user_metadata?.pass_redemptions as Record<string, number> | undefined) ??
+      {};
+
+    return NextResponse.json({
+      pass: matchedPass,
+      program,
+      merchant,
+      redeemedCount: passRedemptions[matchedPass.id] ?? 0,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
