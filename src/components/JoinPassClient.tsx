@@ -1,0 +1,497 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  CheckCircle2,
+  Loader2,
+  RefreshCw,
+  Smartphone,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
+import type {
+  CustomerPass,
+  LoyaltyProgram,
+  Merchant,
+  WalletPassResult,
+} from "@/types/loyalty";
+import { getContrastTextColor, getMemberCode, normalizeHex } from "@/lib/colors";
+import { WalletPassMockup } from "./WalletPassMockup";
+
+interface JoinPassClientProps {
+  merchant: Merchant;
+  program: LoyaltyProgram;
+  initialPass: CustomerPass | null;
+  initialWallet: WalletPassResult | null;
+  mockWalletMode: boolean;
+}
+
+function downloadBase64Pkpass(base64Data: string, fileName: string) {
+  const cleaned = base64Data.replace(
+    /^data:application\/vnd\.apple\.pkpass;base64,/i,
+    ""
+  );
+  const binaryString = atob(cleaned);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], { type: "application/vnd.apple.pkpass" });
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+}
+
+export function JoinPassClient({
+  merchant,
+  program,
+  initialPass,
+  initialWallet,
+  mockWalletMode,
+}: JoinPassClientProps) {
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [pass, setPass] = useState<CustomerPass | null>(initialPass);
+  const [wallet, setWallet] = useState<WalletPassResult | null>(
+    initialWallet ??
+      (initialPass
+        ? {
+            walletPassId:
+              initialPass.wallet_pass_id ||
+              `mock_pass_${initialPass.id.replace(/-/g, "").slice(0, 12)}`,
+            serialNumber:
+              initialPass.wallet_pass_id ||
+              `mock_pass_${initialPass.id.replace(/-/g, "").slice(0, 12)}`,
+            appleWalletUrl: `#mock-apple-wallet-${initialPass.id}`,
+            googleWalletUrl: `#mock-google-wallet-${initialPass.id}`,
+            googleSaveUrl: `#mock-google-wallet-${initialPass.id}`,
+            applePass: null,
+            shareUrl: `#mock-share-${initialPass.id}`,
+            isMock: mockWalletMode,
+            provider: mockWalletMode ? "mock" : "walletwallet",
+            updatedAt: initialPass.created_at,
+          }
+        : null)
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [walletNotice, setWalletNotice] = useState<string | null>(null);
+
+  const brandBg = normalizeHex(merchant.brand_color);
+  const brandFg = getContrastTextColor(brandBg);
+  const storageKey = `nextvisit_pass_${program.id}`;
+  const legacyStorageKey = `fourthvisit_pass_${program.id}`;
+
+  useEffect(() => {
+    if (pass) {
+      try {
+        localStorage.setItem(storageKey, pass.id);
+        if (wallet && !wallet.isMock && (wallet.googleSaveUrl || wallet.shareUrl || wallet.applePass)) {
+          localStorage.setItem(
+            `nextvisit_wallet_${pass.id}`,
+            JSON.stringify(wallet)
+          );
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
+    try {
+      const savedPassId =
+        localStorage.getItem(storageKey) ??
+        localStorage.getItem(legacyStorageKey);
+      if (!savedPassId) return;
+
+      void fetch(`/api/passes/${encodeURIComponent(savedPassId)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            data: { pass?: CustomerPass; wallet?: WalletPassResult } | null
+          ) => {
+            if (data?.pass && data.pass.program_id === program.id) {
+              setPass(data.pass);
+              let cachedWallet: WalletPassResult | null = null;
+              try {
+                const rawCached = localStorage.getItem(
+                  `nextvisit_wallet_${data.pass.id}`
+                );
+                if (rawCached) {
+                  cachedWallet = JSON.parse(rawCached) as WalletPassResult;
+                }
+              } catch {
+                cachedWallet = null;
+              }
+
+              const serverWallet = data.wallet ?? null;
+              setWallet(
+                serverWallet &&
+                  (serverWallet.googleSaveUrl ||
+                    serverWallet.applePass ||
+                    serverWallet.shareUrl ||
+                    serverWallet.isMock)
+                  ? {
+                      ...serverWallet,
+                      googleSaveUrl:
+                        serverWallet.googleSaveUrl ||
+                        cachedWallet?.googleSaveUrl ||
+                        "",
+                      googleWalletUrl:
+                        serverWallet.googleWalletUrl ||
+                        cachedWallet?.googleWalletUrl ||
+                        "",
+                      applePass:
+                        serverWallet.applePass ||
+                        cachedWallet?.applePass ||
+                        null,
+                      shareUrl:
+                        serverWallet.shareUrl || cachedWallet?.shareUrl || "",
+                    }
+                  : cachedWallet ?? {
+                      walletPassId:
+                        data.pass.wallet_pass_id ||
+                        `mock_pass_${data.pass.id.replace(/-/g, "").slice(0, 12)}`,
+                      serialNumber:
+                        data.pass.wallet_pass_id ||
+                        `mock_pass_${data.pass.id.replace(/-/g, "").slice(0, 12)}`,
+                      appleWalletUrl: `#mock-apple-wallet-${data.pass.id}`,
+                      googleWalletUrl: `#mock-google-wallet-${data.pass.id}`,
+                      googleSaveUrl: `#mock-google-wallet-${data.pass.id}`,
+                      applePass: null,
+                      shareUrl: `#mock-share-${data.pass.id}`,
+                      isMock: mockWalletMode,
+                      provider: mockWalletMode ? "mock" : "walletwallet",
+                      updatedAt: data.pass.created_at,
+                    }
+              );
+            }
+          }
+        )
+        .catch(() => {});
+    } catch {
+      // Ignore storage errors
+    }
+  }, [pass, wallet, program.id, storageKey, legacyStorageKey, mockWalletMode]);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+    setWalletNotice(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch("/api/passes/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          programId: program.id,
+          customerName: customerName.trim(),
+          customerPhone: customerPhone.trim(),
+        }),
+      });
+
+      const data = (await res.json()) as {
+        error?: string;
+        pass?: CustomerPass;
+        wallet?: WalletPassResult;
+      };
+
+      if (!res.ok || !data.pass) {
+        throw new Error(data.error || "Could not create your loyalty pass.");
+      }
+
+      setPass(data.pass);
+      setWallet(data.wallet ?? null);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("passId", data.pass.id);
+      window.history.replaceState({}, "", url.toString());
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Failed to join loyalty program."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRefreshPass() {
+    if (!pass) return;
+    setIsRefreshing(true);
+    try {
+      const res = await fetch(`/api/passes/${encodeURIComponent(pass.id)}`);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          pass?: CustomerPass;
+          wallet?: WalletPassResult;
+        };
+        if (data.pass) {
+          setPass(data.pass);
+        }
+        if (data.wallet) {
+          setWallet((prev) => ({
+            ...data.wallet!,
+            googleSaveUrl:
+              data.wallet!.googleSaveUrl || prev?.googleSaveUrl || "",
+            googleWalletUrl:
+              data.wallet!.googleWalletUrl || prev?.googleWalletUrl || "",
+            applePass: data.wallet!.applePass || prev?.applePass || null,
+            shareUrl: data.wallet!.shareUrl || prev?.shareUrl || "",
+          }));
+        }
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
+
+  function handleWalletClick(platform: "apple" | "google") {
+    if (!wallet || !pass) return;
+    setWalletNotice(null);
+
+    if (wallet.isMock) {
+      setWalletNotice(
+        `${
+          platform === "apple" ? "Apple Wallet (.pkpass)" : "Google Wallet"
+        } pass generated in MOCK_WALLET_MODE (ID: ${
+          wallet.serialNumber || wallet.walletPassId
+        }). Show this QR code at the register, or set MOCK_WALLET_MODE=false and WALLET_API_KEY in .env.local for live WalletWallet passes.`
+      );
+      return;
+    }
+
+    if (platform === "google") {
+      const targetUrl =
+        wallet.googleSaveUrl || wallet.googleWalletUrl || wallet.shareUrl;
+      if (!targetUrl || targetUrl.startsWith("#")) {
+        setWalletNotice(
+          "Google Wallet save URL is unavailable for this pass right now."
+        );
+        return;
+      }
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    // Apple Wallet flow: open shareUrl on mobile iOS/Android for native install,
+    // or download/open signed .pkpass directly.
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile && wallet.shareUrl && wallet.shareUrl.startsWith("http")) {
+      window.open(wallet.shareUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (wallet.applePass) {
+      const safeSlug =
+        merchant.shop_name.toLowerCase().replace(/[^a-z0-9]+/g, "-") ||
+        "nextvisit";
+      downloadBase64Pkpass(wallet.applePass, `${safeSlug}-loyalty.pkpass`);
+      return;
+    }
+
+    if (wallet.shareUrl && wallet.shareUrl.startsWith("http")) {
+      window.open(wallet.shareUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = `/api/passes/${encodeURIComponent(pass.id)}/pkpass`;
+    link.download = `nextvisit-${pass.id.slice(0, 8)}.pkpass`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] text-zinc-950">
+      {/* Shop Brand Banner */}
+      <div
+        className="px-4 pb-16 pt-10 text-center transition-colors"
+        style={{ backgroundColor: brandBg, color: brandFg }}
+      >
+        <div className="mx-auto flex max-w-md flex-col items-center">
+          {merchant.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={merchant.logo_url}
+              alt={merchant.shop_name}
+              className="h-16 w-16 rounded-2xl bg-white object-cover shadow-md ring-2 ring-white/30"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-lg font-bold tracking-wider ring-1 ring-white/25">
+              {merchant.shop_name.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">
+            {merchant.shop_name}
+          </h1>
+          <p className="mt-1.5 text-sm opacity-85">
+            Collect {program.stamps_required} stamps to unlock{" "}
+            <span className="font-semibold underline underline-offset-4">
+              {program.reward_title}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* Main Mobile Container */}
+      <div className="mx-auto -mt-10 max-w-md px-4 pb-16">
+        {!pass ? (
+          <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <Sparkles className="h-3.5 w-3.5 text-zinc-900" />
+              Instant digital card
+            </div>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-zinc-950">
+              Get your loyalty pass
+            </h2>
+            <p className="mt-1 text-sm text-zinc-500">
+              No app download required. Takes 10 seconds.
+            </p>
+
+            {errorMsg && (
+              <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="customer-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+                >
+                  Your name
+                </label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Alex Rivera"
+                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-phone"
+                  className="block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+                >
+                  Phone number
+                </label>
+                <input
+                  id="customer-phone"
+                  type="tel"
+                  required
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="+1 (555) 234-5678"
+                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 py-4 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Creating your pass...
+                  </>
+                ) : (
+                  <>
+                    <Wallet className="h-4 w-4" />
+                    Create my digital card
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xl shadow-black/5">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Pass ready
+                </span>
+
+                <button
+                  type="button"
+                  onClick={handleRefreshPass}
+                  disabled={isRefreshing}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100"
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
+                  />
+                  Refresh
+                </button>
+              </div>
+
+              <WalletPassMockup
+                shopName={merchant.shop_name}
+                brandColor={merchant.brand_color}
+                logoUrl={merchant.logo_url}
+                stampsRequired={program.stamps_required}
+                currentStamps={pass.current_stamps}
+                rewardTitle={program.reward_title}
+                memberName={pass.customer_name}
+                memberCode={getMemberCode(pass.id)}
+                qrValue={pass.id}
+              />
+
+              <p className="mt-4 text-center text-xs text-zinc-500">
+                Show this QR code to staff at checkout to earn stamps.
+              </p>
+            </div>
+
+            {/* Apple & Google Wallet Actions */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleWalletClick("apple")}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 active:scale-[0.99]"
+              >
+                <Smartphone className="h-4 w-4" />
+                Add to Apple Wallet
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleWalletClick("google")}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-4 py-3.5 text-sm font-semibold text-zinc-950 shadow-xs transition-all hover:bg-zinc-100 active:scale-[0.99]"
+              >
+                <Wallet className="h-4 w-4" />
+                Save to Google Wallet
+              </button>
+            </div>
+
+            {walletNotice && (
+              <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-600 shadow-xs">
+                {walletNotice}
+              </div>
+            )}
+          </div>
+        )}
+
+        <p className="mt-8 text-center text-xs text-zinc-400">
+          Powered by <span className="font-semibold text-zinc-600">NextVisit</span>{" "}
+          — Digital loyalty cards in two minutes
+        </p>
+      </div>
+    </div>
+  );
+}
