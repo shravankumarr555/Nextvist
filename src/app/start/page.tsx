@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function StartPage() {
   const supabaseConfigured = isSupabaseConfigured();
   let initialLoggedIn = false;
+  let initialEmail: string | null = null;
 
   if (supabaseConfigured) {
     try {
@@ -21,6 +22,7 @@ export default async function StartPage() {
         data: { user },
       } = await supabase.auth.getUser();
       initialLoggedIn = Boolean(user);
+      initialEmail = user?.email ?? null;
     } catch {
       initialLoggedIn = false;
     }
@@ -36,9 +38,10 @@ export default async function StartPage() {
       </div>
 
       <Navbar variant="dark" />
-      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <StartFlowClient
           initialLoggedIn={initialLoggedIn}
+          initialEmail={initialEmail}
           supabaseConfigured={supabaseConfigured}
         />
       </main>

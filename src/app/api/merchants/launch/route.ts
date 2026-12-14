@@ -46,6 +46,53 @@ export async function POST(request: Request) {
   }
 
   try {
+    const formData = await request.formData();
+    const shopName = String(formData.get("shopName") ?? "").trim();
+    const brandColor = normalizeHex(String(formData.get("brandColor") ?? "#18181B"));
+    const stampsRequiredRaw = Number(formData.get("stampsRequired") ?? 8);
+    const stampsRequired = Math.max(
+      2,
+      Math.min(20, Number.isFinite(stampsRequiredRaw) ? stampsRequiredRaw : 8)
+    );
+    const rewardTitle = String(formData.get("rewardTitle") ?? "").trim();
+    const logoEntry = formData.get("logo");
+    const logoFile = logoEntry instanceof File && logoEntry.size > 0 ? logoEntry : null;
+
+    // Optional Step 9 account & onboarding metadata fields
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const password = String(formData.get("password") ?? "");
+    const ownerName = String(formData.get("ownerName") ?? "").trim();
+    const whatsapp = String(formData.get("whatsapp") ?? "").trim();
+    const pinCode = String(formData.get("pinCode") ?? "").trim();
+    const category = String(formData.get("category") ?? "").trim();
+    const goal = String(formData.get("goal") ?? "").trim();
+    const address = String(formData.get("address") ?? "").trim();
+    const walkByMessage = String(formData.get("walkByMessage") ?? "").trim();
+
+    if (!shopName) {
+      return NextResponse.json(
+        { error: "Shop name is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!rewardTitle) {
+      return NextResponse.json(
+        { error: "Reward title is required." },
+        { status: 400 }
+      );
+    }
+
+    const onboardingMeta = {
+      ...(ownerName ? { owner_name: ownerName } : {}),
+      ...(whatsapp ? { whatsapp } : {}),
+      ...(pinCode ? { pin_code: pinCode } : {}),
+      ...(category ? { category } : {}),
+      ...(goal ? { goal } : {}),
+      ...(address ? { address } : {}),
+      ...(walkByMessage ? { walk_by_message: walkByMessage } : {}),
+    };
+
     const supabase = await createClient();
     const {
       data: { user: currentUser },
@@ -53,7 +100,77 @@ export async function POST(request: Request) {
 
     let activeUser = currentUser;
 
-    // Bypass signup friction: if not yet authenticated, provision an instant confirmed merchant session
+    // If Step 9 email/password provided and not signed in as that email, create/sign in user
+    if (email && password && (!activeUser || activeUser.email?.toLowerCase() !== email)) {
+      if (password.length < 6) {
+        return NextResponse.json(
+          { error: "Password must be at least 6 characters." },
+          { status: 400 }
+        );
+      }
+
+      if (isSupabaseAdminConfigured()) {
+        const admin = createAdminClient();
+        const { data: created, error: createError } =
+          await admin.auth.admin.createUser({
+            email,
+            password,
+            email_confirm: true,
+            user_metadata: onboardingMeta,
+          });
+
+        if (createError) {
+          const msg = createError.message.toLowerCase();
+          if (msg.includes("already") || msg.includes("registered")) {
+            const { data: signInExisting, error: signInExistingErr } =
+              await supabase.auth.signInWithPassword({ email, password });
+
+            if (signInExistingErr || !signInExisting.user) {
+              return NextResponse.json(
+                {
+                  error:
+                    "An account with this email already exists. Enter its password or log in first.",
+                },
+                { status: 409 }
+              );
+            }
+            activeUser = signInExisting.user;
+          } else {
+            return NextResponse.json(
+              { error: createError.message },
+              { status: 400 }
+            );
+          }
+        } else if (created.user) {
+          const { data: signInData, error: signInError } =
+            await supabase.auth.signInWithPassword({ email, password });
+
+          if (signInError || !signInData.user) {
+            return NextResponse.json(
+              {
+                error:
+                  signInError?.message ||
+                  "Account created, but session sign-in failed.",
+              },
+              { status: 500 }
+            );
+          }
+          activeUser = signInData.user;
+        }
+      } else {
+        const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: onboardingMeta },
+        });
+        if (signUpErr) {
+          return NextResponse.json({ error: signUpErr.message }, { status: 400 });
+        }
+        activeUser = signUpData.user;
+      }
+    }
+
+    // Fallback: instant pre-confirmed merchant session if unauthenticated and no email provided
     if (!activeUser) {
       if (!isSupabaseAdminConfigured()) {
         return NextResponse.json(
@@ -71,6 +188,7 @@ export async function POST(request: Request) {
           email: guestEmail,
           password: guestPassword,
           email_confirm: true,
+          user_metadata: onboardingMeta,
         });
 
       if (createUserError || !created.user) {
@@ -102,32 +220,17 @@ export async function POST(request: Request) {
       }
 
       activeUser = signInData.user;
-    }
-
-    const formData = await request.formData();
-    const shopName = String(formData.get("shopName") ?? "").trim();
-    const brandColor = normalizeHex(String(formData.get("brandColor") ?? "#18181B"));
-    const stampsRequiredRaw = Number(formData.get("stampsRequired") ?? 8);
-    const stampsRequired = Math.max(
-      2,
-      Math.min(20, Number.isFinite(stampsRequiredRaw) ? stampsRequiredRaw : 8)
-    );
-    const rewardTitle = String(formData.get("rewardTitle") ?? "").trim();
-    const logoEntry = formData.get("logo");
-    const logoFile = logoEntry instanceof File && logoEntry.size > 0 ? logoEntry : null;
-
-    if (!shopName) {
-      return NextResponse.json(
-        { error: "Shop name is required." },
-        { status: 400 }
-      );
-    }
-
-    if (!rewardTitle) {
-      return NextResponse.json(
-        { error: "Reward title is required." },
-        { status: 400 }
-      );
+    } else if (Object.keys(onboardingMeta).length > 0 && isSupabaseAdminConfigured()) {
+      try {
+        await createAdminClient().auth.admin.updateUserById(activeUser.id, {
+          user_metadata: {
+            ...(activeUser.user_metadata ?? {}),
+            ...onboardingMeta,
+          },
+        });
+      } catch {
+        // Non-fatal metadata update error
+      }
     }
 
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;

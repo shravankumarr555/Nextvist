@@ -18,6 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Futuristic3DCard } from "./Futuristic3DCard";
+import { FeatureShowcaseCarousel } from "./FeatureShowcaseCarousel";
 
 const STEPS = [
   {
@@ -248,6 +249,9 @@ export function HomeFuturisticClient() {
           </motion.div>
         </div>
       </section>
+
+      {/* 5-SLIDE INTERACTIVE FEATURE SHOWCASE */}
+      <FeatureShowcaseCarousel />
 
       {/* SECTION 1: 3-STEP HOLOGRAPHIC FLOW */}
       <section className="relative border-t border-white/10 py-20 sm:py-24">
