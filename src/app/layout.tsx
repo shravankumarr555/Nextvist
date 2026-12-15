@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     "Digital loyalty cards in two minutes. Launch Apple Wallet & Google Wallet loyalty cards with zero app downloads.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{

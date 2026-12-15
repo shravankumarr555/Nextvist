@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { HomeFuturisticClient } from "@/components/HomeFuturisticClient";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#06080F] text-white">
