@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { StartFlowClient } from "@/components/StartFlowClient";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { createSafeClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "NextVisit — Create your digital loyalty card",
@@ -15,17 +15,17 @@ export default async function StartPage() {
   let initialLoggedIn = false;
   let initialEmail: string | null = null;
 
-  if (supabaseConfigured) {
-    try {
-      const supabase = await createClient();
+  try {
+    const supabase = await createSafeClient();
+    if (supabase) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       initialLoggedIn = Boolean(user);
       initialEmail = user?.email ?? null;
-    } catch {
-      initialLoggedIn = false;
     }
+  } catch {
+    initialLoggedIn = false;
   }
 
   return (

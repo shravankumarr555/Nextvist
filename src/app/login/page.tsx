@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { LoginClient } from "@/components/LoginClient";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { createSafeClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "NextVisit — Log in",
@@ -20,18 +20,18 @@ export default async function LoginPage({
   const nextPath = params.next || "/dashboard";
   const supabaseConfigured = isSupabaseConfigured();
 
-  if (supabaseConfigured) {
-    try {
-      const supabase = await createClient();
+  try {
+    const supabase = await createSafeClient();
+    if (supabase) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
         redirect(nextPath);
       }
-    } catch {
-      // Allow rendering login form if session check errors
     }
+  } catch {
+    // Allow rendering login form if session check errors
   }
 
   return (

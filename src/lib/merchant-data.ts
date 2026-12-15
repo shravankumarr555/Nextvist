@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createSafeClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   isSupabaseAdminConfigured,
@@ -55,7 +55,29 @@ export async function getAuthenticatedMerchantContext(
     };
   }
 
-  const supabase = await createClient();
+  const supabase = await createSafeClient();
+  if (!supabase) {
+    return {
+      configured: false,
+      userId: "",
+      userEmail: "",
+      merchant: null,
+      program: null,
+      passes: [],
+      metadata: {
+        ownerName: "",
+        category: "Coffee shop",
+        address: "",
+        hours: "",
+        celebrationMessage: "You did it! Your reward is ready.",
+        referralEnabled: true,
+        referralBonusStamps: 1,
+        passRedemptions: {},
+      },
+      lanOrigin: getLanOrigin(3000),
+    };
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();

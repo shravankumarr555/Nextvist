@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinPassClient } from "@/components/JoinPassClient";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createSafeClient } from "@/lib/supabase/server";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { getWalletPass, isMockWalletMode } from "@/lib/wallet-api";
 import type {
@@ -45,7 +45,22 @@ export default async function JoinProgramPage({
 
   const dbClient = isSupabaseAdminConfigured()
     ? createAdminClient()
-    : await createClient();
+    : await createSafeClient();
+
+  if (!dbClient) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8">
+          <h1 className="text-xl font-bold text-zinc-950">
+            Supabase not configured
+          </h1>
+          <p className="mt-2 text-sm text-zinc-600">
+            Configure `.env.local` to load this loyalty program.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const { data: programRow } = await dbClient
     .from("loyalty_programs")

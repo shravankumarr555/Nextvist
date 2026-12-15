@@ -1,26 +1,40 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { QrCode, LayoutDashboard, Sparkles } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 interface NavbarProps {
   variant?: "light" | "dark";
 }
 
-export async function Navbar({ variant = "light" }: NavbarProps) {
-  let isLoggedIn = false;
+export function Navbar({ variant = "light" }: NavbarProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  if (isSupabaseConfigured()) {
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    let cancelled = false;
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      isLoggedIn = Boolean(user);
+      const supabase = createClient();
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          if (!cancelled) {
+            setIsLoggedIn(Boolean(data?.user));
+          }
+        })
+        .catch(() => {});
     } catch {
-      isLoggedIn = false;
+      // Ignore client initialization failures when env vars are absent
     }
-  }
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isDark = variant === "dark";
 

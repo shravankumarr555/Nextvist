@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { StaffScannerClient } from "@/components/StaffScannerClient";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { createSafeClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Merchant } from "@/types/loyalty";
 
@@ -20,7 +20,8 @@ export default async function ScanPage({
 }) {
   const { q } = await searchParams;
 
-  if (!isSupabaseConfigured()) {
+  const supabase = await createSafeClient();
+  if (!isSupabaseConfigured() || !supabase) {
     return (
       <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
         <Navbar />
@@ -36,7 +37,6 @@ export default async function ScanPage({
     );
   }
 
-  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
