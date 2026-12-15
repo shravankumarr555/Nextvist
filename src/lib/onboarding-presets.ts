@@ -2,7 +2,10 @@ export type CategoryId =
   | "coffee"
   | "barber"
   | "hair_salon"
+  | "beauty_parlour"
   | "nails"
+  | "clothing"
+  | "hotels"
   | "florist"
   | "car_wash"
   | "other";
@@ -11,6 +14,8 @@ export type StampIconKey =
   | "coffee"
   | "scissors"
   | "sparkles"
+  | "shirt"
+  | "building"
   | "flower"
   | "car"
   | "star";
@@ -74,6 +79,21 @@ export const CATEGORY_PRESETS: CategoryPreset[] = [
     shortHint: "Plum & pink",
   },
   {
+    id: "beauty_parlour",
+    label: "Beauty parlours",
+    defaultShopName: "Glow & Grace",
+    brandColor: "#581C87",
+    accentColor: "#F9A8D4",
+    icon: "sparkles",
+    rewardPresets: [
+      "A free facial glow",
+      "A free threading & clean-up",
+      "25% off any spa package",
+    ],
+    walkByReminder: "Time for a quick glow-up? Walk right in.",
+    shortHint: "Violet & rose",
+  },
+  {
     id: "nails",
     label: "Nails",
     defaultShopName: "Velvet Polish",
@@ -87,6 +107,36 @@ export const CATEGORY_PRESETS: CategoryPreset[] = [
     ],
     walkByReminder: "Ready for fresh nails? Pop in today.",
     shortHint: "Rose & blush",
+  },
+  {
+    id: "clothing",
+    label: "Clothing",
+    defaultShopName: "Thread & Co.",
+    brandColor: "#1E293B",
+    accentColor: "#38BDF8",
+    icon: "shirt",
+    rewardPresets: [
+      "15% off your next outfit",
+      "₹500 off any purchase",
+      "A free tote or accessory",
+    ],
+    walkByReminder: "New arrivals just landed — step inside.",
+    shortHint: "Slate & sky",
+  },
+  {
+    id: "hotels",
+    label: "Hotels",
+    defaultShopName: "The Palms Stay",
+    brandColor: "#0C4A6E",
+    accentColor: "#FCD34D",
+    icon: "building",
+    rewardPresets: [
+      "A complimentary night stay",
+      "Free room upgrade",
+      "Complimentary breakfast for 2",
+    ],
+    walkByReminder: "Planning your next stay? Your loyalty perks await.",
+    shortHint: "Ocean & gold",
   },
   {
     id: "florist",

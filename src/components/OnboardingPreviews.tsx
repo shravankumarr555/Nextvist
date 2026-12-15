@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 import {
   Bell,
+  Building2,
   Car,
   Check,
   Coffee,
@@ -18,6 +19,7 @@ import {
   MapPin,
   QrCode,
   Scissors,
+  Shirt,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -37,6 +39,10 @@ export function CategoryIcon({
       return <Coffee className={className} />;
     case "scissors":
       return <Scissors className={className} />;
+    case "shirt":
+      return <Shirt className={className} />;
+    case "building":
+      return <Building2 className={className} />;
     case "flower":
       return <Flower2 className={className} />;
     case "car":
