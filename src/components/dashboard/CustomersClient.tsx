@@ -141,12 +141,12 @@ export function CustomersClient({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by customer name, phone, or member code..."
-          className="w-full rounded-2xl border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-sm text-zinc-950 shadow-2xs outline-none focus:border-zinc-950"
+          className="w-full rounded-2xl border border-black/10 bg-[#F4F2ED] py-3.5 pl-11 pr-4 text-sm text-[#18181B] shadow-2xs outline-none focus:border-[#1C1917] focus:bg-white"
         />
       </div>
 
       {/* Customer List */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-4 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs sm:p-6">
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-200 bg-[#F7F6F2] p-8 text-center">
             <p className="text-sm font-semibold text-zinc-800">

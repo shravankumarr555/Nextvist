@@ -267,7 +267,7 @@ export function MessagesClient({
 
       {/* Section 1: Broadcast Composer + Live Lock-Screen Preview */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-7">
+        <div className="space-y-4 rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6 lg:col-span-7">
           {/* Audience Segment Tabs */}
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
@@ -415,7 +415,7 @@ export function MessagesClient({
         </div>
 
         {/* Live Lock-Screen Preview Card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-zinc-950 p-5 text-white shadow-sm lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#1C1917] p-5 text-white shadow-sm lg:col-span-5">
           <div>
             <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400">
               <span>Live lock-screen preview</span>
@@ -494,7 +494,7 @@ export function MessagesClient({
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Trigger 1: When someone slips away */}
-          <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
@@ -548,7 +548,7 @@ export function MessagesClient({
           </div>
 
           {/* Trigger 2: On their birthday */}
-          <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pink-50 text-pink-700">
@@ -626,7 +626,7 @@ export function MessagesClient({
       </div>
 
       {/* Section 3: Quiet Hours & Cap ("Never too much") */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
             <Moon className="h-5 w-5" />

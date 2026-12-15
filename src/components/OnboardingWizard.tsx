@@ -262,8 +262,8 @@ export function OnboardingWizard({
     <div className="mx-auto w-full max-w-2xl pb-12">
       {/* Top Progress Strip */}
       <div className="mb-5 flex items-center justify-between gap-4">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold text-cyan-200 backdrop-blur-xl">
-          <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#F4F2ED] px-3.5 py-1 text-xs font-extrabold text-[#18181B] shadow-2xs">
+          <Sparkles className="h-3.5 w-3.5 text-[#4D7C0F]" />
           Step {step} of 9
         </span>
 
@@ -271,10 +271,12 @@ export function OnboardingWizard({
           {Array.from({ length: 9 }).map((_, idx) => (
             <div
               key={idx}
-              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
-                idx + 1 <= step
-                  ? "bg-gradient-to-r from-cyan-400 to-emerald-400"
-                  : "bg-white/10"
+              className={`h-2 flex-1 rounded-full transition-all duration-300 ${
+                idx + 1 < step
+                  ? "bg-[#A3E635]"
+                  : idx + 1 === step
+                  ? "bg-[#1C1917]"
+                  : "bg-black/10"
               }`}
             />
           ))}
@@ -282,7 +284,7 @@ export function OnboardingWizard({
       </div>
 
       {/* Sticky Top Live Preview */}
-      <div className="sticky top-[68px] z-30 mb-5 rounded-3xl border border-white/10 bg-[#070B14]/90 p-4 shadow-2xl backdrop-blur-2xl sm:p-5">
+      <div className="sticky top-[68px] z-30 mb-5 rounded-3xl border border-black/10 bg-[#EFECE6]/95 p-4 shadow-md backdrop-blur-xl sm:p-5">
         <AnimatePresence mode="wait">
           {isStorefrontPreview ? (
             <motion.div
@@ -296,6 +298,7 @@ export function OnboardingWizard({
                 shopName={effectiveShopName}
                 brandColor={brandColor}
                 accentColor={accentColor}
+                logoUrl={logoPreviewUrl}
                 address={address}
                 walkByMessage={activeWalkByMessage}
               />
@@ -324,9 +327,9 @@ export function OnboardingWizard({
       </div>
 
       {/* Bottom Interactive Card Sheet */}
-      <div className="rounded-3xl border border-white/15 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-2xl sm:p-8">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-lg sm:p-8">
         {errorMsg && (
-          <div className="mb-5 rounded-2xl border border-red-400/35 bg-red-500/15 px-4 py-3 text-sm text-red-200">
+          <div className="mb-5 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
             {errorMsg}
           </div>
         )}
@@ -335,10 +338,10 @@ export function OnboardingWizard({
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What kind of place do you run?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 Your card changes to match.
               </p>
             </div>
@@ -353,13 +356,13 @@ export function OnboardingWizard({
                     onClick={() => handleSelectCategory(preset.id)}
                     className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
                       selected
-                        ? "border-cyan-400 bg-white/[0.1] shadow-[0_0_24px_rgba(34,211,238,0.2)]"
-                        : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
+                        ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-md"
+                        : "border-black/10 bg-[#EFECE6] text-[#18181B] hover:border-black/25 hover:bg-white"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between">
                       <span
-                        className="flex h-9 w-9 items-center justify-center rounded-xl shadow-sm"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl shadow-xs"
                         style={{
                           backgroundColor: preset.brandColor,
                           color: preset.accentColor,
@@ -368,15 +371,23 @@ export function OnboardingWizard({
                         <CategoryIcon icon={preset.icon} className="h-4 w-4" />
                       </span>
                       {selected && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-400 text-slate-950">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A3E635] text-[#141413]">
                           <Check className="h-3 w-3 stroke-[3]" />
                         </span>
                       )}
                     </div>
-                    <p className="mt-3 text-sm font-bold text-white">
+                    <p
+                      className={`mt-3 text-sm font-extrabold ${
+                        selected ? "text-white" : "text-[#18181B]"
+                      }`}
+                    >
                       {preset.label}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p
+                      className={`text-[11px] ${
+                        selected ? "text-stone-300" : "text-[#52525B]"
+                      }`}
+                    >
                       {preset.shortHint}
                     </p>
                   </button>
@@ -390,10 +401,10 @@ export function OnboardingWizard({
         {step === 2 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What is it called?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 This is how it will appear on the card.
               </p>
             </div>
@@ -401,7 +412,7 @@ export function OnboardingWizard({
             <div>
               <label
                 htmlFor="wizard-shop-name"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
               >
                 Business name
               </label>
@@ -415,14 +426,14 @@ export function OnboardingWizard({
                 }}
                 placeholder="e.g. Atelier Studio"
                 maxLength={48}
-                className="mt-2 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-sm font-medium text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-3.5 text-sm font-semibold text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="wizard-pin-code"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
               >
                 PIN code
               </label>
@@ -436,20 +447,20 @@ export function OnboardingWizard({
                   setPinCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 placeholder="560038"
-                className="mt-2 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 font-mono text-sm font-semibold text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-3.5 font-mono text-sm font-semibold text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
               />
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-[#52525B]">
                 Your shop&apos;s 6-digit PIN code.
               </p>
             </div>
 
             {/* Optional Color + Logo Tweaks */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
+            <div className="space-y-3 rounded-2xl border border-black/10 bg-[#EFECE6] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-300">
-                  Card color &amp; logo (optional)
+                <span className="text-xs font-bold text-[#18181B]">
+                  Card colour &amp; logo (optional)
                 </span>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-medium text-cyan-200 hover:bg-white/10">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-1 text-xs font-bold text-[#18181B] hover:bg-zinc-50">
                   <Upload className="h-3.5 w-3.5" />
                   {logoFile ? logoFile.name : "Upload logo"}
                   <input
@@ -466,7 +477,7 @@ export function OnboardingWizard({
                       setLogoFile(null);
                       setLogoPreviewUrl(null);
                     }}
-                    className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#52525B] hover:text-[#18181B]"
                   >
                     <X className="h-3 w-3" />
                     Reset to monogram
@@ -481,15 +492,15 @@ export function OnboardingWizard({
                     type="button"
                     onClick={() => setBrandColor(p.hex)}
                     title={p.name}
-                    className={`h-7 w-7 rounded-full border border-white/25 transition-transform hover:scale-110 ${
+                    className={`h-7 w-7 rounded-full border border-black/20 transition-transform hover:scale-110 ${
                       normalizeHex(brandColor) === normalizeHex(p.hex)
-                        ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-[#070B14]"
+                        ? "ring-2 ring-[#1C1917] ring-offset-2 ring-offset-[#EFECE6]"
                         : ""
                     }`}
                     style={{ backgroundColor: p.hex }}
                   />
                 ))}
-                <label className="ml-1 flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-1 font-mono text-[11px] text-slate-200">
+                <label className="ml-1 flex cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#18181B]">
                   <input
                     type="color"
                     value={normalizeHex(brandColor)}
@@ -507,10 +518,10 @@ export function OnboardingWizard({
         {step === 3 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What should the card do for you?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 Pick the most important one.
               </p>
             </div>
@@ -523,15 +534,15 @@ export function OnboardingWizard({
                     key={item}
                     type="button"
                     onClick={() => setGoal(item)}
-                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all ${
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-semibold transition-all ${
                       selected
-                        ? "border-cyan-400 bg-white/[0.1] text-white"
-                        : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:bg-white/[0.06]"
+                        ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-sm"
+                        : "border-black/10 bg-[#EFECE6] text-[#18181B] hover:border-black/25 hover:bg-white"
                     }`}
                   >
                     <span>{item}</span>
                     {selected && (
-                      <Check className="h-4 w-4 shrink-0 text-cyan-300" />
+                      <Check className="h-4 w-4 shrink-0 text-[#A3E635]" />
                     )}
                   </button>
                 );
@@ -544,19 +555,19 @@ export function OnboardingWizard({
         {step === 4 && (
           <div className="space-y-6">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 How many stamps fill the card?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 One stamp a visit. Pick any number from 4 to 12.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center">
-              <p className="font-mono text-5xl font-extrabold text-white">
+            <div className="rounded-2xl border border-black/10 bg-[#EFECE6] p-5 text-center">
+              <p className="font-mono text-5xl font-extrabold text-[#18181B]">
                 {stampsRequired}
               </p>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-cyan-300">
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-[#4D7C0F]">
                 stamps to unlock reward
               </p>
 
@@ -567,11 +578,11 @@ export function OnboardingWizard({
                 step={1}
                 value={stampsRequired}
                 onChange={(e) => setStampsRequired(Number(e.target.value))}
-                className="mt-6 h-2 w-full cursor-pointer accent-cyan-400"
+                className="mt-6 h-2 w-full cursor-pointer accent-[#1C1917]"
                 aria-label="Stamps required"
               />
 
-              <div className="mt-2 flex justify-between font-mono text-[11px] text-slate-500">
+              <div className="mt-2 flex justify-between font-mono text-[11px] font-semibold text-[#52525B]">
                 <span>4</span>
                 <span>6</span>
                 <span>8</span>
@@ -579,7 +590,7 @@ export function OnboardingWizard({
                 <span>12</span>
               </div>
 
-              <p className="mt-4 text-sm text-slate-300">
+              <p className="mt-4 text-sm font-medium text-[#52525B]">
                 {getStampSliderHelper(stampsRequired)}
               </p>
             </div>
@@ -590,10 +601,10 @@ export function OnboardingWizard({
         {step === 5 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What do they get when it&apos;s full?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 The reward for {stampsRequired} stamps. You can change it later.
               </p>
             </div>
@@ -606,10 +617,10 @@ export function OnboardingWizard({
                     key={preset}
                     type="button"
                     onClick={() => setRewardTitle(preset)}
-                    className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-all ${
+                    className={`rounded-full border px-4 py-2.5 text-sm font-bold transition-all ${
                       selected
-                        ? "bg-white text-slate-950 shadow-sm"
-                        : "border border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                        ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-xs"
+                        : "border-black/10 bg-[#EFECE6] text-[#18181B] hover:bg-white"
                     }`}
                   >
                     {preset}
@@ -621,7 +632,7 @@ export function OnboardingWizard({
             <div>
               <label
                 htmlFor="wizard-reward-custom"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
               >
                 Or write your own
               </label>
@@ -632,7 +643,7 @@ export function OnboardingWizard({
                 onChange={(e) => setRewardTitle(e.target.value)}
                 placeholder="e.g. Free flat white & croissant"
                 maxLength={60}
-                className="mt-2 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-sm font-medium text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-3.5 text-sm font-semibold text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
               />
             </div>
           </div>
@@ -642,10 +653,10 @@ export function OnboardingWizard({
         {step === 6 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 Where is {effectiveShopName}?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 When a customer walks by, your card comes up on their lock screen.
               </p>
             </div>
@@ -653,12 +664,12 @@ export function OnboardingWizard({
             <div className="relative">
               <label
                 htmlFor="wizard-address"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
               >
                 Your shop&apos;s address
               </label>
               <div className="relative mt-2">
-                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-300" />
+                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4D7C0F]" />
                 <input
                   id="wizard-address"
                   type="text"
@@ -669,12 +680,12 @@ export function OnboardingWizard({
                     setShowSuggestions(true);
                   }}
                   placeholder="Start typing street or locality (e.g. Indiranagar, Bengaluru)"
-                  className="w-full rounded-2xl border border-white/15 bg-white/[0.06] py-3.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                  className="w-full rounded-2xl border border-black/15 bg-white py-3.5 pl-10 pr-4 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
                 />
               </div>
 
               {showSuggestions && filteredLocalities.length > 0 && (
-                <div className="mt-2 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/95">
+                <div className="mt-2 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/15 bg-white shadow-sm">
                   {filteredLocalities.map((loc) => (
                     <button
                       key={loc}
@@ -683,9 +694,9 @@ export function OnboardingWizard({
                         setAddress(loc);
                         setShowSuggestions(false);
                       }}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs text-slate-200 transition-colors hover:bg-white/10"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium text-[#18181B] transition-colors hover:bg-[#EFECE6]"
                     >
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#4D7C0F]" />
                       <span>{loc}</span>
                     </button>
                   ))}
@@ -699,10 +710,10 @@ export function OnboardingWizard({
         {step === 7 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What should it say when they walk by?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 Tap one to see it on their phone.
               </p>
             </div>
@@ -717,14 +728,18 @@ export function OnboardingWizard({
                     onClick={() => setWalkByPreset(opt.id)}
                     className={`w-full rounded-2xl border p-4 text-left transition-all ${
                       selected
-                        ? "border-cyan-400 bg-white/[0.1]"
-                        : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
+                        ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-sm"
+                        : "border-black/10 bg-[#EFECE6] text-[#18181B] hover:border-black/25 hover:bg-white"
                     }`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                    <p
+                      className={`text-xs font-bold uppercase tracking-wider ${
+                        selected ? "text-[#A3E635]" : "text-[#52525B]"
+                      }`}
+                    >
                       {opt.label}
                     </p>
-                    <p className="mt-1 text-sm font-medium text-white">
+                    <p className="mt-1 text-sm font-semibold">
                       &ldquo;{opt.message}&rdquo;
                     </p>
                   </button>
@@ -735,11 +750,15 @@ export function OnboardingWizard({
                 onClick={() => setWalkByPreset("custom")}
                 className={`rounded-2xl border p-4 transition-all ${
                   walkByPreset === "custom"
-                    ? "border-cyan-400 bg-white/[0.1]"
-                    : "border-white/10 bg-white/[0.03]"
+                    ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED]"
+                    : "border-black/10 bg-[#EFECE6] text-[#18181B]"
                 }`}
               >
-                <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                <p
+                  className={`text-xs font-bold uppercase tracking-wider ${
+                    walkByPreset === "custom" ? "text-[#A3E635]" : "text-[#52525B]"
+                  }`}
+                >
                   Write my own
                 </p>
                 <input
@@ -751,7 +770,7 @@ export function OnboardingWizard({
                     setCustomWalkBy(e.target.value);
                   }}
                   placeholder={`Passing by ${effectiveShopName}? Come grab a stamp!`}
-                  className="mt-2 w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                  className="mt-2 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#A3E635]"
                 />
               </div>
             </div>
@@ -762,16 +781,17 @@ export function OnboardingWizard({
         {step === 8 && (
           <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 What should it say when they walk by?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
-                Looking great above! Review your walk-by message or tweak it below before we make your card.
+              <p className="mt-1 text-sm text-[#52525B]">
+                Looking great above! Review your walk-by message or tweak it
+                before we make your card.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <div className="rounded-2xl border border-black/10 bg-[#1C1917] p-4 text-[#F4F2ED]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#A3E635]">
                 Active walk-by lock-screen message
               </p>
               <p className="mt-1.5 text-sm font-semibold text-white">
@@ -779,25 +799,29 @@ export function OnboardingWizard({
               </p>
             </div>
 
-            <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs text-slate-300 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-2xl border border-black/10 bg-[#EFECE6] p-4 text-xs text-[#52525B] sm:grid-cols-2">
               <div>
-                <span className="text-slate-500">Business:</span>{" "}
-                <span className="font-semibold text-white">{effectiveShopName}</span>
+                <span>Business:</span>{" "}
+                <span className="font-bold text-[#18181B]">
+                  {effectiveShopName}
+                </span>
               </div>
               <div>
-                <span className="text-slate-500">Stamps:</span>{" "}
-                <span className="font-semibold text-white">
+                <span>Stamps:</span>{" "}
+                <span className="font-bold text-[#18181B]">
                   {stampsRequired} → {rewardTitle}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500">Goal:</span>{" "}
-                <span className="font-semibold text-white">{goal}</span>
+                <span>Goal:</span>{" "}
+                <span className="font-bold text-[#18181B]">{goal}</span>
               </div>
               <div>
-                <span className="text-slate-500">Location:</span>{" "}
-                <span className="font-semibold text-white">
-                  {address.trim() ? address.split(",")[0] : "Skipped (add anytime)"}
+                <span>Location:</span>{" "}
+                <span className="font-bold text-[#18181B]">
+                  {address.trim()
+                    ? address.split(",")[0]
+                    : "Skipped (add anytime)"}
                 </span>
               </div>
             </div>
@@ -808,23 +832,24 @@ export function OnboardingWizard({
         {step === 9 && (
           <form onSubmit={handleSaveCard} className="space-y-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#18181B]">
                 Your card is ready. Where should we keep it?
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[#52525B]">
                 Make an account and the card is in it, ready to use.
               </p>
             </div>
 
             {initialLoggedIn && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#EFECE6] px-4 py-3 text-xs text-[#18181B]">
                 <span>
-                  Signed in as <strong>{initialEmail || "your merchant account"}</strong>
+                  Signed in as{" "}
+                  <strong>{initialEmail || "your merchant account"}</strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => setUseExistingSession((v) => !v)}
-                  className="font-semibold underline hover:text-white"
+                  className="font-bold underline"
                 >
                   {useExistingSession
                     ? "Create a different account instead"
@@ -838,7 +863,7 @@ export function OnboardingWizard({
                 <div>
                   <label
                     htmlFor="wizard-email"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
                   >
                     Your email
                   </label>
@@ -849,14 +874,14 @@ export function OnboardingWizard({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@shop.com"
-                    className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="wizard-owner-name"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
                   >
                     Your name
                   </label>
@@ -866,14 +891,14 @@ export function OnboardingWizard({
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
                     placeholder="Alex Morgan"
-                    className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="wizard-whatsapp"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
                   >
                     WhatsApp number, if you want our help
                   </label>
@@ -883,14 +908,14 @@ export function OnboardingWizard({
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="98765 43210"
-                    className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="wizard-password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
                   >
                     Choose a password
                   </label>
@@ -902,7 +927,7 @@ export function OnboardingWizard({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                    className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm font-medium text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#1C1917]"
                   />
                 </div>
               </>
@@ -912,7 +937,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={prevStep}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#EFECE6] px-5 py-3.5 text-sm font-bold text-[#18181B] transition-colors hover:bg-white"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back
@@ -921,7 +946,7 @@ export function OnboardingWizard({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(6,182,212,0.4)] transition-all hover:brightness-110 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-sm transition-all hover:bg-[#bef264] disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -937,16 +962,16 @@ export function OnboardingWizard({
               </button>
             </div>
 
-            <p className="pt-2 text-center text-xs leading-relaxed text-slate-400">
+            <p className="pt-2 text-center text-xs leading-relaxed text-[#52525B]">
               By creating an account you agree to the terms of service and
               privacy policy. Your first 100 stamps are free, and no bank card is
               needed.
             </p>
 
             {!useExistingSession && (
-              <p className="text-center text-xs text-slate-500">
+              <p className="text-center text-xs text-[#52525B]">
                 Already have an account?{" "}
-                <Link href="/login" className="text-cyan-300 underline">
+                <Link href="/login" className="font-bold text-[#18181B] underline">
                   Log in here
                 </Link>
               </p>
@@ -956,12 +981,12 @@ export function OnboardingWizard({
 
         {/* Shared Bottom Footer Navigation for Steps 1–8 */}
         {step < 9 && (
-          <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div className="mt-7 flex items-center justify-between gap-3 border-t border-black/10 pt-5">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={prevStep}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#EFECE6] px-5 py-3 text-sm font-bold text-[#18181B] transition-colors hover:bg-white"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back
@@ -969,7 +994,7 @@ export function OnboardingWizard({
             ) : (
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#EFECE6] px-5 py-3 text-sm font-bold text-[#18181B] transition-colors hover:bg-white"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Home
@@ -984,7 +1009,7 @@ export function OnboardingWizard({
                     setAddress("");
                     nextStep();
                   }}
-                  className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10"
+                  className="rounded-full border border-black/15 bg-[#EFECE6] px-4 py-3 text-sm font-bold text-[#52525B] transition-colors hover:bg-white hover:text-[#18181B]"
                 >
                   Skip this →
                 </button>
@@ -993,7 +1018,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={nextStep}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(6,182,212,0.35)] transition-all hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3 text-sm font-extrabold text-[#141413] shadow-xs transition-all hover:bg-[#bef264]"
               >
                 {step === 8 ? "Make my card →" : "Next →"}
               </button>

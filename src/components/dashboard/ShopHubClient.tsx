@@ -133,7 +133,7 @@ export function ShopHubClient({
       )}
 
       {/* Shop Details Banner */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-semibold text-zinc-700">
@@ -231,7 +231,7 @@ export function ShopHubClient({
         {/* Reviews */}
         <Link
           href="/dashboard/reviews"
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
@@ -250,7 +250,7 @@ export function ShopHubClient({
         {/* Posters and stories */}
         <Link
           href="/dashboard/posters"
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-white">
@@ -271,7 +271,7 @@ export function ShopHubClient({
         {/* Counter tablet */}
         <Link
           href="/dashboard/kiosk"
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
@@ -290,7 +290,7 @@ export function ShopHubClient({
         </Link>
 
         {/* Bring a friend */}
-        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
               <UserPlus className="h-5 w-5" />
@@ -347,7 +347,7 @@ export function ShopHubClient({
         <button
           type="button"
           onClick={() => setShowTeamModal(true)}
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 text-left shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex w-full items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-950 text-sm font-bold text-white">
@@ -362,7 +362,7 @@ export function ShopHubClient({
         </button>
 
         {/* Locations */}
-        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
               <MapPin className="h-5 w-5" />
@@ -382,8 +382,8 @@ export function ShopHubClient({
 
       {/* Bottom Utility Row (4 compact tiles) */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs">
-          <User className="h-4 w-4 text-zinc-500" />
+        <div className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs">
+          <User className="h-4 w-4 text-zinc-600" />
           <p className="mt-2.5 text-xs font-bold text-zinc-950">Your account</p>
           <p className="mt-0.5 truncate text-[11px] text-zinc-500">
             {ownerDisplay}
@@ -393,9 +393,9 @@ export function ShopHubClient({
 
         <Link
           href="/dashboard/billing"
-          className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-zinc-300"
+          className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
-          <CreditCard className="h-4 w-4 text-zinc-500" />
+          <CreditCard className="h-4 w-4 text-zinc-600" />
           <p className="mt-2.5 text-xs font-bold text-zinc-950">
             Plan &amp; billing
           </p>
@@ -409,9 +409,9 @@ export function ShopHubClient({
         <button
           type="button"
           onClick={() => setShowGuidesModal(true)}
-          className="rounded-2xl border border-zinc-200/80 bg-white p-4 text-left shadow-2xs transition-colors hover:border-zinc-300"
+          className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
-          <BookOpen className="h-4 w-4 text-zinc-500" />
+          <BookOpen className="h-4 w-4 text-zinc-600" />
           <p className="mt-2.5 text-xs font-bold text-zinc-950">
             How-to guides
           </p>
@@ -423,7 +423,7 @@ export function ShopHubClient({
         <button
           type="button"
           onClick={() => setShowInstallModal(true)}
-          className="rounded-2xl border border-zinc-200/80 bg-white p-4 text-left shadow-2xs transition-colors hover:border-zinc-300"
+          className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <Smartphone className="h-4 w-4 text-zinc-500" />
           <p className="mt-2.5 text-xs font-bold text-zinc-950">

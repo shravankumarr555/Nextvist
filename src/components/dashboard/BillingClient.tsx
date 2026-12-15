@@ -165,7 +165,7 @@ export function BillingClient({
       </Link>
 
       {/* Starter Allowance Banner */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
@@ -224,7 +224,7 @@ export function BillingClient({
       </div>
 
       {/* The Unlimited Plan Card */}
-      <div className="rounded-3xl border border-zinc-900/10 bg-zinc-950 p-6 text-white shadow-xl sm:p-8">
+      <div className="rounded-3xl border border-black/15 bg-[#1C1917] p-6 text-[#F4F2ED] shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">

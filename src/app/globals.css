@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
+  --background: #e6e3dd;
+  --foreground: #18181b;
+  --surface-alabaster: #f4f2ed;
+  --surface-putty: #efece6;
+  --surface-espresso: #1c1917;
+  --accent-lime: #a3e635;
 }
 
 @theme inline {
@@ -19,14 +23,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.futuristic-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    radial-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px);
-  background-size: 48px 48px, 48px 48px, 24px 24px;
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+.warm-paper-dots {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.warm-awning-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--awning-brand, #29211e) 0px,
+    var(--awning-brand, #29211e) 18px,
+    #f4f2ed 18px,
+    #f4f2ed 36px
+  );
 }
 
 @media print {

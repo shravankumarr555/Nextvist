@@ -47,9 +47,9 @@ export function DashboardShell({
     .join("") || "NV";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-zinc-950 pb-24">
+    <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B] pb-24">
       {/* Persistent Top Header */}
-      <header className="no-print sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl">
+      <header className="no-print sticky top-0 z-40 border-b border-black/10 bg-[#EFECE6]/92 backdrop-blur-xl">
         <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/dashboard"
@@ -78,7 +78,7 @@ export function DashboardShell({
           <Link
             href={isShopHub ? "/dashboard" : "/dashboard/shop"}
             aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-2xs transition-colors hover:bg-zinc-100"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
           >
             {isShopHub ? (
               <X className="h-5 w-5" />
@@ -97,7 +97,7 @@ export function DashboardShell({
       {/* Fixed 5-Tab Bottom Navigation Bar */}
       <nav
         aria-label="Merchant navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/90 bg-white/95 backdrop-blur-xl"
+        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#EFECE6]/95 backdrop-blur-xl"
       >
         <div className="mx-auto grid h-18 max-w-4xl grid-cols-5 items-center px-2">
           {navItems.map((item) => {
@@ -107,7 +107,7 @@ export function DashboardShell({
                 <div key={item.href} className="flex justify-center">
                   <Link
                     href={item.href}
-                    className="-mt-4 flex flex-col items-center justify-center rounded-2xl px-4 py-2 shadow-lg ring-4 ring-[#F7F6F2] transition-transform hover:scale-105 active:scale-95"
+                    className="-mt-4 flex flex-col items-center justify-center rounded-2xl px-4 py-2 shadow-lg ring-4 ring-[#E6E3DD] transition-transform hover:scale-105 active:scale-95"
                     style={{ backgroundColor: accentBg, color: accentFg }}
                   >
                     <Icon className="h-5 w-5" />

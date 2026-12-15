@@ -143,7 +143,7 @@ export function ReviewsClient({
       {/* Merchant Settings Form */}
       <form
         onSubmit={(e) => void handleSaveForm(e)}
-        className="space-y-5 rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:p-6"
+        className="space-y-5 rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6"
       >
         <div>
           <label
@@ -279,7 +279,7 @@ export function ReviewsClient({
       </form>
 
       {/* Private Feedback Inbox */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">

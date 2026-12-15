@@ -27,15 +27,15 @@ export default async function StartPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#06080F] text-white">
-      {/* Ambient Radial Orbs + Futuristic Grid */}
+    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#E6E3DD] text-[#18181B]">
+      {/* Subtle Tactile Warm Paper Texture */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="futuristic-grid absolute inset-0 opacity-85" />
-        <div className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full bg-indigo-600/20 blur-[130px]" />
-        <div className="absolute right-0 top-32 h-[380px] w-[380px] rounded-full bg-cyan-500/15 blur-[130px]" />
+        <div className="warm-paper-dots absolute inset-0 opacity-65" />
+        <div className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full bg-[#F4F2ED]/85 blur-[100px]" />
+        <div className="absolute right-0 top-32 h-[360px] w-[360px] rounded-full bg-[#A3E635]/12 blur-[120px]" />
       </div>
 
-      <Navbar variant="dark" />
+      <Navbar variant="warm" />
       <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <StartFlowClient
           initialLoggedIn={initialLoggedIn}

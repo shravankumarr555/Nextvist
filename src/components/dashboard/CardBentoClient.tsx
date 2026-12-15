@@ -209,7 +209,7 @@ export function CardBentoClient({
       )}
 
       {/* Hero Card Preview Panel */}
-      <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 text-center shadow-2xs sm:p-8">
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 text-center shadow-2xs sm:p-8">
         <WalletWizardPreview
           shopName={merchant.shop_name}
           brandColor={merchant.brand_color}
@@ -234,7 +234,7 @@ export function CardBentoClient({
       {/* 2x2 Bento Edit Tiles */}
       <div className="grid gap-4 sm:grid-cols-2">
         {/* 1. Change your card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
           <div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
@@ -299,7 +299,7 @@ export function CardBentoClient({
             setDraftReward(program.reward_title);
             setShowRewardModal(true);
           }}
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 text-left shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex w-full items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
@@ -332,7 +332,7 @@ export function CardBentoClient({
             setDraftCelebration(celebrationMessage);
             setShowCelebrationModal(true);
           }}
-          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 text-left shadow-2xs transition-colors hover:border-zinc-300"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex w-full items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
@@ -352,7 +352,7 @@ export function CardBentoClient({
         </button>
 
         {/* 4. The page they join on */}
-        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
               The page they join on
@@ -394,26 +394,26 @@ export function CardBentoClient({
       {/* 5. Full-Width Print the code Tile */}
       <Link
         href="/dashboard/posters"
-        className="flex items-center justify-between gap-4 rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-all hover:border-zinc-300 hover:shadow-sm"
+        className="flex items-center justify-between gap-4 rounded-3xl border border-black/10 bg-[#1C1917] p-5 text-[#F4F2ED] shadow-sm transition-all hover:bg-[#29211E]"
       >
         <div className="flex items-center gap-4">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-2xs">
-            <QRCodeSVG value={joinUrl} size={64} />
+          <div className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-2.5 shadow-2xs">
+            <QRCodeSVG value={joinUrl} size={64} bgColor="#F4F2ED" fgColor="#18181B" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
               Print the code
             </p>
-            <h2 className="mt-0.5 text-base font-bold text-zinc-950">
+            <h2 className="mt-0.5 text-base font-bold text-white">
               Posters &amp; Instagram story kit
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-stone-300">
               Print A4, A5, or Table tent QR posters for your counter.
             </p>
           </div>
         </div>
 
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#141413]">
           <ArrowRight className="h-4 w-4" />
         </span>
       </Link>

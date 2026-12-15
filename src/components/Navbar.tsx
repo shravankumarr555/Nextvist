@@ -7,10 +7,10 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 interface NavbarProps {
-  variant?: "light" | "dark";
+  variant?: "warm" | "light" | "dark";
 }
 
-export function Navbar({ variant = "light" }: NavbarProps) {
+export function Navbar({ variant = "warm" }: NavbarProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -42,27 +42,27 @@ export function Navbar({ variant = "light" }: NavbarProps) {
     <header
       className={`no-print sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
         isDark
-          ? "border-white/10 bg-[#06080F]/75 text-white"
-          : "border-zinc-200/80 bg-white/85 text-zinc-950"
+          ? "border-white/10 bg-[#1C1917]/90 text-[#F4F2ED]"
+          : "border-black/10 bg-[#EFECE6]/92 text-[#18181B]"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
           className={`flex items-center gap-2.5 transition-opacity hover:opacity-85 ${
-            isDark ? "text-white" : "text-zinc-950"
+            isDark ? "text-[#F4F2ED]" : "text-[#18181B]"
           }`}
         >
           <span
-            className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold tracking-tight ${
+            className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-extrabold tracking-tight shadow-xs ${
               isDark
-                ? "bg-gradient-to-br from-indigo-500 via-cyan-400 to-emerald-400 text-slate-950 shadow-[0_0_20px_rgba(99,102,241,0.45)]"
-                : "bg-zinc-950 text-white"
+                ? "bg-[#A3E635] text-[#141413]"
+                : "bg-[#1C1917] text-[#F4F2ED]"
             }`}
           >
             NV
           </span>
-          <span className="text-base font-semibold tracking-tight">
+          <span className="text-base font-extrabold tracking-tight">
             NextVisit
           </span>
         </Link>
@@ -70,10 +70,10 @@ export function Navbar({ variant = "light" }: NavbarProps) {
         <nav className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/start"
-            className={`hidden rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors sm:inline-flex sm:items-center sm:gap-1.5 ${
+            className={`hidden rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors sm:inline-flex sm:items-center sm:gap-1.5 ${
               isDark
-                ? "text-slate-300 hover:bg-white/10 hover:text-white"
-                : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                ? "text-stone-300 hover:bg-white/10 hover:text-white"
+                : "text-[#52525B] hover:bg-black/5 hover:text-[#18181B]"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -84,10 +84,10 @@ export function Navbar({ variant = "light" }: NavbarProps) {
             <>
               <Link
                 href="/scan"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   isDark
-                    ? "border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/10"
-                    : "border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
+                    ? "border-white/15 bg-white/5 text-stone-200 hover:bg-white/10"
+                    : "border-black/10 bg-[#F4F2ED] text-[#18181B] hover:bg-white"
                 }`}
               >
                 <QrCode className="h-3.5 w-3.5" />
@@ -95,11 +95,7 @@ export function Navbar({ variant = "light" }: NavbarProps) {
               </Link>
               <Link
                 href="/dashboard"
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-                  isDark
-                    ? "bg-white text-slate-950 hover:bg-cyan-100 shadow-[0_0_20px_rgba(255,255,255,0.2)]"
-                    : "bg-zinc-950 text-white hover:bg-zinc-800"
-                }`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#A3E635] px-4 py-1.5 text-sm font-extrabold text-[#141413] shadow-xs transition-all hover:bg-[#bef264]"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 Dashboard
@@ -109,21 +105,17 @@ export function Navbar({ variant = "light" }: NavbarProps) {
             <>
               <Link
                 href="/login"
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   isDark
-                    ? "text-slate-300 hover:bg-white/10 hover:text-white"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                    ? "text-stone-300 hover:bg-white/10 hover:text-white"
+                    : "text-[#52525B] hover:bg-black/5 hover:text-[#18181B]"
                 }`}
               >
                 Log in
               </Link>
               <Link
                 href="/start"
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-                  isDark
-                    ? "bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500 text-slate-950 shadow-[0_0_24px_rgba(6,182,212,0.4)] hover:brightness-110"
-                    : "bg-zinc-950 text-white hover:bg-zinc-800"
-                }`}
+                className="rounded-full border border-black/10 bg-[#A3E635] px-4 py-1.5 text-sm font-extrabold text-[#141413] shadow-xs transition-all hover:bg-[#bef264]"
               >
                 Create your card
               </Link>

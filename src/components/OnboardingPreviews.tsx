@@ -9,15 +9,12 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  Bell,
   Building2,
   Car,
   Check,
   Coffee,
   Flower2,
   Gift,
-  MapPin,
-  QrCode,
   Scissors,
   Shirt,
   Sparkles,
@@ -26,6 +23,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
 import { getShopInitials, type StampIconKey } from "@/lib/onboarding-presets";
+import { StorefrontWalkByScene } from "./StorefrontWalkByScene";
 
 export function CategoryIcon({
   icon,
@@ -55,7 +53,7 @@ export function CategoryIcon({
   }
 }
 
-function ScallopedMonogram({
+export function ScallopedMonogram({
   initials,
   accentColor,
   textColor,
@@ -190,7 +188,7 @@ export function WalletWizardPreview({
         onMouseLeave={resetTilt}
         onTouchEnd={resetTilt}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative overflow-hidden rounded-3xl p-5 shadow-[0_24px_70px_-18px_rgba(0,0,0,0.7)] ring-1 ring-white/20 transition-colors duration-300"
+        className="relative overflow-hidden rounded-3xl border border-black/15 p-5 shadow-[0_24px_60px_-18px_rgba(28,25,23,0.42)] transition-colors duration-300"
       >
         <div
           className="absolute inset-0 transition-colors duration-300"
@@ -346,6 +344,7 @@ interface StorefrontWalkByPreviewProps {
   shopName: string;
   brandColor: string;
   accentColor: string;
+  logoUrl?: string | null;
   address: string;
   walkByMessage: string;
 }
@@ -354,108 +353,18 @@ export function StorefrontWalkByPreview({
   shopName,
   brandColor,
   accentColor,
+  logoUrl = null,
   address,
   walkByMessage,
 }: StorefrontWalkByPreviewProps) {
-  const bg = normalizeHex(brandColor, "#4A044E");
-  const awningTextColor = getContrastTextColor(bg);
-  const badgeText = getContrastTextColor(accentColor);
-
   return (
-    <div className="mx-auto w-full max-w-[380px] select-none">
-      {/* Live Lock-Screen Notification Banner */}
-      <motion.div
-        key={walkByMessage}
-        initial={{ opacity: 0, y: -10, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: "spring", stiffness: 280, damping: 24 }}
-        className="mb-4 rounded-2xl border border-white/20 bg-slate-950/90 p-3.5 text-left text-white shadow-[0_18px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-      >
-        <div className="flex items-center justify-between text-[10px] text-slate-400">
-          <span className="flex items-center gap-1.5 font-semibold text-cyan-300">
-            <Bell className="h-3 w-3" />
-            {shopName || "NextVisit"} · Nearby Pass
-          </span>
-          <span>now</span>
-        </div>
-        <p className="mt-1.5 text-xs font-semibold leading-snug text-white">
-          {walkByMessage}
-        </p>
-      </motion.div>
-
-      {/* Stylized 3D Storefront Walk-By Scene */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-[#0F172A] via-[#0B1120] to-[#06080F] p-5 shadow-2xl">
-        {/* Sky & Street Glow */}
-        <div className="pointer-events-none absolute -top-10 left-1/2 h-36 w-56 -translate-x-1/2 rounded-full bg-cyan-500/15 blur-2xl" />
-
-        {/* Shop Building */}
-        <div className="relative mx-auto mt-2 w-full max-w-[290px] rounded-2xl border border-white/15 bg-slate-900/90 shadow-lg">
-          {/* Branded Awning */}
-          <div
-            className="flex items-center justify-center rounded-t-2xl px-4 py-3 text-center shadow-md transition-colors duration-300"
-            style={{ backgroundColor: bg, color: awningTextColor }}
-          >
-            <span className="truncate text-sm font-extrabold tracking-wide uppercase">
-              {shopName || "Your Shop"}
-            </span>
-          </div>
-
-          {/* Storefront Glass Windows & Door */}
-          <div className="grid grid-cols-3 gap-2 p-3">
-            <div className="col-span-2 flex h-20 items-end justify-between rounded-xl border border-cyan-300/20 bg-gradient-to-t from-amber-200/15 via-cyan-400/5 to-transparent p-2.5">
-              <div className="h-6 w-8 rounded-md bg-white/10" />
-              <div className="flex items-center gap-1 text-[10px] font-medium text-cyan-200/80">
-                <MapPin className="h-3 w-3 text-emerald-400" />
-                <span className="max-w-[90px] truncate">
-                  {address.trim() ? address.split(",")[0] : "Your street"}
-                </span>
-              </div>
-            </div>
-
-            {/* Door */}
-            <div className="flex h-20 flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-800/80">
-              <div className="h-12 w-7 rounded-md border border-cyan-300/25 bg-cyan-400/10" />
-            </div>
-          </div>
-        </div>
-
-        {/* Sidewalk: QR Counter Stand + Walking Customer with Phone */}
-        <div className="relative mt-3 flex items-end justify-between border-t border-white/10 px-4 pt-3">
-          {/* QR Stand */}
-          <div className="flex flex-col items-center">
-            <div className="flex h-11 w-9 flex-col items-center justify-center rounded-lg border border-white/25 bg-white text-slate-950 shadow-md">
-              <QrCode className="h-5 w-5" />
-              <span className="text-[7px] font-extrabold tracking-tight">
-                JOIN
-              </span>
-            </div>
-            <div className="h-3 w-1.5 bg-slate-500" />
-            <div className="h-1 w-6 rounded-full bg-slate-600" />
-          </div>
-
-          {/* Animated Walking Customer Holding Glowing Phone */}
-          <motion.div
-            animate={{ x: [-12, 12, -12] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.06] px-3 py-2 backdrop-blur-md"
-          >
-            <span
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold shadow-sm"
-              style={{ backgroundColor: accentColor, color: badgeText }}
-            >
-              AS
-            </span>
-            <div className="text-left">
-              <p className="text-[10px] font-bold text-white">
-                Customer walking past
-              </p>
-              <p className="text-[9px] text-emerald-300">
-                Lock screen lights up
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </div>
+    <StorefrontWalkByScene
+      shopName={shopName}
+      brandColor={brandColor}
+      accentColor={accentColor}
+      logoUrl={logoUrl}
+      address={address}
+      walkByMessage={walkByMessage}
+    />
   );
 }

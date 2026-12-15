@@ -36,8 +36,8 @@ export default async function LoginPage({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B]">
+      <Navbar variant="warm" />
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
         <LoginClient
           nextPath={nextPath}
