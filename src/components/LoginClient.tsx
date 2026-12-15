@@ -9,11 +9,15 @@ import { createClient } from "@/lib/supabase/client";
 interface LoginClientProps {
   nextPath: string;
   supabaseConfigured: boolean;
+  supabaseUrl?: string;
+  supabasePublishableKey?: string;
 }
 
 export function LoginClient({
   nextPath,
   supabaseConfigured,
+  supabaseUrl,
+  supabasePublishableKey,
 }: LoginClientProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -59,16 +63,16 @@ export function LoginClient({
     setErrorMsg(null);
     setNoticeMsg(null);
 
-    if (!supabaseConfigured) {
+    if (!supabaseConfigured && (!supabaseUrl || !supabasePublishableKey)) {
       setErrorMsg(
-        "Supabase credentials are missing in .env.local. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY first."
+        "Supabase credentials are missing. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
       );
       return;
     }
 
     setIsLoading(true);
     try {
-      const supabase = createClient();
+      const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
       if (mode === "signup") {
         const res = await fetch("/api/auth/signup", {

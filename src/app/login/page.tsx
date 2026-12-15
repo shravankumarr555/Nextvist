@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { LoginClient } from "@/components/LoginClient";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSafeClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -19,6 +19,7 @@ export default async function LoginPage({
   const params = await searchParams;
   const nextPath = params.next || "/dashboard";
   const supabaseConfigured = isSupabaseConfigured();
+  const { url, publishableKey } = getSupabaseEnv();
 
   try {
     const supabase = await createSafeClient();
@@ -41,6 +42,8 @@ export default async function LoginPage({
         <LoginClient
           nextPath={nextPath}
           supabaseConfigured={supabaseConfigured}
+          supabaseUrl={url}
+          supabasePublishableKey={publishableKey}
         />
       </main>
     </div>

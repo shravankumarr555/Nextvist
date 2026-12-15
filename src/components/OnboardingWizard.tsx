@@ -31,7 +31,6 @@ import {
 interface OnboardingWizardProps {
   initialLoggedIn: boolean;
   initialEmail: string | null;
-  supabaseConfigured: boolean;
 }
 
 type WalkByPresetId = "dynamic" | "invitation" | "reminder" | "custom";
@@ -39,7 +38,6 @@ type WalkByPresetId = "dynamic" | "invitation" | "reminder" | "custom";
 export function OnboardingWizard({
   initialLoggedIn,
   initialEmail,
-  supabaseConfigured,
 }: OnboardingWizardProps) {
   const router = useRouter();
 
@@ -183,13 +181,6 @@ export function OnboardingWizard({
   async function handleSaveCard(e: FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-
-    if (!supabaseConfigured) {
-      setErrorMsg(
-        "Supabase credentials are not configured in .env.local yet. Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, and SUPABASE_SECRET_KEY."
-      );
-      return;
-    }
 
     if (!useExistingSession) {
       if (!email.trim()) {

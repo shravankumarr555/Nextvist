@@ -20,7 +20,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import type { MerchantMetadata } from "@/lib/merchant-data";
 import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
 
@@ -113,8 +112,7 @@ export function ShopHubClient({
   }
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }

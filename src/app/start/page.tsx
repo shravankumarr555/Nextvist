@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { StartFlowClient } from "@/components/StartFlowClient";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSafeClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function StartPage() {
-  const supabaseConfigured = isSupabaseConfigured();
   let initialLoggedIn = false;
   let initialEmail: string | null = null;
 
@@ -42,7 +40,6 @@ export default async function StartPage() {
         <StartFlowClient
           initialLoggedIn={initialLoggedIn}
           initialEmail={initialEmail}
-          supabaseConfigured={supabaseConfigured}
         />
       </main>
     </div>

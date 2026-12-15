@@ -1,8 +1,34 @@
+function readRuntimeOrBuildEnv(
+  prefix: string,
+  suffix: string,
+  buildTimeValue: string | undefined
+): string {
+  if (typeof process !== "undefined" && process.env) {
+    const key = `${prefix}${suffix}`;
+    const runtimeVal = process.env[key]?.trim();
+    if (runtimeVal) {
+      return runtimeVal;
+    }
+  }
+  return buildTimeValue?.trim() ?? "";
+}
+
 export function getSupabaseEnv() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
-  const publishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
-  const secretKey = process.env.SUPABASE_SECRET_KEY?.trim() ?? "";
+  const url = readRuntimeOrBuildEnv(
+    "NEXT_PUBLIC_",
+    "SUPABASE_URL",
+    process.env.NEXT_PUBLIC_SUPABASE_URL
+  );
+  const publishableKey = readRuntimeOrBuildEnv(
+    "NEXT_PUBLIC_",
+    "SUPABASE_PUBLISHABLE_KEY",
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+  const secretKey = readRuntimeOrBuildEnv(
+    "SUPABASE_",
+    "SECRET_KEY",
+    process.env.SUPABASE_SECRET_KEY
+  );
 
   return {
     url,
