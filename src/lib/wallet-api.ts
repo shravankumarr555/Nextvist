@@ -1,4 +1,5 @@
 import type { WalletPassResult } from "@/types/loyalty";
+import { getRuntimeEnvVar } from "@/lib/supabase/env";
 
 export interface WalletPassPayload {
   passId: string;
@@ -25,8 +26,14 @@ interface WalletWalletApiResponse {
 const WALLETWALLET_BASE_URL = "https://api.walletwallet.dev";
 
 export function isMockWalletMode(): boolean {
-  const flag = process.env.MOCK_WALLET_MODE?.trim().toLowerCase();
-  const apiKey = process.env.WALLET_API_KEY?.trim();
+  const flag = getRuntimeEnvVar(
+    "MOCK_WALLET_MODE",
+    process.env.MOCK_WALLET_MODE
+  ).toLowerCase();
+  const apiKey = getRuntimeEnvVar(
+    "WALLET_API_KEY",
+    process.env.WALLET_API_KEY
+  );
 
   if (flag === "false" && apiKey) {
     return false;
@@ -35,15 +42,20 @@ export function isMockWalletMode(): boolean {
 }
 
 function getWalletWalletConfig() {
-  const apiKey = process.env.WALLET_API_KEY?.trim() ?? "";
+  const apiKey = getRuntimeEnvVar(
+    "WALLET_API_KEY",
+    process.env.WALLET_API_KEY
+  );
   if (!apiKey) {
     throw new Error(
       "WALLET_API_KEY is missing. Add it to .env.local or set MOCK_WALLET_MODE=true."
     );
   }
   const baseUrl =
-    process.env.WALLET_API_BASE_URL?.trim().replace(/\/+$/, "") ||
-    WALLETWALLET_BASE_URL;
+    getRuntimeEnvVar(
+      "WALLET_API_BASE_URL",
+      process.env.WALLET_API_BASE_URL
+    ).replace(/\/+$/, "") || WALLETWALLET_BASE_URL;
 
   return { apiKey, baseUrl };
 }
@@ -78,7 +90,7 @@ export async function createWalletPass(
 ): Promise<WalletPassResult> {
   const now = new Date().toISOString();
 
-  if (process.env.MOCK_WALLET_MODE?.trim().toLowerCase() !== "false") {
+  if (isMockWalletMode()) {
     return buildMockWalletResult(payload.passId);
   }
 
@@ -136,7 +148,7 @@ export async function getWalletPass(
   passId: string
 ): Promise<WalletPassResult> {
   if (
-    process.env.MOCK_WALLET_MODE?.trim().toLowerCase() !== "false" ||
+    isMockWalletMode() ||
     !serialNumber ||
     serialNumber.startsWith("mock_pass_")
   ) {
@@ -217,7 +229,7 @@ export async function updateWalletPass(
 ): Promise<WalletPassResult> {
   const now = new Date().toISOString();
 
-  if (process.env.MOCK_WALLET_MODE?.trim().toLowerCase() !== "false") {
+  if (isMockWalletMode()) {
     return buildMockWalletResult(payload.passId, serialNumber);
   }
 
