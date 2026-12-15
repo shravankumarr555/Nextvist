@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Bell,
+  CreditCard,
+  Menu,
+  QrCode,
+  Sun,
+  Users,
+  X,
+} from "lucide-react";
+import { getContrastTextColor, normalizeHex } from "@/lib/colors";
+
+interface DashboardShellProps {
+  shopName: string;
+  brandColor: string;
+  logoUrl?: string | null;
+  children: React.ReactNode;
+}
+
+export function DashboardShell({
+  shopName,
+  brandColor,
+  logoUrl,
+  children,
+}: DashboardShellProps) {
+  const pathname = usePathname();
+  const accentBg = normalizeHex(brandColor, "#18181B");
+  const accentFg = getContrastTextColor(accentBg);
+  const isShopHub = pathname === "/dashboard/shop";
+
+  const navItems = [
+    { href: "/dashboard", label: "Today", icon: Sun, exact: true },
+    { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+    { href: "/scan", label: "Stamp", icon: QrCode, center: true },
+    { href: "/dashboard/messages", label: "Messages", icon: Bell, exact: false },
+    { href: "/dashboard/card", label: "Card", icon: CreditCard, exact: false },
+  ];
+
+  const initials = (shopName || "NV")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("") || "NV";
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-zinc-950 pb-24">
+      {/* Persistent Top Header */}
+      <header className="no-print sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
+          <Link
+            href="/dashboard"
+            className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-80"
+          >
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={shopName}
+                className="h-8 w-8 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
+              />
+            ) : (
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold tracking-tight shadow-xs"
+                style={{ backgroundColor: accentBg, color: accentFg }}
+              >
+                {initials}
+              </span>
+            )}
+            <span className="truncate text-base font-bold tracking-tight text-zinc-950">
+              {shopName || "NextVisit"}
+            </span>
+          </Link>
+
+          <Link
+            href={isShopHub ? "/dashboard" : "/dashboard/shop"}
+            aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-2xs transition-colors hover:bg-zinc-100"
+          >
+            {isShopHub ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {children}
+      </main>
+
+      {/* Fixed 5-Tab Bottom Navigation Bar */}
+      <nav
+        aria-label="Merchant navigation"
+        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/90 bg-white/95 backdrop-blur-xl"
+      >
+        <div className="mx-auto grid h-18 max-w-4xl grid-cols-5 items-center px-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            if (item.center) {
+              return (
+                <div key={item.href} className="flex justify-center">
+                  <Link
+                    href={item.href}
+                    className="-mt-4 flex flex-col items-center justify-center rounded-2xl px-4 py-2 shadow-lg ring-4 ring-[#F7F6F2] transition-transform hover:scale-105 active:scale-95"
+                    style={{ backgroundColor: accentBg, color: accentFg }}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="mt-0.5 text-[10px] font-bold tracking-wide">
+                      {item.label}
+                    </span>
+                  </Link>
+                </div>
+              );
+            }
+
+            const isActive = item.exact
+              ? pathname === item.href
+              : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                  isActive
+                    ? "text-zinc-950"
+                    : "text-zinc-400 hover:text-zinc-700"
+                }`}
+              >
+                <Icon
+                  className={`h-5 w-5 ${
+                    isActive ? "stroke-[2.4]" : "stroke-[1.9]"
+                  }`}
+                />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

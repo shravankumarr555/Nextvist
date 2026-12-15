@@ -1,0 +1,567 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  BookOpen,
+  CreditCard,
+  Loader2,
+  LogOut,
+  MapPin,
+  Pencil,
+  QrCode,
+  Smartphone,
+  Star,
+  Tablet,
+  User,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import type { MerchantMetadata } from "@/lib/merchant-data";
+import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
+
+interface ShopHubClientProps {
+  merchant: Merchant;
+  program: LoyaltyProgram;
+  userEmail: string;
+  initialMetadata: MerchantMetadata;
+  totalStampsUsed: number;
+}
+
+export function ShopHubClient({
+  merchant,
+  program,
+  userEmail,
+  initialMetadata,
+  totalStampsUsed,
+}: ShopHubClientProps) {
+  const router = useRouter();
+
+  const [address, setAddress] = useState(initialMetadata.address);
+  const [hours, setHours] = useState(initialMetadata.hours);
+  const [editingDetails, setEditingDetails] = useState(false);
+  const [savingDetails, setSavingDetails] = useState(false);
+
+  const [referralEnabled, setReferralEnabled] = useState(
+    initialMetadata.referralEnabled
+  );
+  const [referralBonus, setReferralBonus] = useState(
+    initialMetadata.referralBonusStamps
+  );
+  const [savingReferral, setSavingReferral] = useState(false);
+
+  const [showTeamModal, setShowTeamModal] = useState(false);
+  const [showGuidesModal, setShowGuidesModal] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const ownerDisplay =
+    initialMetadata.ownerName || userEmail.split("@")[0] || "Owner";
+  const ownerInitial = ownerDisplay.slice(0, 1).toUpperCase();
+
+  function flash(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2400);
+  }
+
+  async function handleSaveDetails(e: FormEvent) {
+    e.preventDefault();
+    setSavingDetails(true);
+    try {
+      const res = await fetch("/api/merchants/metadata", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, hours }),
+      });
+      if (!res.ok) throw new Error("Could not save details.");
+      setEditingDetails(false);
+      flash("Address and hours saved");
+    } catch (err) {
+      flash(err instanceof Error ? err.message : "Save failed.");
+    } finally {
+      setSavingDetails(false);
+    }
+  }
+
+  async function handleToggleReferral(nextEnabled: boolean, nextBonus = referralBonus) {
+    setReferralEnabled(nextEnabled);
+    setReferralBonus(nextBonus);
+    setSavingReferral(true);
+    try {
+      const res = await fetch("/api/merchants/metadata", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          referralEnabled: nextEnabled,
+          referralBonusStamps: nextBonus,
+        }),
+      });
+      if (res.ok) {
+        flash(
+          nextEnabled
+            ? `Bring a friend enabled (+${nextBonus} stamp)`
+            : "Bring a friend paused"
+        );
+      }
+    } finally {
+      setSavingReferral(false);
+    }
+  }
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-5">
+      {toast && (
+        <div className="fixed right-4 top-20 z-50 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
+
+      {/* Shop Details Banner */}
+      <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-semibold text-zinc-700">
+              {initialMetadata.category || "Local shop"}
+            </span>
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-zinc-950">
+              {merchant.shop_name}
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600">
+              {address || hours ? (
+                <span>
+                  {address || "No address added"}
+                  {hours ? ` · ${hours}` : ""}
+                </span>
+              ) : (
+                "Add your address and hours."
+              )}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setEditingDetails((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {editingDetails ? "Cancel" : "Edit"}
+          </button>
+        </div>
+
+        {editingDetails && (
+          <form
+            onSubmit={(e) => void handleSaveDetails(e)}
+            className="mt-5 grid gap-3 border-t border-zinc-100 pt-5 sm:grid-cols-2"
+          >
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Shop address
+              </label>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="100 Feet Road, Indiranagar, Bengaluru"
+                className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Opening hours
+              </label>
+              <input
+                type="text"
+                value={hours}
+                onChange={(e) => setHours(e.target.value)}
+                placeholder="Mon–Sun · 8am – 9pm"
+                className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+              />
+            </div>
+
+            <div className="sm:col-span-2 flex justify-end">
+              <button
+                type="submit"
+                disabled={savingDetails}
+                className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+              >
+                {savingDetails && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Save shop details
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {/* Bento Grid Tiles */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {/* Reviews */}
+        <Link
+          href="/dashboard/reviews"
+          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+              <Star className="h-5 w-5" />
+            </span>
+            <ArrowRight className="h-4 w-4 text-zinc-400" />
+          </div>
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">Reviews</h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              What customers say about their visit.
+            </p>
+          </div>
+        </Link>
+
+        {/* Posters and stories */}
+        <Link
+          href="/dashboard/posters"
+          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-white">
+              <QrCode className="h-5 w-5" />
+            </span>
+            <ArrowRight className="h-4 w-4 text-zinc-400" />
+          </div>
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">
+              Posters and stories
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              Print counter A4/A5/table tents &amp; Instagram story PNGs.
+            </p>
+          </div>
+        </Link>
+
+        {/* Counter tablet */}
+        <Link
+          href="/dashboard/kiosk"
+          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+              <Tablet className="h-5 w-5" />
+            </span>
+            <ArrowRight className="h-4 w-4 text-zinc-400" />
+          </div>
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">
+              Counter tablet
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              Customers stamp their own card.
+            </p>
+          </div>
+        </Link>
+
+        {/* Bring a friend */}
+        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <UserPlus className="h-5 w-5" />
+            </span>
+
+            <button
+              type="button"
+              disabled={savingReferral}
+              onClick={() => void handleToggleReferral(!referralEnabled)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                referralEnabled
+                  ? "bg-emerald-600 text-white"
+                  : "bg-zinc-200 text-zinc-700"
+              }`}
+            >
+              {referralEnabled ? "On" : "Off"}
+            </button>
+          </div>
+
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">
+              Bring a friend
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              {referralEnabled
+                ? `On. Both get +${referralBonus} bonus stamp${
+                    referralBonus > 1 ? "s" : ""
+                  }.`
+                : "Paused. Turn on to reward referrals."}
+            </p>
+
+            {referralEnabled && (
+              <div className="mt-3 flex items-center gap-1.5">
+                {[1, 2].map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => void handleToggleReferral(true, b)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      referralBonus === b
+                        ? "bg-zinc-950 text-white"
+                        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                    }`}
+                  >
+                    +{b} stamp{b > 1 ? "s" : ""}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Team */}
+        <button
+          type="button"
+          onClick={() => setShowTeamModal(true)}
+          className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 text-left shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <div className="flex w-full items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-950 text-sm font-bold text-white">
+              {ownerInitial}
+            </span>
+            <Users className="h-4 w-4 text-zinc-400" />
+          </div>
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">Team</h2>
+            <p className="mt-1 text-xs text-zinc-500">Add staff login</p>
+          </div>
+        </button>
+
+        {/* Locations */}
+        <div className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
+              <MapPin className="h-5 w-5" />
+            </span>
+            <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
+              Active
+            </span>
+          </div>
+          <div className="mt-4">
+            <h2 className="text-base font-bold text-zinc-950">Locations</h2>
+            <p className="mt-1 truncate text-xs text-zinc-500">
+              1 Main shop{address ? ` · ${address}` : ""}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Utility Row (4 compact tiles) */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs">
+          <User className="h-4 w-4 text-zinc-500" />
+          <p className="mt-2.5 text-xs font-bold text-zinc-950">Your account</p>
+          <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+            {ownerDisplay}
+          </p>
+          <p className="truncate text-[10px] text-zinc-400">{userEmail}</p>
+        </div>
+
+        <Link
+          href="/dashboard/billing"
+          className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <CreditCard className="h-4 w-4 text-zinc-500" />
+          <p className="mt-2.5 text-xs font-bold text-zinc-950">
+            Plan &amp; billing
+          </p>
+          <p className="mt-0.5 text-[11px] text-zinc-500">
+            Starter, {totalStampsUsed} of 100 free stamps used
+          </p>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setShowGuidesModal(true)}
+          className="rounded-2xl border border-zinc-200/80 bg-white p-4 text-left shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <BookOpen className="h-4 w-4 text-zinc-500" />
+          <p className="mt-2.5 text-xs font-bold text-zinc-950">
+            How-to guides
+          </p>
+          <p className="mt-0.5 text-[11px] text-zinc-500">
+            Every step, with the real screens
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowInstallModal(true)}
+          className="rounded-2xl border border-zinc-200/80 bg-white p-4 text-left shadow-2xs transition-colors hover:border-zinc-300"
+        >
+          <Smartphone className="h-4 w-4 text-zinc-500" />
+          <p className="mt-2.5 text-xs font-bold text-zinc-950">
+            Install the app
+          </p>
+          <p className="mt-0.5 text-[11px] text-zinc-500">
+            It opens straight to the scanner. Nothing to download.
+          </p>
+        </button>
+      </div>
+
+      {/* Sign out */}
+      <div className="pt-2 text-center">
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-zinc-500 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out ({program.stamps_required} stamps → {program.reward_title})
+        </button>
+      </div>
+
+      {/* Team Modal */}
+      {showTeamModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-950">
+                Team &amp; staff login
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowTeamModal(false)}
+                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm text-zinc-600">
+              You are currently signed in as the shop owner (
+              <strong>{userEmail}</strong>).
+            </p>
+            <p className="mt-2 text-sm text-zinc-600">
+              To let baristas or cashiers stamp cards at the till, sign in on
+              your counter phone or tablet and open{" "}
+              <Link href="/scan" className="font-semibold underline">
+                /scan
+              </Link>{" "}
+              or{" "}
+              <Link href="/dashboard/kiosk" className="font-semibold underline">
+                Counter tablet
+              </Link>
+              .
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowTeamModal(false)}
+              className="mt-5 w-full rounded-full bg-zinc-950 py-3 text-sm font-semibold text-white"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* How-to Guides Modal */}
+      {showGuidesModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-950">
+                How NextVisit works
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowGuidesModal(false)}
+                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <ol className="mt-4 space-y-3 text-sm text-zinc-600">
+              <li>
+                <strong>1. Print your counter QR:</strong> Open{" "}
+                <Link href="/dashboard/posters" className="underline">
+                  Posters &amp; stories
+                </Link>{" "}
+                and place an A5 or Table tent poster by the till.
+              </li>
+              <li>
+                <strong>2. Customer joins in 10 seconds:</strong> They scan
+                with their phone camera, enter name &amp; phone, and save to
+                Apple or Google Wallet.
+              </li>
+              <li>
+                <strong>3. Stamp at checkout:</strong> Tap the bottom{" "}
+                <strong>Stamp</strong> button to scan their pass QR or search
+                their phone/code and tap <strong>+1 Stamp</strong>.
+              </li>
+            </ol>
+            <button
+              type="button"
+              onClick={() => setShowGuidesModal(false)}
+              className="mt-5 w-full rounded-full bg-zinc-950 py-3 text-sm font-semibold text-white"
+            >
+              Close guide
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Install the App PWA Modal */}
+      {showInstallModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-950">
+                Install the scanner app
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(false)}
+                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-zinc-600">
+              It opens straight to the scanner. Nothing to download from the App
+              Store or Play Store.
+            </p>
+            <div className="mt-4 space-y-2.5 rounded-2xl bg-[#F7F6F2] p-4 text-xs text-zinc-700">
+              <p>
+                <strong>iPhone (Safari):</strong> Open <code>/scan</code> → tap
+                the <strong>Share</strong> icon → tap{" "}
+                <strong>Add to Home Screen</strong>.
+              </p>
+              <p>
+                <strong>Android (Chrome):</strong> Open <code>/scan</code> →
+                tap the <strong>⋮ menu</strong> → tap{" "}
+                <strong>Add to Home screen</strong> / <strong>Install app</strong>.
+              </p>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <Link
+                href="/scan"
+                className="flex-1 rounded-full bg-zinc-950 py-3 text-center text-sm font-semibold text-white"
+              >
+                Open Scanner now
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(false)}
+                className="rounded-full border border-zinc-200 px-5 py-3 text-sm font-semibold text-zinc-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

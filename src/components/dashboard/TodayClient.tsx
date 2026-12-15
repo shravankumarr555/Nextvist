@@ -1,0 +1,391 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import {
+  Check,
+  Copy,
+  Gift,
+  Plus,
+  Printer,
+  QrCode,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
+import { getMemberCode } from "@/lib/colors";
+
+interface TodayClientProps {
+  merchant: Merchant;
+  program: LoyaltyProgram;
+  initialPasses: CustomerPass[];
+  initialPassRedemptions: Record<string, number>;
+  lanOrigin: string | null;
+}
+
+export function TodayClient({
+  merchant,
+  program,
+  initialPasses,
+  initialPassRedemptions,
+  lanOrigin,
+}: TodayClientProps) {
+  const [passes, setPasses] = useState<CustomerPass[]>(initialPasses);
+  const [passRedemptions, setPassRedemptions] = useState<Record<string, number>>(
+    initialPassRedemptions
+  );
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [mutatingId, setMutatingId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => ""
+  );
+  const isLocal = origin.includes("localhost") || origin.includes("127.0.0.1");
+  const baseUrl = (isLocal && lanOrigin ? lanOrigin : origin).replace(/\/+$/, "");
+  const joinPath = `/join/${program.id}`;
+  const joinUrl = baseUrl ? `${baseUrl}${joinPath}` : joinPath;
+
+  useEffect(() => {
+    let cancelled = false;
+    const sync = () => {
+      fetch(`/api/programs/${program.id}/passes`, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            data: {
+              passes?: CustomerPass[];
+              passRedemptions?: Record<string, number>;
+            } | null
+          ) => {
+            if (cancelled || !data) return;
+            if (data.passes) setPasses(data.passes);
+            if (data.passRedemptions) setPassRedemptions(data.passRedemptions);
+          }
+        )
+        .catch(() => {});
+    };
+
+    sync();
+    const onFocus = () => sync();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [program.id]);
+
+  async function handleRefresh() {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch(`/api/programs/${program.id}/passes`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          passes?: CustomerPass[];
+          passRedemptions?: Record<string, number>;
+        };
+        if (data.passes) setPasses(data.passes);
+        if (data.passRedemptions) setPassRedemptions(data.passRedemptions);
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
+
+  async function handleQuickAction(passId: string, action: "stamp" | "redeem") {
+    setMutatingId(passId);
+    try {
+      const res = await fetch(`/api/passes/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passId }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        pass?: CustomerPass;
+        redeemedCount?: number;
+      };
+      if (data.pass) {
+        setPasses((prev) =>
+          prev.map((p) => (p.id === passId ? data.pass! : p))
+        );
+      }
+      if (typeof data.redeemedCount === "number") {
+        setPassRedemptions((prev) => ({
+          ...prev,
+          [passId]: data.redeemedCount!,
+        }));
+      }
+    } finally {
+      setMutatingId(null);
+    }
+  }
+
+  async function handleCopyJoin() {
+    try {
+      await navigator.clipboard.writeText(joinUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore
+    }
+  }
+
+  const todayPrefix = new Date().toISOString().slice(0, 10);
+  const stampsToday = passes
+    .filter((p) => p.created_at.startsWith(todayPrefix))
+    .reduce((sum, p) => sum + (p.current_stamps || 0), 0);
+  const activeMembers = passes.length;
+  const totalRewardsRedeemed = passes.reduce(
+    (sum, p) => sum + (passRedemptions[p.id] ?? 0),
+    0
+  );
+  const totalActiveStamps = passes.reduce(
+    (sum, p) => sum + (p.current_stamps || 0),
+    0
+  );
+  const totalStampsIssued =
+    totalActiveStamps + totalRewardsRedeemed * program.stamps_required;
+
+  return (
+    <div className="space-y-6">
+      {/* Greeting & Quick Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            Today · {merchant.shop_name}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">
+            Live overview
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </button>
+          <Link
+            href="/scan"
+            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            Scan pass
+          </Link>
+        </div>
+      </div>
+
+      {/* Bento Metrics */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">
+              Stamps today
+            </span>
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <p className="mt-3 font-mono text-3xl font-extrabold text-zinc-950">
+            {stampsToday}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {totalStampsIssued} issued all-time
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">
+              Wallet members
+            </span>
+            <Users className="h-4 w-4" />
+          </div>
+          <p className="mt-3 font-mono text-3xl font-extrabold text-zinc-950">
+            {activeMembers}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Active on Apple &amp; Google
+          </p>
+        </div>
+
+        <div className="col-span-2 rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:col-span-1">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">
+              Rewards redeemed
+            </span>
+            <Gift className="h-4 w-4" />
+          </div>
+          <p className="mt-3 font-mono text-3xl font-extrabold text-zinc-950">
+            {totalRewardsRedeemed}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Goal: {program.stamps_required} → {program.reward_title}
+          </p>
+        </div>
+      </div>
+
+      {/* Quick Share Card CTA */}
+      <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <Share2 className="h-3.5 w-3.5" />
+              Share your card
+            </div>
+            <p className="mt-1 text-sm font-semibold text-zinc-900">
+              Put your QR code on the counter or send your join link.
+            </p>
+            <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">
+              {joinUrl}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyJoin()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy link
+                </>
+              )}
+            </button>
+            <Link
+              href="/dashboard/posters"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print QR poster
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Check-In Feed */}
+      <div className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold tracking-tight text-zinc-950">
+            Recent check-ins
+          </h2>
+          <Link
+            href="/dashboard/customers"
+            className="text-xs font-semibold text-zinc-600 underline hover:text-zinc-950"
+          >
+            View all ({passes.length})
+          </Link>
+        </div>
+
+        {passes.length === 0 ? (
+          <div className="mt-5 rounded-2xl border border-dashed border-zinc-200 bg-[#F7F6F2] p-8 text-center">
+            <p className="text-sm font-semibold text-zinc-900">
+              Nobody has it yet.
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Print your counter poster or open your join link to enroll your
+              first customer.
+            </p>
+            <div className="mt-4 flex justify-center gap-2">
+              <Link
+                href="/dashboard/posters"
+                className="rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white"
+              >
+                Print poster
+              </Link>
+              <Link
+                href={joinPath}
+                target="_blank"
+                className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800"
+              >
+                Test join page
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 divide-y divide-zinc-100">
+            {passes.slice(0, 8).map((pass) => {
+              const code = getMemberCode(pass.id);
+              const ready = pass.current_stamps >= program.stamps_required;
+              const redeemed = passRedemptions[pass.id] ?? 0;
+              const busy = mutatingId === pass.id;
+
+              return (
+                <div
+                  key={pass.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold text-zinc-950">
+                        {pass.customer_name}
+                      </p>
+                      <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                        {code}
+                      </span>
+                      {redeemed > 0 && (
+                        <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          {redeemed} redeemed ·{" "}
+                          {redeemed * program.stamps_required} stamps
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      {pass.customer_phone}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
+                      {pass.current_stamps}/{program.stamps_required}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleQuickAction(pass.id, "stamp")}
+                      className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                    >
+                      <Plus className="h-3 w-3" />
+                      +1
+                    </button>
+                    {ready && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void handleQuickAction(pass.id, "redeem")
+                        }
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                      >
+                        <Gift className="h-3 w-3" />
+                        Redeem
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -89,6 +89,7 @@ interface WalletWizardPreviewProps {
   stampsRequired: number;
   rewardTitle: string;
   memberName?: string;
+  previewStamps?: number;
 }
 
 export function WalletWizardPreview({
@@ -100,6 +101,7 @@ export function WalletWizardPreview({
   stampsRequired,
   rewardTitle,
   memberName = "Ana Silva",
+  previewStamps,
 }: WalletWizardPreviewProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
@@ -152,8 +154,11 @@ export function WalletWizardPreview({
   const border = isDarkText ? "rgba(17,24,39,0.16)" : "rgba(255,255,255,0.2)";
   const surface = isDarkText ? "rgba(17,24,39,0.08)" : "rgba(255,255,255,0.12)";
 
-  const total = Math.max(4, Math.min(12, stampsRequired || 8));
-  const previewFilled = Math.min(4, Math.max(2, Math.floor(total / 2)));
+  const total = Math.max(2, Math.min(20, stampsRequired || 8));
+  const previewFilled =
+    typeof previewStamps === "number"
+      ? Math.max(0, Math.min(total, previewStamps))
+      : Math.min(4, Math.max(2, Math.floor(total / 2)));
   const toGo = Math.max(0, total - previewFilled);
   const initials = getShopInitials(shopName);
   const badgeTextColor = getContrastTextColor(accentColor);
