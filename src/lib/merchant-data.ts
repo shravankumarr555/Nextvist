@@ -8,6 +8,53 @@ import {
 import { getLanOrigin } from "@/lib/network";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
+export type AudienceSegment = "everyone" | "reward_waiting" | "slipping_away";
+
+export interface MessageCampaign {
+  id: string;
+  message: string;
+  segment: AudienceSegment;
+  recipientCount: number;
+  bonusStampAdded: boolean;
+  status: "sent" | "scheduled" | "draft";
+  scheduledFor?: string;
+  createdAt: string;
+}
+
+export interface MessagingSettings {
+  slippingAwayEnabled: boolean;
+  slippingAwayMessage: string;
+  birthdayEnabled: boolean;
+  birthdayMessage: string;
+  birthdayBonusStamps: number;
+  quietFrom: string;
+  quietUntil: string;
+  weeklyLimit: "one" | "two" | "unlimited";
+}
+
+export interface ReviewSettings {
+  googleReviewUrl: string;
+  askAfterEnabled: boolean;
+  askAfterVisit: number;
+}
+
+export interface PrivateReviewFeedback {
+  id: string;
+  rating: number;
+  feedback: string;
+  customerName: string;
+  customerPhone: string;
+  createdAt: string;
+  resolved?: boolean;
+}
+
+export interface BillingState {
+  plan: "starter" | "unlimited";
+  interval?: "monthly" | "yearly";
+  paymentMethod?: "upi" | "card";
+  activatedAt?: string;
+}
+
 export interface MerchantMetadata {
   ownerName: string;
   category: string;
@@ -17,6 +64,12 @@ export interface MerchantMetadata {
   referralEnabled: boolean;
   referralBonusStamps: number;
   passRedemptions: Record<string, number>;
+  kioskPin: string;
+  messaging: MessagingSettings;
+  campaigns: MessageCampaign[];
+  reviewSettings: ReviewSettings;
+  privateReviews: PrivateReviewFeedback[];
+  billing: BillingState;
 }
 
 export interface MerchantContext {
@@ -30,6 +83,127 @@ export interface MerchantContext {
   lanOrigin: string | null;
 }
 
+export function parseUserMetadata(
+  raw: Record<string, unknown> | null | undefined
+): MerchantMetadata {
+  const um = raw ?? {};
+  const rawPin =
+    typeof um.kiosk_pin === "string"
+      ? um.kiosk_pin
+      : typeof um.pin_code === "string"
+      ? um.pin_code
+      : "";
+  const digitsPin = rawPin.replace(/\D/g, "").slice(0, 4);
+  const kioskPin = digitsPin.length === 4 ? digitsPin : "1234";
+
+  const rawMsg =
+    (um.messaging_settings as Partial<MessagingSettings> | undefined) ?? {};
+  const rawRev =
+    (um.review_settings as Partial<ReviewSettings> | undefined) ?? {};
+  const rawBill =
+    (um.billing_state as Partial<BillingState> | undefined) ?? {};
+
+  return {
+    ownerName: typeof um.owner_name === "string" ? um.owner_name : "",
+    category: typeof um.category === "string" ? um.category : "Coffee shop",
+    address: typeof um.address === "string" ? um.address : "",
+    hours: typeof um.hours === "string" ? um.hours : "",
+    celebrationMessage:
+      typeof um.celebration_message === "string" && um.celebration_message.trim()
+        ? um.celebration_message
+        : "You did it! Your reward is ready.",
+    referralEnabled:
+      typeof um.referral_enabled === "boolean" ? um.referral_enabled : true,
+    referralBonusStamps:
+      typeof um.referral_bonus_stamps === "number"
+        ? um.referral_bonus_stamps
+        : 1,
+    passRedemptions:
+      (um.pass_redemptions as Record<string, number> | undefined) ?? {},
+    kioskPin,
+    messaging: {
+      slippingAwayEnabled:
+        typeof rawMsg.slippingAwayEnabled === "boolean"
+          ? rawMsg.slippingAwayEnabled
+          : true,
+      slippingAwayMessage:
+        typeof rawMsg.slippingAwayMessage === "string" &&
+        rawMsg.slippingAwayMessage.trim()
+          ? rawMsg.slippingAwayMessage
+          : "We miss you! Come by this week and get a bonus stamp.",
+      birthdayEnabled:
+        typeof rawMsg.birthdayEnabled === "boolean"
+          ? rawMsg.birthdayEnabled
+          : true,
+      birthdayMessage:
+        typeof rawMsg.birthdayMessage === "string" &&
+        rawMsg.birthdayMessage.trim()
+          ? rawMsg.birthdayMessage
+          : "Happy birthday! A bonus stamp is on your card.",
+      birthdayBonusStamps:
+        typeof rawMsg.birthdayBonusStamps === "number"
+          ? Math.max(1, Math.min(5, rawMsg.birthdayBonusStamps))
+          : 1,
+      quietFrom:
+        typeof rawMsg.quietFrom === "string" ? rawMsg.quietFrom : "21:00",
+      quietUntil:
+        typeof rawMsg.quietUntil === "string" ? rawMsg.quietUntil : "09:00",
+      weeklyLimit:
+        rawMsg.weeklyLimit === "two" || rawMsg.weeklyLimit === "unlimited"
+          ? rawMsg.weeklyLimit
+          : "one",
+    },
+    campaigns: Array.isArray(um.message_campaigns)
+      ? (um.message_campaigns as MessageCampaign[])
+      : [],
+    reviewSettings: {
+      googleReviewUrl:
+        typeof rawRev.googleReviewUrl === "string" ? rawRev.googleReviewUrl : "",
+      askAfterEnabled:
+        typeof rawRev.askAfterEnabled === "boolean"
+          ? rawRev.askAfterEnabled
+          : true,
+      askAfterVisit:
+        typeof rawRev.askAfterVisit === "number"
+          ? Math.max(1, Math.min(10, rawRev.askAfterVisit))
+          : 2,
+    },
+    privateReviews: Array.isArray(um.private_reviews)
+      ? (um.private_reviews as PrivateReviewFeedback[])
+      : [],
+    billing: {
+      plan: rawBill.plan === "unlimited" ? "unlimited" : "starter",
+      interval:
+        rawBill.interval === "yearly" || rawBill.interval === "monthly"
+          ? rawBill.interval
+          : undefined,
+      paymentMethod:
+        rawBill.paymentMethod === "upi" || rawBill.paymentMethod === "card"
+          ? rawBill.paymentMethod
+          : undefined,
+      activatedAt:
+        typeof rawBill.activatedAt === "string" ? rawBill.activatedAt : undefined,
+    },
+  };
+}
+
+export async function getMerchantMetadataByUserId(
+  merchantUserId: string
+): Promise<MerchantMetadata> {
+  if (!isSupabaseAdminConfigured() || !merchantUserId) {
+    return parseUserMetadata(null);
+  }
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.auth.admin.getUserById(merchantUserId);
+    return parseUserMetadata(
+      (data?.user?.user_metadata as Record<string, unknown> | undefined) ?? null
+    );
+  } catch {
+    return parseUserMetadata(null);
+  }
+}
+
 export async function getAuthenticatedMerchantContext(
   redirectNext = "/dashboard"
 ): Promise<MerchantContext> {
@@ -41,16 +215,7 @@ export async function getAuthenticatedMerchantContext(
       merchant: null,
       program: null,
       passes: [],
-      metadata: {
-        ownerName: "",
-        category: "Coffee shop",
-        address: "",
-        hours: "",
-        celebrationMessage: "You did it! Your reward is ready.",
-        referralEnabled: true,
-        referralBonusStamps: 1,
-        passRedemptions: {},
-      },
+      metadata: parseUserMetadata(null),
       lanOrigin: getLanOrigin(3000),
     };
   }
@@ -64,16 +229,7 @@ export async function getAuthenticatedMerchantContext(
       merchant: null,
       program: null,
       passes: [],
-      metadata: {
-        ownerName: "",
-        category: "Coffee shop",
-        address: "",
-        hours: "",
-        celebrationMessage: "You did it! Your reward is ready.",
-        referralEnabled: true,
-        referralBonusStamps: 1,
-        passRedemptions: {},
-      },
+      metadata: parseUserMetadata(null),
       lanOrigin: getLanOrigin(3000),
     };
   }
@@ -115,25 +271,6 @@ export async function getAuthenticatedMerchantContext(
 
   const um = (user.user_metadata ?? {}) as Record<string, unknown>;
 
-  const metadata: MerchantMetadata = {
-    ownerName: typeof um.owner_name === "string" ? um.owner_name : "",
-    category: typeof um.category === "string" ? um.category : "Coffee shop",
-    address: typeof um.address === "string" ? um.address : "",
-    hours: typeof um.hours === "string" ? um.hours : "",
-    celebrationMessage:
-      typeof um.celebration_message === "string" && um.celebration_message.trim()
-        ? um.celebration_message
-        : "You did it! Your reward is ready.",
-    referralEnabled:
-      typeof um.referral_enabled === "boolean" ? um.referral_enabled : true,
-    referralBonusStamps:
-      typeof um.referral_bonus_stamps === "number"
-        ? um.referral_bonus_stamps
-        : 1,
-    passRedemptions:
-      (um.pass_redemptions as Record<string, number> | undefined) ?? {},
-  };
-
   return {
     configured: true,
     userId: user.id,
@@ -141,7 +278,7 @@ export async function getAuthenticatedMerchantContext(
     merchant: merchant ?? null,
     program: program ?? null,
     passes,
-    metadata,
+    metadata: parseUserMetadata(um),
     lanOrigin: getLanOrigin(3000),
   };
 }

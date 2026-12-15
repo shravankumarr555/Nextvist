@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
-import { createWalletPass } from "@/lib/wallet-api";
+import {
+  isSupabaseAdminConfigured,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
+import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
+import { createWalletPass, updateWalletPass } from "@/lib/wallet-api";
+import type { CustomerPass } from "@/types/loyalty";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -17,11 +25,13 @@ export async function POST(request: Request) {
       programId?: string;
       customerName?: string;
       customerPhone?: string;
+      refPassId?: string;
     };
 
     const programId = body.programId?.trim() ?? "";
     const customerName = body.customerName?.trim() ?? "";
     const customerPhone = body.customerPhone?.trim() ?? "";
+    const refPassId = body.refPassId?.trim() ?? "";
 
     if (!programId || !customerName || !customerPhone) {
       return NextResponse.json(
@@ -51,13 +61,38 @@ export async function POST(request: Request) {
       ? program.merchants[0]
       : program.merchants;
 
+    // Validate referral if ?ref=[passId] was passed
+    let referrerPass: CustomerPass | null = null;
+    let bonusStamps = 0;
+
+    if (refPassId && UUID_REGEX.test(refPassId)) {
+      const merchantMeta = await getMerchantMetadataByUserId(
+        program.merchant_id
+      );
+      if (merchantMeta.referralEnabled) {
+        const { data: foundRef } = await dbClient
+          .from("customer_passes")
+          .select("*")
+          .eq("id", refPassId)
+          .eq("program_id", program.id)
+          .maybeSingle<CustomerPass>();
+
+        if (foundRef) {
+          referrerPass = foundRef;
+          bonusStamps = Math.max(1, merchantMeta.referralBonusStamps || 1);
+        }
+      }
+    }
+
+    const initialStamps = referrerPass ? bonusStamps : 0;
+
     const { data: insertedPass, error: insertError } = await dbClient
       .from("customer_passes")
       .insert({
         program_id: program.id,
         customer_name: customerName,
         customer_phone: customerPhone,
-        current_stamps: 0,
+        current_stamps: initialStamps,
       })
       .select("*")
       .single();
@@ -79,7 +114,7 @@ export async function POST(request: Request) {
         logoUrl: merchant.logo_url,
         customerName: insertedPass.customer_name,
         customerPhone: insertedPass.customer_phone,
-        currentStamps: 0,
+        currentStamps: initialStamps,
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
         action: "create",
@@ -96,11 +131,50 @@ export async function POST(request: Request) {
       .select("*")
       .single();
 
+    // Award bonus stamps to the referring friend's pass
+    let referralApplied = false;
+    if (referrerPass && bonusStamps > 0) {
+      const nextReferrerStamps =
+        (referrerPass.current_stamps ?? 0) + bonusStamps;
+      const { error: refUpdateErr } = await dbClient
+        .from("customer_passes")
+        .update({ current_stamps: nextReferrerStamps })
+        .eq("id", referrerPass.id);
+
+      if (!refUpdateErr) {
+        referralApplied = true;
+        try {
+          await updateWalletPass(referrerPass.wallet_pass_id, {
+            passId: referrerPass.id,
+            programId: program.id,
+            shopName: merchant.shop_name,
+            brandColor: merchant.brand_color,
+            logoUrl: merchant.logo_url,
+            customerName: referrerPass.customer_name,
+            customerPhone: referrerPass.customer_phone,
+            currentStamps: nextReferrerStamps,
+            stampsRequired: program.stamps_required,
+            rewardTitle: program.reward_title,
+            action: "stamp",
+            customChangeMessage: `${customerName} joined using your invite link! +${bonusStamps} bonus stamp added at ${merchant.shop_name}.`,
+          });
+        } catch {
+          // Ignore wallet push error after DB update succeeds
+        }
+      }
+    }
+
     return NextResponse.json({
-      pass: updatedPass ?? { ...insertedPass, wallet_pass_id: wallet.serialNumber },
+      pass: updatedPass ?? {
+        ...insertedPass,
+        wallet_pass_id: wallet.serialNumber,
+      },
       program,
       merchant,
       wallet,
+      referralApplied,
+      referralBonus: referralApplied ? bonusStamps : 0,
+      referrerName: referralApplied ? referrerPass?.customer_name : null,
     });
   } catch (err) {
     return NextResponse.json(

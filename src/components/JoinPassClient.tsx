@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
+  Check,
   CheckCircle2,
+  Copy,
+  Gift,
   Loader2,
   RefreshCw,
+  Share2,
   Smartphone,
   Sparkles,
+  UserPlus,
   Wallet,
 } from "lucide-react";
 import type {
@@ -24,6 +29,10 @@ interface JoinPassClientProps {
   initialPass: CustomerPass | null;
   initialWallet: WalletPassResult | null;
   mockWalletMode: boolean;
+  refPassId?: string | null;
+  referrerName?: string | null;
+  referralEnabled?: boolean;
+  referralBonusStamps?: number;
 }
 
 function downloadBase64Pkpass(base64Data: string, fileName: string) {
@@ -53,6 +62,10 @@ export function JoinPassClient({
   initialPass,
   initialWallet,
   mockWalletMode,
+  refPassId = null,
+  referrerName = null,
+  referralEnabled = true,
+  referralBonusStamps = 1,
 }: JoinPassClientProps) {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -82,6 +95,14 @@ export function JoinPassClient({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
+  const [referralBanner, setReferralBanner] = useState<string | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+
+  const clientOrigin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => ""
+  );
 
   const brandBg = normalizeHex(merchant.brand_color);
   const brandFg = getContrastTextColor(brandBg);
@@ -194,6 +215,7 @@ export function JoinPassClient({
           programId: program.id,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
+          ...(refPassId ? { refPassId } : {}),
         }),
       });
 
@@ -201,6 +223,9 @@ export function JoinPassClient({
         error?: string;
         pass?: CustomerPass;
         wallet?: WalletPassResult;
+        referralApplied?: boolean;
+        referralBonus?: number;
+        referrerName?: string | null;
       };
 
       if (!res.ok || !data.pass) {
@@ -209,6 +234,15 @@ export function JoinPassClient({
 
       setPass(data.pass);
       setWallet(data.wallet ?? null);
+      if (data.referralApplied && data.referralBonus) {
+        setReferralBanner(
+          `Bonus unlocked! You and ${
+            data.referrerName || "your friend"
+          } each received +${data.referralBonus} stamp${
+            data.referralBonus > 1 ? "s" : ""
+          }.`
+        );
+      }
 
       const url = new URL(window.location.href);
       url.searchParams.set("passId", data.pass.id);
@@ -309,6 +343,49 @@ export function JoinPassClient({
     link.remove();
   }
 
+  const personalReferralUrl = pass
+    ? `${clientOrigin}/join/${program.id}?ref=${pass.id}`
+    : "";
+
+  async function handleShareInvite() {
+    if (!personalReferralUrl) return;
+    const shareText = `Join ${merchant.shop_name}'s loyalty card and we both get +${referralBonusStamps} bonus stamp${
+      referralBonusStamps > 1 ? "s" : ""
+    }!`;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: `${merchant.shop_name} Loyalty Invite`,
+          text: shareText,
+          url: personalReferralUrl,
+        });
+        return;
+      } catch {
+        // Fall through to copy
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(personalReferralUrl);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2200);
+    } catch {
+      // Ignore clipboard failures
+    }
+  }
+
+  async function handleCopyInvite() {
+    if (!personalReferralUrl) return;
+    try {
+      await navigator.clipboard.writeText(personalReferralUrl);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2200);
+    } catch {
+      // Ignore clipboard failures
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-zinc-950">
       {/* Shop Brand Banner */}
@@ -356,6 +433,17 @@ export function JoinPassClient({
             <p className="mt-1 text-sm text-zinc-500">
               No app download required. Takes 10 seconds.
             </p>
+
+            {refPassId && referralEnabled && (
+              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
+                <Gift className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  Invited by {referrerName || "a friend"}! Join today and you
+                  both earn +{referralBonusStamps} bonus stamp
+                  {referralBonusStamps > 1 ? "s" : ""}.
+                </span>
+              </div>
+            )}
 
             {errorMsg && (
               <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
@@ -482,6 +570,73 @@ export function JoinPassClient({
             {walletNotice && (
               <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-600 shadow-xs">
                 {walletNotice}
+              </div>
+            )}
+
+            {referralBanner && (
+              <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-900 shadow-2xs">
+                <Gift className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{referralBanner}</span>
+              </div>
+            )}
+
+            {/* Bring a Friend Referral Card */}
+            {referralEnabled && (
+              <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                    <UserPlus className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-zinc-950">
+                      Bring a friend
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-600">
+                      Share your personal invite link. When a friend joins, you
+                      both get +{referralBonusStamps} bonus stamp
+                      {referralBonusStamps > 1 ? "s" : ""}.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 rounded-2xl bg-[#F7F6F2] px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-600">
+                    {personalReferralUrl}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyInvite()}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100"
+                  >
+                    {copiedInvite ? (
+                      <Check className="h-3 w-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {copiedInvite ? "Copied" : "Copy"}
+                  </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleShareInvite()}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    Share your invite link
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Join ${merchant.shop_name} on NextVisit and we both get +${referralBonusStamps} bonus stamp! ${personalReferralUrl}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    WhatsApp invite
+                  </a>
+                </div>
               </div>
             )}
           </div>

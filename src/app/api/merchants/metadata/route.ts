@@ -5,6 +5,13 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
+import type {
+  BillingState,
+  MessageCampaign,
+  MessagingSettings,
+  PrivateReviewFeedback,
+  ReviewSettings,
+} from "@/lib/merchant-data";
 
 export async function PATCH(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -32,11 +39,56 @@ export async function PATCH(request: Request) {
       referralEnabled?: boolean;
       referralBonusStamps?: number;
       ownerName?: string;
+      kioskPin?: string;
+      messagingSettings?: Partial<MessagingSettings>;
+      campaigns?: MessageCampaign[];
+      reviewSettings?: Partial<ReviewSettings>;
+      resolveReviewId?: string;
+      billingState?: Partial<BillingState>;
     };
 
+    const existingUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+
+    const nextMessaging = body.messagingSettings
+      ? {
+          ...((existingUm.messaging_settings as Record<string, unknown>) ?? {}),
+          ...body.messagingSettings,
+        }
+      : undefined;
+
+    const nextReviewSettings = body.reviewSettings
+      ? {
+          ...((existingUm.review_settings as Record<string, unknown>) ?? {}),
+          ...body.reviewSettings,
+        }
+      : undefined;
+
+    const nextBillingState = body.billingState
+      ? {
+          ...((existingUm.billing_state as Record<string, unknown>) ?? {}),
+          ...body.billingState,
+        }
+      : undefined;
+
+    let nextPrivateReviews: PrivateReviewFeedback[] | undefined;
+    if (body.resolveReviewId && Array.isArray(existingUm.private_reviews)) {
+      nextPrivateReviews = (
+        existingUm.private_reviews as PrivateReviewFeedback[]
+      ).map((r) =>
+        r.id === body.resolveReviewId ? { ...r, resolved: !r.resolved } : r
+      );
+    }
+
+    const digitsPin =
+      typeof body.kioskPin === "string"
+        ? body.kioskPin.replace(/\D/g, "").slice(0, 4)
+        : "";
+
     const nextMetadata = {
-      ...(user.user_metadata ?? {}),
-      ...(typeof body.address === "string" ? { address: body.address.trim() } : {}),
+      ...existingUm,
+      ...(typeof body.address === "string"
+        ? { address: body.address.trim() }
+        : {}),
       ...(typeof body.hours === "string" ? { hours: body.hours.trim() } : {}),
       ...(typeof body.celebrationMessage === "string"
         ? { celebration_message: body.celebrationMessage.trim() }
@@ -55,6 +107,14 @@ export async function PATCH(request: Request) {
       ...(typeof body.ownerName === "string"
         ? { owner_name: body.ownerName.trim() }
         : {}),
+      ...(digitsPin.length === 4 ? { kiosk_pin: digitsPin } : {}),
+      ...(nextMessaging ? { messaging_settings: nextMessaging } : {}),
+      ...(Array.isArray(body.campaigns)
+        ? { message_campaigns: body.campaigns.slice(0, 25) }
+        : {}),
+      ...(nextReviewSettings ? { review_settings: nextReviewSettings } : {}),
+      ...(nextPrivateReviews ? { private_reviews: nextPrivateReviews } : {}),
+      ...(nextBillingState ? { billing_state: nextBillingState } : {}),
     };
 
     if (isSupabaseAdminConfigured()) {

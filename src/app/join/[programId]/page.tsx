@@ -4,6 +4,7 @@ import { JoinPassClient } from "@/components/JoinPassClient";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSafeClient } from "@/lib/supabase/server";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
 import { getWalletPass, isMockWalletMode } from "@/lib/wallet-api";
 import type {
   CustomerPass,
@@ -23,10 +24,10 @@ export default async function JoinProgramPage({
   searchParams,
 }: {
   params: Promise<{ programId: string }>;
-  searchParams: Promise<{ passId?: string }>;
+  searchParams: Promise<{ passId?: string; ref?: string }>;
 }) {
   const { programId } = await params;
-  const { passId } = await searchParams;
+  const { passId, ref } = await searchParams;
 
   if (!isSupabaseConfigured()) {
     return (
@@ -121,6 +122,24 @@ export default async function JoinProgramPage({
     }
   }
 
+  const merchantMeta = await getMerchantMetadataByUserId(program.merchant_id);
+
+  let validRefPassId: string | null = null;
+  let referrerName: string | null = null;
+  if (ref && merchantMeta.referralEnabled) {
+    const { data: refPass } = await dbClient
+      .from("customer_passes")
+      .select("id, customer_name")
+      .eq("id", ref)
+      .eq("program_id", program.id)
+      .maybeSingle<{ id: string; customer_name: string }>();
+
+    if (refPass) {
+      validRefPassId = refPass.id;
+      referrerName = refPass.customer_name.split(/\s+/)[0] || refPass.customer_name;
+    }
+  }
+
   return (
     <JoinPassClient
       merchant={merchant}
@@ -128,6 +147,10 @@ export default async function JoinProgramPage({
       initialPass={initialPass}
       initialWallet={initialWallet}
       mockWalletMode={isMockWalletMode()}
+      refPassId={validRefPassId}
+      referrerName={referrerName}
+      referralEnabled={merchantMeta.referralEnabled}
+      referralBonusStamps={merchantMeta.referralBonusStamps}
     />
   );
 }

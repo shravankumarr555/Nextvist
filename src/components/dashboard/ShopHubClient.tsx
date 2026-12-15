@@ -42,6 +42,7 @@ export function ShopHubClient({
 
   const [address, setAddress] = useState(initialMetadata.address);
   const [hours, setHours] = useState(initialMetadata.hours);
+  const [kioskPin, setKioskPin] = useState(initialMetadata.kioskPin || "1234");
   const [editingDetails, setEditingDetails] = useState(false);
   const [savingDetails, setSavingDetails] = useState(false);
 
@@ -74,7 +75,13 @@ export function ShopHubClient({
       const res = await fetch("/api/merchants/metadata", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address, hours }),
+        body: JSON.stringify({
+          address,
+          hours,
+          ...(kioskPin.replace(/\D/g, "").length === 4
+            ? { kioskPin: kioskPin.replace(/\D/g, "").slice(0, 4) }
+            : {}),
+        }),
       });
       if (!res.ok) throw new Error("Could not save details.");
       setEditingDetails(false);
@@ -185,6 +192,23 @@ export function ShopHubClient({
                 onChange={(e) => setHours(e.target.value)}
                 placeholder="Mon–Sun · 8am – 9pm"
                 className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Counter tablet exit PIN (4 digits)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                value={kioskPin}
+                onChange={(e) =>
+                  setKioskPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                }
+                placeholder="1234"
+                className="mt-1.5 w-full max-w-xs rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-mono tracking-widest outline-none focus:border-zinc-950 focus:bg-white"
               />
             </div>
 
@@ -376,7 +400,9 @@ export function ShopHubClient({
             Plan &amp; billing
           </p>
           <p className="mt-0.5 text-[11px] text-zinc-500">
-            Starter, {totalStampsUsed} of 100 free stamps used
+            {initialMetadata.billing?.plan === "unlimited"
+              ? "Unlimited plan active"
+              : `Starter, ${totalStampsUsed} of 100 free stamps used`}
           </p>
         </Link>
 

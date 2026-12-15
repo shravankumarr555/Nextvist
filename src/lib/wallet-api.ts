@@ -11,7 +11,8 @@ export interface WalletPassPayload {
   currentStamps: number;
   stampsRequired: number;
   rewardTitle: string;
-  action?: "create" | "stamp" | "redeem";
+  action?: "create" | "stamp" | "redeem" | "broadcast";
+  customChangeMessage?: string;
 }
 
 interface WalletWalletApiResponse {
@@ -230,11 +231,12 @@ export async function updateWalletPass(
 
   const stampProgress = `${payload.currentStamps} / ${payload.stampsRequired} Stamps`;
   const changeMessage =
-    payload.action === "redeem"
+    payload.customChangeMessage?.trim() ||
+    (payload.action === "redeem"
       ? `Reward redeemed (${payload.rewardTitle})! You now have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`
       : payload.currentStamps >= payload.stampsRequired
       ? `Reward unlocked: ${payload.rewardTitle}! You have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`
-      : `You now have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`;
+      : `You now have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`);
 
   const response = await fetch(
     `${baseUrl}/api/passes/${encodeURIComponent(activeSerial)}`,

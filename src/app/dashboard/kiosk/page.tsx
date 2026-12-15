@@ -25,6 +25,7 @@ export default async function KioskPage() {
         <KioskClient
           merchant={ctx.merchant}
           program={ctx.program}
+          kioskPin={ctx.metadata.kioskPin}
           lanOrigin={ctx.lanOrigin}
         />
       )}
