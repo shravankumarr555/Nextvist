@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import {
   COMPLIANCE_INFO,
   COMPLIANCE_LINKS,
@@ -45,6 +45,15 @@ export function PublicFooter() {
                   className="font-medium underline-offset-2 hover:text-[#1C1917] hover:underline"
                 >
                   {COMPLIANCE_INFO.supportEmail}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Globe className="h-3.5 w-3.5 shrink-0 text-[#1C1917]" />
+                <a
+                  href={COMPLIANCE_INFO.websiteUrl}
+                  className="font-medium underline-offset-2 hover:text-[#1C1917] hover:underline"
+                >
+                  {COMPLIANCE_INFO.websiteUrl}
                 </a>
               </p>
               <p className="flex items-center gap-2">

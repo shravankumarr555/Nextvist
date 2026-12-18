@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,11 +13,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "NextVisit — Digital loyalty cards in two minutes",
-  description:
-    "Digital loyalty cards in two minutes. Launch Apple Wallet & Google Wallet loyalty cards with zero app downloads.",
-};
+export function generateMetadata(): Metadata {
+  const siteUrl = getSiteUrl();
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: "NextVisit — Digital loyalty cards in two minutes",
+    description:
+      "Digital loyalty cards in two minutes. Launch Apple Wallet & Google Wallet loyalty cards with zero app downloads.",
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title: "NextVisit — Digital loyalty cards in two minutes",
+      description:
+        "Digital loyalty cards in two minutes. Launch Apple Wallet & Google Wallet loyalty cards with zero app downloads.",
+      url: siteUrl,
+      siteName: "NextVisit",
+      type: "website",
+    },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

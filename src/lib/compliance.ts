@@ -1,7 +1,10 @@
+import { PRODUCTION_SITE_URL } from "@/lib/site";
+
 export const COMPLIANCE_INFO = {
   brandName: "NextVisit",
   proprietorName: "Shravan Kumar R",
   operatedBy: "NextVisit (Operated by Shravan Kumar R)",
+  websiteUrl: PRODUCTION_SITE_URL,
   address:
     "Ganttiganahalli, Doddaballapura, BENGALURU RURAL, KARNATAKA - 561203, INDIA",
   supportEmail: "shravankumarr162@gmail.com",

@@ -1,9 +1,21 @@
 import os from "os";
+import { getRuntimeEnvVar } from "@/lib/supabase/env";
+import { PRODUCTION_SITE_URL } from "@/lib/site";
 
 export function getLanOrigin(port = 3000): string | null {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+  const configured =
+    getRuntimeEnvVar(
+      "NEXT_PUBLIC_SITE_URL",
+      process.env.NEXT_PUBLIC_SITE_URL
+    ) ||
+    getRuntimeEnvVar("NEXT_PUBLIC_APP_URL", process.env.NEXT_PUBLIC_APP_URL);
+
   if (configured) {
-    return configured;
+    return configured.replace(/\/+$/, "");
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return PRODUCTION_SITE_URL;
   }
 
   const candidates: string[] = [];

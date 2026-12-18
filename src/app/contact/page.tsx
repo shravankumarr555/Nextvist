@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Building2, Clock, Globe, Mail, MapPin, Phone } from "lucide-react";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import { ContactFormClient } from "@/components/ContactFormClient";
 import { COMPLIANCE_INFO } from "@/lib/compliance";
@@ -56,6 +56,25 @@ export default function ContactPage() {
                 </dt>
                 <dd className="mt-0.5 text-sm font-medium leading-relaxed text-[#1C1917]">
                   {COMPLIANCE_INFO.address}
+                </dd>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1C1917] text-[#A3E635]">
+                <Globe className="h-4 w-4" />
+              </span>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
+                  Website
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold text-[#1C1917]">
+                  <a
+                    href={COMPLIANCE_INFO.websiteUrl}
+                    className="underline underline-offset-4 hover:text-[#57534E]"
+                  >
+                    {COMPLIANCE_INFO.websiteUrl}
+                  </a>
                 </dd>
               </div>
             </div>
