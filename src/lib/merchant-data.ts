@@ -50,8 +50,11 @@ export interface PrivateReviewFeedback {
 
 export interface BillingState {
   plan: "starter" | "unlimited";
+  tier?: "pro";
   interval?: "monthly" | "yearly";
-  paymentMethod?: "upi" | "card";
+  paymentMethod?: "upi" | "card" | "razorpay";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   activatedAt?: string;
 }
 
@@ -172,14 +175,30 @@ export function parseUserMetadata(
       ? (um.private_reviews as PrivateReviewFeedback[])
       : [],
     billing: {
-      plan: rawBill.plan === "unlimited" ? "unlimited" : "starter",
+      plan:
+        rawBill.plan === "unlimited" ||
+        (rawBill as Record<string, unknown>).plan === "pro" ||
+        um.plan === "pro"
+          ? "unlimited"
+          : "starter",
+      tier: rawBill.tier === "pro" || um.plan === "pro" ? "pro" : undefined,
       interval:
         rawBill.interval === "yearly" || rawBill.interval === "monthly"
           ? rawBill.interval
           : undefined,
       paymentMethod:
-        rawBill.paymentMethod === "upi" || rawBill.paymentMethod === "card"
+        rawBill.paymentMethod === "upi" ||
+        rawBill.paymentMethod === "card" ||
+        rawBill.paymentMethod === "razorpay"
           ? rawBill.paymentMethod
+          : undefined,
+      razorpayOrderId:
+        typeof rawBill.razorpayOrderId === "string"
+          ? rawBill.razorpayOrderId
+          : undefined,
+      razorpayPaymentId:
+        typeof rawBill.razorpayPaymentId === "string"
+          ? rawBill.razorpayPaymentId
           : undefined,
       activatedAt:
         typeof rawBill.activatedAt === "string" ? rawBill.activatedAt : undefined,

@@ -2,25 +2,74 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Script from "next/script";
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   CheckCircle2,
-  CreditCard,
   Loader2,
   ShieldCheck,
-  Smartphone,
   Sparkles,
-  X,
 } from "lucide-react";
 import type { BillingState } from "@/lib/merchant-data";
+
+interface RazorpaySuccessResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayFailureResponse {
+  error?: {
+    description?: string;
+    reason?: string;
+  };
+}
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill?: {
+    name?: string;
+    email?: string;
+  };
+  notes?: Record<string, string>;
+  theme?: {
+    color?: string;
+  };
+  modal?: {
+    ondismiss?: () => void;
+  };
+  handler: (response: RazorpaySuccessResponse) => void | Promise<void>;
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    callback: (response: RazorpayFailureResponse) => void
+  ) => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
+  }
+}
 
 interface BillingClientProps {
   merchantId: string;
   shopName: string;
+  userEmail: string;
+  ownerName: string;
   totalStampsUsed: number;
   initialBilling: BillingState;
+  razorpayKeyId: string;
 }
 
 const UNLIMITED_FEATURES = [
@@ -39,20 +88,21 @@ const UNLIMITED_FEATURES = [
 export function BillingClient({
   merchantId,
   shopName,
+  userEmail,
+  ownerName,
   totalStampsUsed,
   initialBilling,
+  razorpayKeyId,
 }: BillingClientProps) {
+  const router = useRouter();
   const [interval, setInterval] = useState<"monthly" | "yearly">(
     initialBilling.interval ?? "monthly"
   );
   const [billing, setBilling] = useState<BillingState>(initialBilling);
   const [hasExplicitChange, setHasExplicitChange] = useState(false);
-  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "card">(
-    initialBilling.paymentMethod ?? "upi"
-  );
-  const [upiId, setUpiId] = useState("shop@okicici");
-  const [isActivating, setIsActivating] = useState(false);
+  const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const storageKey = `nextvisit_billing_${merchantId || "local"}`;
@@ -88,67 +138,157 @@ export function BillingClient({
 
   function flash(msg: string) {
     setToast(msg);
-    setTimeout(() => setToast(null), 2800);
+    setTimeout(() => setToast(null), 3200);
   }
 
   const remainingFree = Math.max(0, 100 - totalStampsUsed);
   const pct = Math.min(100, Math.round((totalStampsUsed / 100) * 100));
   const isUnlimited = effectiveBilling.plan === "unlimited";
 
-  async function handleActivateTestPro() {
-    setIsActivating(true);
-    const nextBilling: BillingState = {
-      plan: "unlimited",
-      interval,
-      paymentMethod,
-      activatedAt: new Date().toISOString(),
-    };
+  async function handleRazorpaySubscribe() {
+    setErrorMsg(null);
+    setIsProcessingPayment(true);
 
     try {
-      localStorage.setItem(storageKey, JSON.stringify(nextBilling));
-    } catch {
-      // Ignore storage errors
-    }
+      if (typeof window === "undefined" || !window.Razorpay) {
+        throw new Error(
+          scriptLoaded
+            ? "Razorpay Checkout failed to initialize. Please refresh and try again."
+            : "Razorpay Checkout is still loading. Please try again in a moment."
+        );
+      }
 
-    try {
-      await fetch("/api/merchants/metadata", {
-        method: "PATCH",
+      const orderRes = await fetch("/api/razorpay/create-order", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ billingState: nextBilling }),
+        body: JSON.stringify({
+          plan: interval,
+          merchantId,
+        }),
       });
-      setBilling(nextBilling);
-      setHasExplicitChange(true);
-      setShowCheckoutModal(false);
-      flash("Unlimited plan activated (Test Pro)");
-    } finally {
-      setIsActivating(false);
-    }
-  }
 
-  async function handleSwitchToStarter() {
-    setIsActivating(true);
-    const nextBilling: BillingState = { plan: "starter" };
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(nextBilling));
-    } catch {
-      // Ignore storage errors
-    }
-    try {
-      await fetch("/api/merchants/metadata", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ billingState: nextBilling }),
+      const orderData = (await orderRes.json()) as {
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        keyId?: string;
+        error?: string;
+      };
+
+      if (!orderRes.ok || !orderData.orderId || !orderData.amount) {
+        throw new Error(
+          orderData.error || "Unable to create Razorpay order right now."
+        );
+      }
+
+      const activeKey = orderData.keyId || razorpayKeyId;
+      if (!activeKey) {
+        throw new Error("Razorpay public key is missing.");
+      }
+
+      const rzp = new window.Razorpay({
+        key: activeKey,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "NextVisit",
+        description:
+          interval === "monthly"
+            ? "Growth / Unlimited Plan — Monthly"
+            : "Growth / Unlimited Plan — Yearly",
+        order_id: orderData.orderId,
+        prefill: {
+          name: ownerName || shopName,
+          email: userEmail || undefined,
+        },
+        notes: {
+          merchantId,
+          plan: interval,
+        },
+        theme: {
+          color: "#1C1917",
+        },
+        modal: {
+          ondismiss: () => {
+            setIsProcessingPayment(false);
+          },
+        },
+        handler: async (response: RazorpaySuccessResponse) => {
+          try {
+            const verifyRes = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan: interval,
+                merchantId,
+              }),
+            });
+
+            const verifyData = (await verifyRes.json()) as {
+              ok?: boolean;
+              verified?: boolean;
+              billingState?: BillingState;
+              error?: string;
+            };
+
+            if (!verifyRes.ok || !verifyData.verified || !verifyData.billingState) {
+              throw new Error(
+                verifyData.error || "Payment signature verification failed."
+              );
+            }
+
+            try {
+              localStorage.setItem(
+                storageKey,
+                JSON.stringify(verifyData.billingState)
+              );
+            } catch {
+              // Ignore storage errors
+            }
+
+            setBilling(verifyData.billingState);
+            setHasExplicitChange(true);
+            flash("Unlimited Plan Active! Payment verified.");
+            router.refresh();
+          } catch (err) {
+            setErrorMsg(
+              err instanceof Error
+                ? err.message
+                : "Could not verify payment. Please contact support."
+            );
+          } finally {
+            setIsProcessingPayment(false);
+          }
+        },
       });
-      setBilling(nextBilling);
-      setHasExplicitChange(true);
-      flash("Switched back to Starter allowance view");
-    } finally {
-      setIsActivating(false);
+
+      rzp.on("payment.failed", (failure) => {
+        setErrorMsg(
+          failure.error?.description ||
+            "Payment was declined or cancelled. Please try again."
+        );
+        setIsProcessingPayment(false);
+      });
+
+      rzp.open();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not open Razorpay Checkout."
+      );
+      setIsProcessingPayment(false);
     }
   }
 
   return (
     <div className="space-y-6">
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+        onLoad={() => setScriptLoaded(true)}
+      />
+
       {toast && (
         <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
           <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -164,7 +304,7 @@ export function BillingClient({
         Back to Shop Hub
       </Link>
 
-      {/* Starter Allowance Banner */}
+      {/* Starter / Active Unlimited Banner */}
       <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span
@@ -175,33 +315,26 @@ export function BillingClient({
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {isUnlimited ? "Unlimited Plan · Test Pro Active" : "Starter Plan · Free"}
+            {isUnlimited ? "Unlimited Plan Active" : "Starter Plan · Free"}
           </span>
 
-          {isUnlimited && (
-            <button
-              type="button"
-              disabled={isActivating}
-              onClick={() => void handleSwitchToStarter()}
-              className="text-xs font-semibold text-zinc-500 underline hover:text-zinc-900"
-            >
-              Reset to Starter
-            </button>
+          {isUnlimited && effectiveBilling.razorpayPaymentId && (
+            <span className="font-mono text-[11px] font-medium text-zinc-500">
+              Payment ID: {effectiveBilling.razorpayPaymentId}
+            </span>
           )}
         </div>
 
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950">
           {isUnlimited
-            ? `Unlimited stamps active for ${shopName}`
+            ? `Unlimited Plan Active for ${shopName}`
             : `${remainingFree} free stamps left`}
         </h1>
         <p className="mt-1 text-sm text-zinc-600">
           {isUnlimited
-            ? `Activated via ${
-                effectiveBilling.paymentMethod === "card" ? "Card" : "UPI"
-              } (${
+            ? `Your Growth / Unlimited plan (${
                 effectiveBilling.interval === "yearly" ? "Yearly" : "Monthly"
-              } test checkout).`
+              }) is active with unlimited stamps, customers, and lock-screen autopilot.`
             : "You are on Starter: your first 100 stamps are free. Subscribe to Unlimited to keep stamping after that."}
         </p>
 
@@ -211,7 +344,7 @@ export function BillingClient({
               <span>{totalStampsUsed} used</span>
               <span>100 free limit</span>
             </div>
-            <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-zinc-100">
+            <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-zinc-200">
               <div
                 className={`h-full rounded-full transition-all ${
                   remainingFree <= 10 ? "bg-amber-500" : "bg-zinc-950"
@@ -223,12 +356,18 @@ export function BillingClient({
         )}
       </div>
 
+      {errorMsg && (
+        <div className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          {errorMsg}
+        </div>
+      )}
+
       {/* The Unlimited Plan Card */}
       <div className="rounded-3xl border border-black/15 bg-[#1C1917] p-6 text-[#F4F2ED] shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              NextVisit Unlimited
+              NextVisit Growth · Unlimited
             </p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-white">
               Everything you need to grow repeat visits
@@ -279,7 +418,8 @@ export function BillingClient({
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-300">
-                  40% off for the first 3 months, then ₹499/mo
+                  40% off for the first 3 months, then ₹499/mo · UPI &amp; Cards
+                  via Razorpay
                 </p>
               </>
             ) : (
@@ -293,7 +433,7 @@ export function BillingClient({
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-300">
-                  Save ₹1,489 — 3 months free, paid via UPI or card
+                  Save ₹1,489 — 3 months free, paid via UPI or card via Razorpay
                 </p>
               </>
             )}
@@ -301,14 +441,25 @@ export function BillingClient({
 
           <button
             type="button"
-            onClick={() => setShowCheckoutModal(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-zinc-950 shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            disabled={isProcessingPayment || isUnlimited}
+            onClick={() => void handleRazorpaySubscribe()}
+            className="inline-flex items-center gap-2 rounded-full bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-sm transition-transform hover:scale-[1.02] hover:bg-[#bef264] active:scale-[0.98] disabled:cursor-default disabled:opacity-90"
           >
-            {isUnlimited
-              ? "Manage Unlimited Plan"
-              : interval === "monthly"
-              ? "Subscribe for ₹299/month →"
-              : "Subscribe for ₹4,499/year →"}
+            {isProcessingPayment ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Opening Razorpay...
+              </>
+            ) : isUnlimited ? (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                Unlimited Plan Active
+              </>
+            ) : interval === "monthly" ? (
+              "Subscribe for ₹299/month →"
+            ) : (
+              "Subscribe for ₹4,499/year →"
+            )}
           </button>
         </div>
 
@@ -321,110 +472,15 @@ export function BillingClient({
             </div>
           ))}
         </div>
-      </div>
 
-      {/* UPI / Card Checkout Confirmation Modal (Razorpay / Dodo Payments ready) */}
-      {showCheckoutModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 text-zinc-950 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Razorpay &amp; Dodo Payments Ready
-                </span>
-                <h3 className="mt-1.5 text-lg font-bold text-zinc-950">
-                  Confirm Unlimited Subscription
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCheckoutModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 rounded-2xl bg-[#F7F6F2] p-4">
-              <div className="flex items-center justify-between text-sm font-semibold">
-                <span>
-                  NextVisit Unlimited (
-                  {interval === "monthly" ? "Monthly" : "Yearly"})
-                </span>
-                <span>{interval === "monthly" ? "₹299/mo" : "₹4,499/yr"}</span>
-              </div>
-              <p className="mt-1 text-xs text-zinc-500">
-                {interval === "monthly"
-                  ? "40% off for your first 3 months, then ₹499/month. Cancel anytime."
-                  : "Billed yearly via UPI or Card. Save ₹1,489 (3 months free)."}
-              </p>
-            </div>
-
-            {/* Payment Method Tabs */}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("upi")}
-                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold ${
-                  paymentMethod === "upi"
-                    ? "border-zinc-950 bg-zinc-950 text-white"
-                    : "border-zinc-200 bg-white text-zinc-700"
-                }`}
-              >
-                <Smartphone className="h-4 w-4" />
-                UPI / QR
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("card")}
-                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold ${
-                  paymentMethod === "card"
-                    ? "border-zinc-950 bg-zinc-950 text-white"
-                    : "border-zinc-200 bg-white text-zinc-700"
-                }`}
-              >
-                <CreditCard className="h-4 w-4" />
-                Debit / Credit Card
-              </button>
-            </div>
-
-            {paymentMethod === "upi" ? (
-              <div className="mt-4">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                  UPI ID for Autopay
-                </label>
-                <input
-                  type="text"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  placeholder="yourshop@okaxis"
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
-                />
-              </div>
-            ) : (
-              <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-600">
-                Visa, Mastercard, and RuPay cards supported via Razorpay / Dodo
-                Payments test gateway.
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={isActivating}
-              onClick={() => void handleActivateTestPro()}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
-            >
-              {isActivating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ArrowRight className="h-4 w-4" />
-              )}
-              Activate Test Pro Status (Free Preview)
-            </button>
-          </div>
+        <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
+          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <span>
+            Secured by Razorpay Standard Checkout · Supports UPI, Visa,
+            Mastercard, RuPay &amp; Netbanking.
+          </span>
         </div>
-      )}
+      </div>
     </div>
   );
 }

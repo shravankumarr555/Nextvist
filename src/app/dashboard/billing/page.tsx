@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
+import { getRuntimeEnvVar } from "@/lib/supabase/env";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { BillingClient } from "@/components/dashboard/BillingClient";
 
@@ -23,6 +24,11 @@ export default async function BillingPage() {
   const totalStampsUsed =
     activeStamps + redeemedCount * (ctx.program?.stamps_required ?? 8);
 
+  const razorpayKeyId = getRuntimeEnvVar(
+    "NEXT_PUBLIC_RAZORPAY_KEY_ID",
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+  );
+
   return (
     <DashboardShell
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
@@ -32,8 +38,11 @@ export default async function BillingPage() {
       <BillingClient
         merchantId={ctx.userId}
         shopName={ctx.merchant?.shop_name ?? "Your Shop"}
+        userEmail={ctx.userEmail}
+        ownerName={ctx.metadata.ownerName}
         totalStampsUsed={totalStampsUsed}
         initialBilling={ctx.metadata.billing}
+        razorpayKeyId={razorpayKeyId}
       />
     </DashboardShell>
   );
