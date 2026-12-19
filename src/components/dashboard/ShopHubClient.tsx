@@ -389,6 +389,12 @@ export function ShopHubClient({
             {ownerDisplay}
           </p>
           <p className="truncate text-[10px] text-zinc-400">{userEmail}</p>
+          <Link
+            href="/reset-password"
+            className="mt-1.5 inline-block text-[10px] font-bold text-zinc-700 underline hover:text-zinc-950"
+          >
+            Change password
+          </Link>
         </div>
 
         <Link

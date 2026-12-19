@@ -1,0 +1,232 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+interface ResetPasswordClientProps {
+  supabaseConfigured: boolean;
+  supabaseUrl?: string;
+  supabasePublishableKey?: string;
+  initialError?: string | null;
+}
+
+export function ResetPasswordClient({
+  supabaseConfigured,
+  supabaseUrl,
+  supabasePublishableKey,
+  initialError,
+}: ResetPasswordClientProps) {
+  const router = useRouter();
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const isMissingConfig =
+    !supabaseConfigured && (!supabaseUrl || !supabasePublishableKey);
+  const [hasSession, setHasSession] = useState<boolean | null>(() =>
+    isMissingConfig ? false : null
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDone, setIsDone] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(
+    initialError === "expired"
+      ? "This password reset link is invalid or has expired. Request a new one from the login page."
+      : initialError === "config"
+      ? "Supabase credentials are missing."
+      : null
+  );
+
+  useEffect(() => {
+    if (isMissingConfig) return;
+
+    let active = true;
+    const supabase = createClient(supabaseUrl, supabasePublishableKey);
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) {
+          setHasSession(Boolean(data?.session));
+        }
+      })
+      .catch(() => {
+        if (active) setHasSession(false);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || session) {
+        setHasSession(true);
+        setErrorMsg(null);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [isMissingConfig, supabaseUrl, supabasePublishableKey]);
+
+  async function handleUpdatePassword(e: FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (newPassword.length < 8) {
+      setErrorMsg("Password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg("Passwords do not match. Please re-enter both fields.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const supabase = createClient(supabaseUrl, supabasePublishableKey);
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      setIsDone(true);
+      setTimeout(() => {
+        router.push("/dashboard");
+        router.refresh();
+      }, 1500);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not update your password. Request a new reset link."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-xs sm:p-8">
+      <div className="text-center">
+        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1C1917] text-[#A3E635]">
+          <KeyRound className="h-5 w-5" />
+        </span>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B]">
+          Set a new password
+        </h1>
+        <p className="mt-1.5 text-sm text-[#52525B]">
+          Choose a strong password (at least 8 characters) for your NextVisit
+          merchant account.
+        </p>
+      </div>
+
+      {errorMsg && (
+        <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+          {errorMsg}
+        </div>
+      )}
+
+      {isDone ? (
+        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+          <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
+          <p className="mt-2 text-sm font-bold text-emerald-950">
+            Password updated successfully!
+          </p>
+          <p className="mt-1 text-xs text-emerald-800">
+            Redirecting you to your dashboard…
+          </p>
+        </div>
+      ) : hasSession === false && !initialError ? (
+        <div className="mt-6 space-y-4 rounded-2xl border border-black/10 bg-[#EFECE6] p-5 text-center">
+          <p className="text-sm font-semibold text-[#18181B]">
+            Open the reset link from your email first
+          </p>
+          <p className="text-xs leading-relaxed text-[#52525B]">
+            To reset your password, click the recovery link sent to your email
+            or request a fresh reset link on the login screen.
+          </p>
+          <Link
+            href="/login?mode=forgot"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-5 py-2.5 text-xs font-extrabold text-[#141413] hover:bg-[#bef264]"
+          >
+            Request password reset link
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleUpdatePassword} className="mt-6 space-y-4">
+          <div>
+            <label
+              htmlFor="new-password"
+              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+            >
+              New password
+            </label>
+            <input
+              id="new-password"
+              type="password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="confirm-password"
+              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+            >
+              Confirm new password
+            </label>
+            <input
+              id="confirm-password"
+              type="password"
+              required
+              minLength={8}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repeat password"
+              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading || hasSession === null}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-xs transition-colors hover:bg-[#bef264] disabled:opacity-60"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Updating password...
+              </>
+            ) : (
+              <>
+                Save new password
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+
+      <div className="mt-6 border-t border-black/10 pt-5 text-center">
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#52525B] hover:text-[#18181B]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to log in
+        </Link>
+      </div>
+    </div>
+  );
+}

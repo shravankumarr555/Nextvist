@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { LoginClient } from "@/components/LoginClient";
+import { getSiteUrl } from "@/lib/site";
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSafeClient } from "@/lib/supabase/server";
 
@@ -14,12 +15,19 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; mode?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = params.next || "/dashboard";
+  const initialMode =
+    params.mode === "signup"
+      ? "signup"
+      : params.mode === "forgot"
+      ? "forgot"
+      : "login";
   const supabaseConfigured = isSupabaseConfigured();
   const { url, publishableKey } = getSupabaseEnv();
+  const siteUrl = getSiteUrl();
 
   try {
     const supabase = await createSafeClient();
@@ -41,6 +49,8 @@ export default async function LoginPage({
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
         <LoginClient
           nextPath={nextPath}
+          initialMode={initialMode}
+          siteUrl={siteUrl}
           supabaseConfigured={supabaseConfigured}
           supabaseUrl={url}
           supabasePublishableKey={publishableKey}
