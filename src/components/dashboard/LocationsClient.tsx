@@ -24,7 +24,6 @@ import type {
   StoreLocation,
   StoreMemberRole,
 } from "@/lib/multistore";
-import { BranchPlaceSearch } from "./BranchPlaceSearch";
 import { MultiStoreUpgradeCard } from "./MultiStoreUpgradeCard";
 
 interface LocationsClientProps {
@@ -293,18 +292,19 @@ export function LocationsClient({
             </div>
 
             <div className="sm:col-span-2">
-              <BranchPlaceSearch
-                key="add-branch-search"
-                reviewUrl={googleReviewUrl}
-                onChangeReviewUrl={setGoogleReviewUrl}
-                onSelectPlace={(place) => {
-                  setAddress(place.formattedAddress);
-                  setGoogleReviewUrl(place.googleReviewUrl);
-                  if (!name.trim() && place.name) {
-                    setName(place.name);
-                  }
-                }}
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+                Branch Google Review Link
+              </label>
+              <input
+                type="text"
+                value={googleReviewUrl}
+                onChange={(e) => setGoogleReviewUrl(e.target.value)}
+                placeholder="https://g.page/r/... or https://maps.app.goo.gl/..."
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
               />
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Open Google Maps → Share your shop → Copy link &amp; paste here.
+              </p>
             </div>
 
             <div>
@@ -525,16 +525,21 @@ export function LocationsClient({
                   className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
                 />
               </div>
-              <BranchPlaceSearch
-                key={editingLoc.id}
-                reviewUrl={editReviewUrl}
-                onChangeReviewUrl={setEditReviewUrl}
-                initialQuery={editingLoc.address || editingLoc.name}
-                onSelectPlace={(place) => {
-                  setEditAddress(place.formattedAddress);
-                  setEditReviewUrl(place.googleReviewUrl);
-                }}
-              />
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Branch Google Review Link
+                </label>
+                <input
+                  type="text"
+                  value={editReviewUrl}
+                  onChange={(e) => setEditReviewUrl(e.target.value)}
+                  placeholder="https://g.page/r/... or https://search.google.com/local/writereview?placeid=..."
+                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                />
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Open Google Maps → Share your shop → Copy link &amp; paste here.
+                </p>
+              </div>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                   Branch Kiosk PIN (4 digits, optional)
