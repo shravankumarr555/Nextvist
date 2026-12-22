@@ -329,10 +329,10 @@ export function CardBentoClient({
         />
 
         <p className="mt-5 text-sm font-medium text-zinc-600">
-          {memberCount === 0
+          {(programPassCounts[program.id] ?? memberCount) === 0
             ? "Nobody has it yet. Put the code by the till."
-            : `${memberCount} wallet member${
-                memberCount === 1 ? "" : "s"
+            : `${programPassCounts[program.id] ?? memberCount} wallet member${
+                (programPassCounts[program.id] ?? memberCount) === 1 ? "" : "s"
               } carrying your card.`}
         </p>
       </div>

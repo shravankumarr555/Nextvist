@@ -13,10 +13,16 @@ import {
   type CooldownUnit,
 } from "@/lib/cooldown";
 import {
+  computeBranchMiniStats,
+  createBranchProgramForLocation,
   getLocationsForMerchant,
   getStoreMembersForMerchant,
+  parseLocationMappingMetadata,
   parseMultiStoreConfig,
+  resolvePassLocationId,
+  resolveProgramLocationId,
   resolveUserMerchantMembership,
+  type BranchMiniStats,
   type MerchantMultiStoreConfig,
   type StoreLocation,
   type StoreMember,
@@ -128,6 +134,7 @@ export interface MerchantContext {
   multiStore: MerchantMultiStoreConfig;
   locations: StoreLocation[];
   activeLocationId: string | null;
+  branchStats: Record<string, BranchMiniStats>;
   members: StoreMember[];
   lanOrigin: string | null;
 }
@@ -331,6 +338,7 @@ export async function getAuthenticatedMerchantContext(
       },
       locations: [],
       activeLocationId: null,
+      branchStats: {},
       members: [],
       lanOrigin: getLanOrigin(3000),
     };
@@ -358,6 +366,7 @@ export async function getAuthenticatedMerchantContext(
       },
       locations: [],
       activeLocationId: null,
+      branchStats: {},
       members: [],
       lanOrigin: getLanOrigin(3000),
     };
@@ -387,15 +396,6 @@ export async function getAuthenticatedMerchantContext(
     .eq("id", merchantOwnerId)
     .maybeSingle<Merchant>();
 
-  const { data: programRows } = await dbClient
-    .from("loyalty_programs")
-    .select("*")
-    .eq("merchant_id", merchantOwnerId)
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  const programs = (programRows as LoyaltyProgram[]) ?? [];
-
   let activeProgramIdFromCookie = "";
   let activeLocationIdFromCookie = "";
   try {
@@ -407,39 +407,6 @@ export async function getAuthenticatedMerchantContext(
   } catch {
     activeProgramIdFromCookie = "";
     activeLocationIdFromCookie = "";
-  }
-
-  const program =
-    (activeProgramIdFromCookie
-      ? programs.find((p) => p.id === activeProgramIdFromCookie)
-      : undefined) ??
-    programs[0] ??
-    null;
-
-  const programPassCounts: Record<string, number> = {};
-  if (programs.length > 0) {
-    const { data: countRows } = await dbClient
-      .from("customer_passes")
-      .select("program_id")
-      .in(
-        "program_id",
-        programs.map((p) => p.id)
-      );
-    for (const row of (countRows as Array<{ program_id: string }> | null) ?? []) {
-      programPassCounts[row.program_id] =
-        (programPassCounts[row.program_id] ?? 0) + 1;
-    }
-  }
-
-  let passes: CustomerPass[] = [];
-  if (program) {
-    const { data: passRows } = await dbClient
-      .from("customer_passes")
-      .select("*")
-      .eq("program_id", program.id)
-      .order("created_at", { ascending: false })
-      .limit(200);
-    passes = (passRows as CustomerPass[]) ?? [];
   }
 
   let um = (user.user_metadata ?? {}) as Record<string, unknown>;
@@ -475,14 +442,112 @@ export async function getAuthenticatedMerchantContext(
     ? allLocations.filter((l) => l.id === assignedLocationId)
     : allLocations;
 
-  const activeLocationId = !multiStore.isMultiStoreEnabled
-    ? null
-    : assignedLocationId
+  const defaultLocationId =
+    allLocations.find((l) => l.is_default)?.id ?? allLocations[0]?.id ?? null;
+
+  const activeLocationId = assignedLocationId
     ? assignedLocationId
+    : !multiStore.isMultiStoreEnabled
+    ? null
     : activeLocationIdFromCookie &&
       locations.some((l) => l.id === activeLocationIdFromCookie)
     ? activeLocationIdFromCookie
     : null;
+
+  const { locationProgramMap, passLocationMap } =
+    parseLocationMappingMetadata(um);
+
+  const { data: programRows } = await dbClient
+    .from("loyalty_programs")
+    .select("*")
+    .eq("merchant_id", merchantOwnerId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  const allPrograms: LoyaltyProgram[] = (
+    (programRows as LoyaltyProgram[]) ?? []
+  ).map((p) => ({
+    ...p,
+    location_id: resolveProgramLocationId(
+      p,
+      locationProgramMap,
+      defaultLocationId
+    ),
+  }));
+
+  let programs: LoyaltyProgram[] = allPrograms;
+  if (activeLocationId) {
+    let scoped = allPrograms.filter((p) => p.location_id === activeLocationId);
+    if (scoped.length === 0 && merchant) {
+      const createdBranchProgram = await createBranchProgramForLocation(
+        merchantOwnerId,
+        activeLocationId
+      );
+      if (createdBranchProgram) {
+        const normalizedCreated = {
+          ...createdBranchProgram,
+          location_id: activeLocationId,
+        };
+        allPrograms.unshift(normalizedCreated);
+        scoped = [normalizedCreated];
+      }
+    }
+    programs = scoped;
+  }
+
+  const program =
+    (activeProgramIdFromCookie
+      ? programs.find((p) => p.id === activeProgramIdFromCookie)
+      : undefined) ??
+    programs[0] ??
+    null;
+
+  let allMerchantPasses: CustomerPass[] = [];
+  if (allPrograms.length > 0) {
+    const { data: allPassRows } = await dbClient
+      .from("customer_passes")
+      .select("*")
+      .in(
+        "program_id",
+        allPrograms.map((p) => p.id)
+      )
+      .order("created_at", { ascending: false })
+      .limit(500);
+    allMerchantPasses = (allPassRows as CustomerPass[]) ?? [];
+  }
+
+  const branchStats = computeBranchMiniStats(
+    locations,
+    allPrograms,
+    allMerchantPasses,
+    metadata.passRedemptions,
+    locationProgramMap,
+    passLocationMap
+  );
+
+  const programLocById = new Map<string, string | null>();
+  for (const p of allPrograms) {
+    programLocById.set(p.id, p.location_id ?? null);
+  }
+
+  const scopedProgramIds = new Set(programs.map((p) => p.id));
+  const passes = allMerchantPasses.filter((pass) => {
+    if (!scopedProgramIds.has(pass.program_id)) return false;
+    if (!activeLocationId) return true;
+    const progLocId = programLocById.get(pass.program_id) ?? null;
+    const resolvedLocId = resolvePassLocationId(
+      pass,
+      progLocId,
+      passLocationMap
+    );
+    return resolvedLocId === activeLocationId;
+  });
+
+  const programPassCounts: Record<string, number> = {};
+  for (const pass of passes) {
+    programPassCounts[pass.program_id] =
+      (programPassCounts[pass.program_id] ?? 0) + 1;
+  }
 
   const members =
     role === "owner" && multiStore.isMultiStoreEnabled
@@ -505,6 +570,7 @@ export async function getAuthenticatedMerchantContext(
     multiStore,
     locations,
     activeLocationId,
+    branchStats,
     members,
     lanOrigin: getLanOrigin(3000),
   };

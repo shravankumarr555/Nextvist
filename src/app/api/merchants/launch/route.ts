@@ -1,9 +1,15 @@
 import { randomBytes, randomUUID } from "crypto";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeHex } from "@/lib/colors";
+import {
+  getLocationsForMerchant,
+  isMissingLocationColumnError,
+  parseLocationMappingMetadata,
+} from "@/lib/multistore";
 
 async function uploadShopLogo(userId: string, file: File): Promise<string | null> {
   if (!file || file.size === 0) return null;
@@ -278,21 +284,75 @@ export async function POST(request: Request) {
       merchant = upsertedMerchant;
     }
 
-    const { data: program, error: programError } = await dbClient
+    const locations = await getLocationsForMerchant(
+      activeUser.id,
+      activeUser.user_metadata as Record<string, unknown> | undefined
+    );
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+
+    let targetLocationId = defaultLocId;
+    try {
+      const cookieStore = await cookies();
+      const cookieLoc =
+        cookieStore.get("nextvisit_active_location")?.value ?? "";
+      if (cookieLoc && locations.some((l) => l.id === cookieLoc)) {
+        targetLocationId = cookieLoc;
+      }
+    } catch {
+      // Ignore cookie read failures
+    }
+
+    let { data: program, error: programError } = await dbClient
       .from("loyalty_programs")
       .insert({
         merchant_id: activeUser.id,
+        location_id: targetLocationId,
         stamps_required: stampsRequired,
         reward_title: rewardTitle,
       })
       .select("*")
       .single();
 
+    let usedFallbackMap = false;
+    if (programError && isMissingLocationColumnError(programError)) {
+      usedFallbackMap = true;
+      const plainRes = await dbClient
+        .from("loyalty_programs")
+        .insert({
+          merchant_id: activeUser.id,
+          stamps_required: stampsRequired,
+          reward_title: rewardTitle,
+        })
+        .select("*")
+        .single();
+      program = plainRes.data;
+      programError = plainRes.error;
+    }
+
     if (programError || !program) {
       return NextResponse.json(
         { error: programError?.message || "Failed to create loyalty program." },
         { status: 500 }
       );
+    }
+
+    if (usedFallbackMap && targetLocationId && isSupabaseAdminConfigured()) {
+      try {
+        const um = (activeUser.user_metadata ?? {}) as Record<string, unknown>;
+        const { locationProgramMap } = parseLocationMappingMetadata(um);
+        await createAdminClient().auth.admin.updateUserById(activeUser.id, {
+          user_metadata: {
+            ...um,
+            location_program_map: {
+              ...locationProgramMap,
+              [program.id]: targetLocationId,
+            },
+          },
+        });
+      } catch {
+        // Non-fatal
+      }
     }
 
     const response = NextResponse.json({

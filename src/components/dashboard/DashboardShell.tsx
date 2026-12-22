@@ -96,7 +96,7 @@ export function DashboardShell({
       {/* Persistent Top Header */}
       <header className="no-print sticky top-0 z-40 border-b border-black/10 bg-[#EFECE6]/92 backdrop-blur-xl">
         <div className="mx-auto flex h-15 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/"
               aria-label="NextVisit Home"
@@ -111,7 +111,7 @@ export function DashboardShell({
               </span>
             </Link>
 
-            <span className="text-zinc-300" aria-hidden="true">
+            <span className="hidden text-zinc-300 sm:inline" aria-hidden="true">
               /
             </span>
 
@@ -134,23 +134,23 @@ export function DashboardShell({
                   {initials}
                 </span>
               )}
-              <span className="truncate text-sm font-bold tracking-tight text-zinc-950 sm:text-base">
+              <span className="max-w-[95px] truncate text-sm font-bold tracking-tight text-zinc-950 sm:max-w-[200px] sm:text-base">
                 {shopName || "My Shop"}
               </span>
             </Link>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Location Switcher — ONLY rendered when Multi-Store is unlocked */}
             {isMultiStoreEnabled && locations.length > 0 && (
               <div className="flex items-center gap-1 rounded-full border border-black/10 bg-[#F4F2ED] px-2.5 py-1 text-xs font-bold text-zinc-900">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
                 <select
                   aria-label="Select branch location"
-                  disabled={switchingLoc || locations.length === 1 && role !== "owner"}
+                  disabled={switchingLoc || (locations.length === 1 && role !== "owner")}
                   value={activeLocationId ?? ""}
                   onChange={(e) => void handleLocationChange(e.target.value)}
-                  className="max-w-[125px] truncate bg-transparent text-xs font-bold text-zinc-900 outline-none sm:max-w-[180px]"
+                  className="max-w-[110px] truncate bg-transparent text-xs font-bold text-zinc-900 outline-none sm:max-w-[180px]"
                 >
                   {role === "owner" && (
                     <option value="">All Locations</option>
@@ -166,10 +166,10 @@ export function DashboardShell({
 
             {isMultiStoreEnabled && role === "owner" && (
               <Link
-                href="/dashboard/team"
-                aria-label="Team and Locations"
-                title="Team & Locations"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
+                href="/dashboard/locations"
+                aria-label="Locations and Team"
+                title="Locations & Team"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white sm:h-10 sm:w-10"
               >
                 <Users className="h-4 w-4" />
               </Link>
@@ -178,12 +178,12 @@ export function DashboardShell({
             <Link
               href={isShopHub ? "/dashboard" : "/dashboard/shop"}
               aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white sm:h-10 sm:w-10"
             >
               {isShopHub ? (
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
               )}
             </Link>
           </div>
@@ -232,18 +232,18 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors ${
                   isActive
                     ? "text-zinc-950"
                     : "text-zinc-400 hover:text-zinc-700"
                 }`}
               >
                 <Icon
-                  className={`h-5 w-5 ${
+                  className={`h-5 w-5 shrink-0 ${
                     isActive ? "stroke-[2.4]" : "stroke-[1.9]"
                   }`}
                 />
-                <span>{item.label}</span>
+                <span className="max-w-full truncate">{item.label}</span>
               </Link>
             );
           })}

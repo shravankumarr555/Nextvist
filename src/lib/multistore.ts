@@ -5,6 +5,7 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
+import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 
 export type StoreMemberRole = "owner" | "manager" | "staff";
 export type StoreMemberStatus = "invited" | "active";
@@ -460,6 +461,7 @@ export async function createLocationForMerchant(
     .single<StoreLocation>();
 
   if (!insertErr && inserted) {
+    await createBranchProgramForLocation(merchantId, inserted.id);
     return { location: inserted, status: 201 };
   }
 
@@ -477,6 +479,7 @@ export async function createLocationForMerchant(
         locations_list: nextList,
       },
     });
+    await createBranchProgramForLocation(merchantId, newLocation.id);
     return { location: newLocation, status: 201 };
   }
 
@@ -484,4 +487,214 @@ export async function createLocationForMerchant(
     error: insertErr?.message || "Could not create branch location.",
     status: 500,
   };
+}
+
+export function isMissingLocationColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = (err.code ?? "").toUpperCase();
+  const msg = (err.message ?? "").toLowerCase();
+  return (
+    code === "42703" ||
+    code === "PGRST204" ||
+    (msg.includes("location_id") &&
+      (msg.includes("does not exist") || msg.includes("could not find")))
+  );
+}
+
+export function parseLocationMappingMetadata(
+  rawUm: Record<string, unknown> | null | undefined
+): {
+  locationProgramMap: Record<string, string>;
+  passLocationMap: Record<string, string>;
+} {
+  const um = rawUm ?? {};
+  const rawProgMap = um.location_program_map;
+  const rawPassMap = um.pass_location_map;
+
+  const locationProgramMap: Record<string, string> = {};
+  if (rawProgMap && typeof rawProgMap === "object") {
+    for (const [k, v] of Object.entries(rawProgMap)) {
+      if (typeof v === "string" && v.trim()) {
+        locationProgramMap[k] = v.trim();
+      }
+    }
+  }
+
+  const passLocationMap: Record<string, string> = {};
+  if (rawPassMap && typeof rawPassMap === "object") {
+    for (const [k, v] of Object.entries(rawPassMap)) {
+      if (typeof v === "string" && v.trim()) {
+        passLocationMap[k] = v.trim();
+      }
+    }
+  }
+
+  return { locationProgramMap, passLocationMap };
+}
+
+export function resolveProgramLocationId(
+  program: Pick<LoyaltyProgram, "id" | "location_id">,
+  locationProgramMap: Record<string, string>,
+  defaultLocationId: string | null
+): string | null {
+  return (
+    program.location_id ||
+    locationProgramMap[program.id] ||
+    defaultLocationId ||
+    null
+  );
+}
+
+export function resolvePassLocationId(
+  pass: Pick<CustomerPass, "id" | "location_id">,
+  programLocationId: string | null,
+  passLocationMap: Record<string, string>
+): string | null {
+  return pass.location_id || passLocationMap[pass.id] || programLocationId || null;
+}
+
+export async function createBranchProgramForLocation(
+  merchantId: string,
+  locationId: string,
+  template?: { stampsRequired?: number; rewardTitle?: string }
+): Promise<LoyaltyProgram | null> {
+  if (!isSupabaseConfigured() || !merchantId || !locationId) return null;
+
+  const dbClient = isSupabaseAdminConfigured()
+    ? createAdminClient()
+    : await createSafeClient();
+  if (!dbClient) return null;
+
+  // Check if a program already exists for this location
+  const { data: existingForLoc, error: existingErr } = await dbClient
+    .from("loyalty_programs")
+    .select("*")
+    .eq("merchant_id", merchantId)
+    .eq("location_id", locationId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<LoyaltyProgram>();
+
+  if (!existingErr && existingForLoc) {
+    return existingForLoc;
+  }
+
+  let stampsRequired = template?.stampsRequired ?? 8;
+  let rewardTitle = template?.rewardTitle?.trim() || "Free Coffee";
+
+  if (!template?.rewardTitle) {
+    const { data: defaultProg } = await dbClient
+      .from("loyalty_programs")
+      .select("stamps_required, reward_title")
+      .eq("merchant_id", merchantId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle<{ stamps_required: number; reward_title: string }>();
+
+    if (defaultProg) {
+      stampsRequired = defaultProg.stamps_required ?? 8;
+      rewardTitle = defaultProg.reward_title || "Free Coffee";
+    }
+  }
+
+  // Try inserting with location_id SQL column first
+  const { data: insertedWithCol, error: insertColErr } = await dbClient
+    .from("loyalty_programs")
+    .insert({
+      merchant_id: merchantId,
+      location_id: locationId,
+      stamps_required: stampsRequired,
+      reward_title: rewardTitle,
+    })
+    .select("*")
+    .single<LoyaltyProgram>();
+
+  if (!insertColErr && insertedWithCol) {
+    return insertedWithCol;
+  }
+
+  // Fallback if SQL migration for loyalty_programs.location_id hasn't been run yet
+  if (isMissingLocationColumnError(insertColErr)) {
+    const { data: insertedPlain, error: plainErr } = await dbClient
+      .from("loyalty_programs")
+      .insert({
+        merchant_id: merchantId,
+        stamps_required: stampsRequired,
+        reward_title: rewardTitle,
+      })
+      .select("*")
+      .single<LoyaltyProgram>();
+
+    if (!plainErr && insertedPlain) {
+      if (isSupabaseAdminConfigured()) {
+        try {
+          const admin = createAdminClient();
+          const { data: ownerRes } = await admin.auth.admin.getUserById(merchantId);
+          const um =
+            (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+            {};
+          const { locationProgramMap } = parseLocationMappingMetadata(um);
+          await admin.auth.admin.updateUserById(merchantId, {
+            user_metadata: {
+              ...um,
+              location_program_map: {
+                ...locationProgramMap,
+                [insertedPlain.id]: locationId,
+              },
+            },
+          });
+        } catch {
+          // Non-fatal fallback persist error
+        }
+      }
+      return { ...insertedPlain, location_id: locationId };
+    }
+  }
+
+  return null;
+}
+
+export interface BranchMiniStats {
+  memberCount: number;
+  stampCount: number;
+}
+
+export function computeBranchMiniStats(
+  locations: StoreLocation[],
+  programs: LoyaltyProgram[],
+  passes: CustomerPass[],
+  passRedemptions: Record<string, number>,
+  locationProgramMap: Record<string, string>,
+  passLocationMap: Record<string, string>
+): Record<string, BranchMiniStats> {
+  const defaultLocId =
+    locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+
+  const programById = new Map<string, LoyaltyProgram>();
+  for (const p of programs) {
+    programById.set(p.id, p);
+  }
+
+  const stats: Record<string, BranchMiniStats> = {};
+  for (const loc of locations) {
+    stats[loc.id] = { memberCount: 0, stampCount: 0 };
+  }
+
+  for (const pass of passes) {
+    const prog = programById.get(pass.program_id);
+    const progLocId = prog
+      ? resolveProgramLocationId(prog, locationProgramMap, defaultLocId)
+      : defaultLocId;
+    const locId = resolvePassLocationId(pass, progLocId, passLocationMap);
+    if (!locId || !stats[locId]) continue;
+
+    const redeemed = passRedemptions[pass.id] ?? 0;
+    const required = prog?.stamps_required ?? 8;
+    stats[locId].memberCount += 1;
+    stats[locId].stampCount += (pass.current_stamps || 0) + redeemed * required;
+  }
+
+  return stats;
 }

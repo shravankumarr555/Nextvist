@@ -32,12 +32,12 @@ export default async function CardPage() {
         <EmptyProgramState userEmail={ctx.userEmail} />
       ) : (
         <CardBentoClient
-          key={ctx.program.id}
+          key={`${ctx.activeLocationId ?? "all"}-${ctx.program.id}`}
           initialMerchant={ctx.merchant}
           initialProgram={ctx.program}
           programs={ctx.programs}
           programPassCounts={ctx.programPassCounts}
-          memberCount={ctx.passes.length}
+          memberCount={ctx.programPassCounts[ctx.program.id] ?? ctx.passes.length}
           categoryLabel={ctx.metadata.category}
           initialCelebrationMessage={ctx.metadata.celebrationMessage}
           lanOrigin={ctx.lanOrigin}

@@ -3,7 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { parseUserMetadata } from "@/lib/merchant-data";
-import { resolveUserMerchantMembership } from "@/lib/multistore";
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  resolvePassLocationId,
+  resolveProgramLocationId,
+  resolveUserMerchantMembership,
+} from "@/lib/multistore";
+import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
 
@@ -82,6 +89,50 @@ export async function POST(request: Request) {
       );
     }
 
+    let rawOwnerUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+    if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
+      try {
+        const { data: ownerRes } =
+          await createAdminClient().auth.admin.getUserById(merchantOwnerId);
+        rawOwnerUm =
+          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          rawOwnerUm;
+      } catch {
+        // Fallback
+      }
+    }
+
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawOwnerUm);
+    const locations = await getLocationsForMerchant(merchantOwnerId, rawOwnerUm);
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+    const progLocId = resolveProgramLocationId(
+      program as LoyaltyProgram,
+      locationProgramMap,
+      defaultLocId
+    );
+    const passLocId = resolvePassLocationId(
+      passRow as CustomerPass,
+      progLocId,
+      passLocationMap
+    );
+
+    if (assignedLocationId && passLocId && passLocId !== assignedLocationId) {
+      return NextResponse.json(
+        {
+          error:
+            "Forbidden: this customer pass belongs to another branch location.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const redeemLocationId = effectiveLocationId ?? passLocId;
+    const redeemBranch = redeemLocationId
+      ? locations.find((l) => l.id === redeemLocationId)
+      : undefined;
+
     if (passRow.current_stamps < program.stamps_required) {
       return NextResponse.json(
         {
@@ -114,12 +165,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsedMeta = parseUserMetadata(user.user_metadata);
+    const parsedMeta = parseUserMetadata(rawOwnerUm);
     const resolvedReviewUrl = resolveReviewAndLocationInput(
-      parsedMeta.reviewSettings.googleReviewUrl ||
+      redeemBranch?.google_review_url?.trim() ||
+        parsedMeta.reviewSettings.googleReviewUrl ||
+        redeemBranch?.address?.trim() ||
         parsedMeta.reviewSettings.shopLocationQuery ||
         "",
-      parsedMeta.reviewSettings.shopLocationQuery || ""
+      redeemBranch?.address?.trim() ||
+        parsedMeta.reviewSettings.shopLocationQuery ||
+        ""
     ).googleReviewUrl;
 
     let wallet;
@@ -169,18 +224,6 @@ export async function POST(request: Request) {
       };
     }
 
-    let rawOwnerUm = (user.user_metadata ?? {}) as Record<string, unknown>;
-    if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
-      try {
-        const { data: ownerRes } =
-          await createAdminClient().auth.admin.getUserById(merchantOwnerId);
-        rawOwnerUm =
-          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
-          rawOwnerUm;
-      } catch {
-        // Fallback
-      }
-    }
     const existingRedemptions =
       (rawOwnerUm.pass_redemptions as Record<string, number> | undefined) ?? {};
     const nextRedeemedCount = (existingRedemptions[updatedPass.id] ?? 0) + 1;

@@ -11,6 +11,12 @@ import {
   buildUpdatedStampAuditMetadata,
   parseUserMetadata,
 } from "@/lib/merchant-data";
+import {
+  getLocationsForMerchant,
+  isMissingLocationColumnError,
+  parseLocationMappingMetadata,
+  resolveProgramLocationId,
+} from "@/lib/multistore";
 import { evaluateCooldown } from "@/lib/cooldown";
 import { getMemberCode } from "@/lib/colors";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
@@ -108,11 +114,27 @@ export async function POST(request: Request) {
     }
 
     const merchantMeta = parseUserMetadata(rawMerchantUm);
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawMerchantUm);
+    const locations = await getLocationsForMerchant(merchantId, rawMerchantUm);
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+    const branchLocationId =
+      tokenLocationId ||
+      resolveProgramLocationId(program, locationProgramMap, defaultLocId);
+    const branchLocation = branchLocationId
+      ? locations.find((l) => l.id === branchLocationId)
+      : undefined;
+
     const resolvedReviewUrl = resolveReviewAndLocationInput(
-      merchantMeta.reviewSettings.googleReviewUrl ||
+      branchLocation?.google_review_url?.trim() ||
+        merchantMeta.reviewSettings.googleReviewUrl ||
+        branchLocation?.address?.trim() ||
         merchantMeta.reviewSettings.shopLocationQuery ||
         "",
-      merchantMeta.reviewSettings.shopLocationQuery || ""
+      branchLocation?.address?.trim() ||
+        merchantMeta.reviewSettings.shopLocationQuery ||
+        ""
     ).googleReviewUrl;
 
     let targetPass: CustomerPass | null = null;
@@ -202,11 +224,12 @@ export async function POST(request: Request) {
           action: "create",
         });
 
-        const { data: inserted, error: insertError } = await dbClient
+        let { data: inserted, error: insertError } = await dbClient
           .from("customer_passes")
           .insert({
             id: newPassId,
             program_id: program.id,
+            location_id: branchLocationId,
             customer_name: customerName,
             customer_phone: customerPhone,
             current_stamps: 0,
@@ -215,11 +238,50 @@ export async function POST(request: Request) {
           .select("*")
           .single<CustomerPass>();
 
+        let usedPassLocFallback = false;
+        if (insertError && isMissingLocationColumnError(insertError)) {
+          usedPassLocFallback = true;
+          const plainRes = await dbClient
+            .from("customer_passes")
+            .insert({
+              id: newPassId,
+              program_id: program.id,
+              customer_name: customerName,
+              customer_phone: customerPhone,
+              current_stamps: 0,
+              wallet_pass_id: walletDraft.serialNumber,
+            })
+            .select("*")
+            .single<CustomerPass>();
+          inserted = plainRes.data;
+          insertError = plainRes.error;
+        }
+
         if (insertError || !inserted) {
           return NextResponse.json(
             { error: insertError?.message || "Failed to create your card." },
             { status: 500 }
           );
+        }
+
+        if (
+          usedPassLocFallback &&
+          branchLocationId &&
+          isSupabaseAdminConfigured()
+        ) {
+          try {
+            await createAdminClient().auth.admin.updateUserById(merchantId, {
+              user_metadata: {
+                ...rawMerchantUm,
+                pass_location_map: {
+                  ...passLocationMap,
+                  [inserted.id]: branchLocationId,
+                },
+              },
+            });
+          } catch {
+            // Non-fatal fallback
+          }
         }
 
         targetPass = inserted;

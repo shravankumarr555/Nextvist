@@ -66,10 +66,15 @@ export function TodayClient({
   const joinPath = `/join/${program.id}`;
   const joinUrl = baseUrl ? `${baseUrl}${joinPath}` : joinPath;
 
+  const passesEndpoint =
+    isMultiStoreEnabled && !activeLocationId
+      ? `/api/programs/${program.id}/passes?all=1`
+      : `/api/programs/${program.id}/passes`;
+
   useEffect(() => {
     let cancelled = false;
     const sync = () => {
-      fetch(`/api/programs/${program.id}/passes`, { cache: "no-store" })
+      fetch(passesEndpoint, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then(
           (
@@ -93,12 +98,12 @@ export function TodayClient({
       cancelled = true;
       window.removeEventListener("focus", onFocus);
     };
-  }, [program.id]);
+  }, [passesEndpoint]);
 
   async function handleRefresh() {
     setIsRefreshing(true);
     try {
-      const res = await fetch(`/api/programs/${program.id}/passes`, {
+      const res = await fetch(passesEndpoint, {
         cache: "no-store",
       });
       if (res.ok) {

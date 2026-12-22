@@ -6,6 +6,14 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  resolveProgramLocationId,
+  resolveUserMerchantMembership,
+} from "@/lib/multistore";
+import type { LoyaltyProgram } from "@/types/loyalty";
+
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -38,19 +46,45 @@ export async function POST(request: Request) {
       );
     }
 
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
     const { data: program } = await dbClient
       .from("loyalty_programs")
-      .select("id")
+      .select("*")
       .eq("id", programId)
-      .eq("merchant_id", user.id)
-      .maybeSingle();
+      .eq("merchant_id", merchantOwnerId)
+      .maybeSingle<LoyaltyProgram>();
 
     if (!program) {
       return NextResponse.json(
         { error: "Loyalty card not found." },
         { status: 404 }
       );
+    }
+
+    if (membership?.assignedLocationId) {
+      const locations = await getLocationsForMerchant(merchantOwnerId);
+      const defaultLocId =
+        locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+      const { locationProgramMap } = parseLocationMappingMetadata(
+        user.user_metadata as Record<string, unknown> | undefined
+      );
+      const progLocId = resolveProgramLocationId(
+        program,
+        locationProgramMap,
+        defaultLocId
+      );
+      if (progLocId && progLocId !== membership.assignedLocationId) {
+        return NextResponse.json(
+          { error: "Forbidden: card belongs to another branch." },
+          { status: 403 }
+        );
+      }
     }
 
     const response = NextResponse.json({ ok: true, activeProgramId: program.id });

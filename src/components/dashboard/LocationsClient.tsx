@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  CheckCircle2,
   Copy,
   ExternalLink,
   KeyRound,
@@ -12,15 +13,18 @@ import {
   MapPin,
   Pencil,
   Plus,
+  Sparkles,
   Tablet,
   Users,
   X,
 } from "lucide-react";
 import type {
+  BranchMiniStats,
   MerchantMultiStoreConfig,
   StoreLocation,
   StoreMemberRole,
 } from "@/lib/multistore";
+import { BranchPlaceSearch } from "./BranchPlaceSearch";
 import { MultiStoreUpgradeCard } from "./MultiStoreUpgradeCard";
 
 interface LocationsClientProps {
@@ -31,6 +35,7 @@ interface LocationsClientProps {
   role: StoreMemberRole;
   multiStore: MerchantMultiStoreConfig;
   initialLocations: StoreLocation[];
+  branchStats?: Record<string, BranchMiniStats>;
   razorpayKeyId: string;
 }
 
@@ -42,6 +47,7 @@ export function LocationsClient({
   role,
   multiStore,
   initialLocations,
+  branchStats = {},
   razorpayKeyId,
 }: LocationsClientProps) {
   const router = useRouter();
@@ -286,16 +292,18 @@ export function LocationsClient({
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
-                Branch Google Review Link
-              </label>
-              <input
-                type="text"
-                value={googleReviewUrl}
-                onChange={(e) => setGoogleReviewUrl(e.target.value)}
-                placeholder="https://g.page/r/... or shop query"
-                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
+            <div className="sm:col-span-2">
+              <BranchPlaceSearch
+                key="add-branch-search"
+                reviewUrl={googleReviewUrl}
+                onChangeReviewUrl={setGoogleReviewUrl}
+                onSelectPlace={(place) => {
+                  setAddress(place.formattedAddress);
+                  setGoogleReviewUrl(place.googleReviewUrl);
+                  if (!name.trim() && place.name) {
+                    setName(place.name);
+                  }
+                }}
               />
             </div>
 
@@ -347,101 +355,130 @@ export function LocationsClient({
 
       {/* Locations List */}
       <div className="grid gap-4 sm:grid-cols-2">
-        {locations.map((loc) => (
-          <div
-            key={loc.id}
-            className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1C1917] text-[#A3E635]">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-base font-bold text-zinc-950">
-                        {loc.name}
-                      </h2>
-                      {loc.is_default && (
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-600 ring-1 ring-black/10">
-                          Default
-                        </span>
-                      )}
+        {locations.map((loc) => {
+          const stats = branchStats[loc.id] ?? { memberCount: 0, stampCount: 0 };
+          const hasReviewUrl = Boolean(loc.google_review_url?.trim());
+
+          return (
+            <div
+              key={loc.id}
+              className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1C1917] text-[#A3E635]">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="truncate text-base font-bold text-zinc-950">
+                          {loc.name}
+                        </h2>
+                        {loc.is_default && (
+                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-600 ring-1 ring-black/10">
+                            Default
+                          </span>
+                        )}
+                      </div>
+                      <p className="truncate text-xs text-zinc-500">
+                        {loc.address || "No address set"}
+                      </p>
                     </div>
-                    <p className="text-xs text-zinc-500">
-                      {loc.address || "No address set"}
+                  </div>
+
+                  {role !== "staff" && (
+                    <button
+                      type="button"
+                      onClick={() => startEdit(loc)}
+                      className="shrink-0 rounded-full p-1.5 text-zinc-500 hover:bg-white hover:text-zinc-950"
+                      aria-label={`Edit ${loc.name}`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Live Branch Mini-Stats */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-2xl border border-black/10 bg-white/80 px-3 py-2">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                      <Users className="h-3 w-3" />
+                      Members
+                    </p>
+                    <p className="mt-0.5 font-mono text-base font-extrabold text-zinc-950">
+                      {stats.memberCount}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-black/10 bg-white/80 px-3 py-2">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                      <Sparkles className="h-3 w-3" />
+                      Stamps
+                    </p>
+                    <p className="mt-0.5 font-mono text-base font-extrabold text-zinc-950">
+                      {stats.stampCount}
                     </p>
                   </div>
                 </div>
 
-                {role !== "staff" && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => startEdit(loc)}
-                    className="rounded-full p-1.5 text-zinc-500 hover:bg-white hover:text-zinc-950"
-                    aria-label={`Edit ${loc.name}`}
+                    onClick={() => void handleCopyCode(loc.store_code)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-xs font-extrabold text-zinc-950 hover:bg-zinc-100"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <span>Store ID: {loc.store_code}</span>
+                    {copiedCode === loc.store_code ? (
+                      <Check className="h-3 w-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3 w-3 text-zinc-400" />
+                    )}
                   </button>
-                )}
-              </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleCopyCode(loc.store_code)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-xs font-extrabold text-zinc-950 hover:bg-zinc-100"
-                >
-                  <span>Store ID: {loc.store_code}</span>
-                  {copiedCode === loc.store_code ? (
-                    <Check className="h-3 w-3 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 ring-1 ring-black/5">
+                    <KeyRound className="h-3 w-3" />
+                    {loc.kiosk_pin ? "Branch PIN set" : "Uses main PIN"}
+                  </span>
+
+                  {hasReviewUrl ? (
+                    <a
+                      href={loc.google_review_url!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                      Google Review verified
+                    </a>
                   ) : (
-                    <Copy className="h-3 w-3 text-zinc-400" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-medium text-zinc-500 ring-1 ring-black/5">
+                      Review link not set
+                    </span>
                   )}
-                </button>
-
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 ring-1 ring-black/5">
-                  <KeyRound className="h-3 w-3" />
-                  {loc.kiosk_pin ? "Branch PIN set" : "Uses main PIN"}
-                </span>
+                </div>
               </div>
 
-              {loc.google_review_url && (
-                <p className="mt-3 truncate text-xs text-zinc-600">
-                  Review URL:{" "}
-                  <a
-                    href={loc.google_review_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline"
-                  >
-                    {loc.google_review_url}
-                  </a>
-                </p>
-              )}
-            </div>
+              <div className="mt-5 flex items-center gap-2 border-t border-black/10 pt-3.5">
+                <Link
+                  href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-bold text-[#A3E635] hover:bg-black"
+                >
+                  <Tablet className="h-3.5 w-3.5" />
+                  Launch Kiosk
+                </Link>
 
-            <div className="mt-5 flex items-center gap-2 border-t border-black/10 pt-3.5">
-              <Link
-                href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-bold text-[#A3E635] hover:bg-black"
-              >
-                <Tablet className="h-3.5 w-3.5" />
-                Launch Kiosk
-              </Link>
-
-              <Link
-                href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
-                target="_blank"
-                aria-label={`Open ${loc.name} kiosk in new tab`}
-                className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white p-2 text-zinc-700 hover:bg-zinc-100"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
+                <Link
+                  href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
+                  target="_blank"
+                  aria-label={`Open ${loc.name} kiosk in new tab`}
+                  className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white p-2 text-zinc-700 hover:bg-zinc-100"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Edit Branch Modal */}
@@ -488,18 +525,16 @@ export function LocationsClient({
                   className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Branch Google Review Link
-                </label>
-                <input
-                  type="text"
-                  value={editReviewUrl}
-                  onChange={(e) => setEditReviewUrl(e.target.value)}
-                  placeholder="https://search.google.com/local/writereview?placeid=..."
-                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
-                />
-              </div>
+              <BranchPlaceSearch
+                key={editingLoc.id}
+                reviewUrl={editReviewUrl}
+                onChangeReviewUrl={setEditReviewUrl}
+                initialQuery={editingLoc.address || editingLoc.name}
+                onSelectPlace={(place) => {
+                  setEditAddress(place.formattedAddress);
+                  setEditReviewUrl(place.googleReviewUrl);
+                }}
+              />
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
                   Branch Kiosk PIN (4 digits, optional)

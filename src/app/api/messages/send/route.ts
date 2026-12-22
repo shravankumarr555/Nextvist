@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,7 +18,14 @@ import {
   type MessageCampaign,
 } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
-import { resolveUserMerchantMembership } from "@/lib/multistore";
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  parseMultiStoreConfig,
+  resolvePassLocationId,
+  resolveProgramLocationId,
+  resolveUserMerchantMembership,
+} from "@/lib/multistore";
 import {
   resolveMerchantPushAssets,
   sendWebPushToCustomerSubscriptions,
@@ -97,13 +105,52 @@ export async function POST(request: Request) {
       .eq("id", user.id)
       .maybeSingle<Merchant>();
 
-    const { data: program } = await dbClient
+    const { data: allProgramRows } = await dbClient
       .from("loyalty_programs")
       .select("*")
       .eq("merchant_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle<LoyaltyProgram>();
+      .limit(100);
+
+    const rawUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const multiStore = parseMultiStoreConfig(
+      merchant as Record<string, unknown> | null,
+      rawUm
+    );
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawUm);
+    const locations = await getLocationsForMerchant(user.id, rawUm);
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+
+    let activeLocationId: string | null = null;
+    if (multiStore.isMultiStoreEnabled) {
+      try {
+        const cookieStore = await cookies();
+        const cookieLoc =
+          cookieStore.get("nextvisit_active_location")?.value ?? "";
+        if (cookieLoc && locations.some((l) => l.id === cookieLoc)) {
+          activeLocationId = cookieLoc;
+        }
+      } catch {
+        activeLocationId = null;
+      }
+    }
+
+    const allPrograms = ((allProgramRows as LoyaltyProgram[]) ?? []).map((p) => ({
+      ...p,
+      location_id: resolveProgramLocationId(
+        p,
+        locationProgramMap,
+        defaultLocId
+      ),
+    }));
+
+    const scopedPrograms = activeLocationId
+      ? allPrograms.filter((p) => p.location_id === activeLocationId)
+      : allPrograms;
+
+    const program = scopedPrograms[0] ?? allPrograms[0] ?? null;
 
     if (!merchant || !program) {
       return NextResponse.json(
@@ -112,14 +159,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const targetProgramIds = (
+      scopedPrograms.length > 0 ? scopedPrograms : [program]
+    ).map((p) => p.id);
+
     const { data: passRows } = await dbClient
       .from("customer_passes")
       .select("*")
-      .eq("program_id", program.id)
+      .in("program_id", targetProgramIds)
       .order("created_at", { ascending: false })
-      .limit(200);
+      .limit(300);
 
-    const allPasses = (passRows as CustomerPass[]) ?? [];
+    const progLocById = new Map<string, string | null>();
+    for (const p of allPrograms) {
+      progLocById.set(p.id, p.location_id ?? null);
+    }
+
+    const allPasses = ((passRows as CustomerPass[]) ?? []).filter((pass) => {
+      if (!activeLocationId) return true;
+      const progLoc = progLocById.get(pass.program_id) ?? null;
+      return (
+        resolvePassLocationId(pass, progLoc, passLocationMap) ===
+        activeLocationId
+      );
+    });
     const cutoff = Date.now() - TWENTY_ONE_DAYS_MS;
 
     const targets = allPasses.filter((pass) => {

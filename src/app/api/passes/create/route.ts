@@ -6,6 +6,12 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
+import {
+  getLocationsForMerchant,
+  isMissingLocationColumnError,
+  parseLocationMappingMetadata,
+  resolveProgramLocationId,
+} from "@/lib/multistore";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { createWalletPass, updateWalletPass } from "@/lib/wallet-api";
 import type { CustomerPass } from "@/types/loyalty";
@@ -63,11 +69,45 @@ export async function POST(request: Request) {
       : program.merchants;
 
     const merchantMeta = await getMerchantMetadataByUserId(program.merchant_id);
+
+    let rawOwnerUm: Record<string, unknown> = {};
+    if (isSupabaseAdminConfigured()) {
+      try {
+        const { data: ownerRes } =
+          await createAdminClient().auth.admin.getUserById(program.merchant_id);
+        rawOwnerUm =
+          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          {};
+      } catch {
+        rawOwnerUm = {};
+      }
+    }
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawOwnerUm);
+    const locations = await getLocationsForMerchant(
+      program.merchant_id,
+      rawOwnerUm
+    );
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+    const branchLocationId = resolveProgramLocationId(
+      program,
+      locationProgramMap,
+      defaultLocId
+    );
+    const branchLocation = branchLocationId
+      ? locations.find((l) => l.id === branchLocationId)
+      : undefined;
+
     const resolvedReviewUrl = resolveReviewAndLocationInput(
-      merchantMeta.reviewSettings.googleReviewUrl ||
+      branchLocation?.google_review_url?.trim() ||
+        merchantMeta.reviewSettings.googleReviewUrl ||
+        branchLocation?.address?.trim() ||
         merchantMeta.reviewSettings.shopLocationQuery ||
         "",
-      merchantMeta.reviewSettings.shopLocationQuery || ""
+      branchLocation?.address?.trim() ||
+        merchantMeta.reviewSettings.shopLocationQuery ||
+        ""
     ).googleReviewUrl;
 
     // Validate referral if ?ref=[passId] was passed
@@ -92,10 +132,11 @@ export async function POST(request: Request) {
 
     const initialStamps = referrerPass ? bonusStamps : 0;
 
-    const { data: insertedPass, error: insertError } = await dbClient
+    let { data: insertedPass, error: insertError } = await dbClient
       .from("customer_passes")
       .insert({
         program_id: program.id,
+        location_id: branchLocationId,
         customer_name: customerName,
         customer_phone: customerPhone,
         current_stamps: initialStamps,
@@ -103,11 +144,44 @@ export async function POST(request: Request) {
       .select("*")
       .single();
 
+    let usedFallbackPassLocMap = false;
+    if (insertError && isMissingLocationColumnError(insertError)) {
+      usedFallbackPassLocMap = true;
+      const fallbackRes = await dbClient
+        .from("customer_passes")
+        .insert({
+          program_id: program.id,
+          customer_name: customerName,
+          customer_phone: customerPhone,
+          current_stamps: initialStamps,
+        })
+        .select("*")
+        .single();
+      insertedPass = fallbackRes.data;
+      insertError = fallbackRes.error;
+    }
+
     if (insertError || !insertedPass) {
       return NextResponse.json(
         { error: insertError?.message || "Failed to create customer pass." },
         { status: 500 }
       );
+    }
+
+    if (usedFallbackPassLocMap && branchLocationId && isSupabaseAdminConfigured()) {
+      try {
+        await createAdminClient().auth.admin.updateUserById(program.merchant_id, {
+          user_metadata: {
+            ...rawOwnerUm,
+            pass_location_map: {
+              ...passLocationMap,
+              [insertedPass.id]: branchLocationId,
+            },
+          },
+        });
+      } catch {
+        // Non-fatal fallback
+      }
     }
 
     let wallet;

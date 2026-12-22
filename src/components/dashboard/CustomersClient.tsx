@@ -20,6 +20,7 @@ interface CustomersClientProps {
   initialPasses: CustomerPass[];
   initialPassRedemptions: Record<string, number>;
   role?: StoreMemberRole;
+  isMultiStoreEnabled?: boolean;
   activeLocationId?: string | null;
 }
 
@@ -28,6 +29,7 @@ export function CustomersClient({
   initialPasses,
   initialPassRedemptions,
   role = "owner",
+  isMultiStoreEnabled = false,
   activeLocationId = null,
 }: CustomersClientProps) {
   const [passes, setPasses] = useState<CustomerPass[]>(initialPasses);
@@ -42,9 +44,14 @@ export function CustomersClient({
   );
   const [toast, setToast] = useState<string | null>(null);
 
+  const passesEndpoint =
+    isMultiStoreEnabled && !activeLocationId
+      ? `/api/programs/${program.id}/passes?all=1`
+      : `/api/programs/${program.id}/passes`;
+
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/programs/${program.id}/passes`, { cache: "no-store" })
+    fetch(passesEndpoint, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then(
         (
@@ -72,12 +79,12 @@ export function CustomersClient({
     return () => {
       cancelled = true;
     };
-  }, [program.id]);
+  }, [passesEndpoint]);
 
   async function handleRefresh() {
     setIsRefreshing(true);
     try {
-      const res = await fetch(`/api/programs/${program.id}/passes`, {
+      const res = await fetch(passesEndpoint, {
         cache: "no-store",
       });
       if (res.ok) {

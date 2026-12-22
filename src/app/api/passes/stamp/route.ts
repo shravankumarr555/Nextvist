@@ -6,7 +6,14 @@ import {
   buildUpdatedStampAuditMetadata,
   parseUserMetadata,
 } from "@/lib/merchant-data";
-import { resolveUserMerchantMembership } from "@/lib/multistore";
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  resolvePassLocationId,
+  resolveProgramLocationId,
+  resolveUserMerchantMembership,
+} from "@/lib/multistore";
+import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 import { evaluateCooldown } from "@/lib/cooldown";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
@@ -135,6 +142,37 @@ export async function POST(request: Request) {
       }
     }
 
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawOwnerUm);
+    const locations = await getLocationsForMerchant(merchantOwnerId, rawOwnerUm);
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+    const progLocId = resolveProgramLocationId(
+      program as LoyaltyProgram,
+      locationProgramMap,
+      defaultLocId
+    );
+    const passLocId = resolvePassLocationId(
+      passRow as CustomerPass,
+      progLocId,
+      passLocationMap
+    );
+
+    if (assignedLocationId && passLocId && passLocId !== assignedLocationId) {
+      return NextResponse.json(
+        {
+          error:
+            "Forbidden: this customer pass belongs to another branch location.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const stampLocationId = effectiveLocationId ?? passLocId;
+    const stampBranch = stampLocationId
+      ? locations.find((l) => l.id === stampLocationId)
+      : undefined;
+
     const parsedMeta = parseUserMetadata(rawOwnerUm);
     const nowMs = Date.now();
     const lastStampedAt = parsedMeta.kioskLastStamps[passRow.id];
@@ -191,10 +229,14 @@ export async function POST(request: Request) {
     }
 
     const resolvedReviewUrl = resolveReviewAndLocationInput(
-      parsedMeta.reviewSettings.googleReviewUrl ||
+      stampBranch?.google_review_url?.trim() ||
+        parsedMeta.reviewSettings.googleReviewUrl ||
+        stampBranch?.address?.trim() ||
         parsedMeta.reviewSettings.shopLocationQuery ||
         "",
-      parsedMeta.reviewSettings.shopLocationQuery || ""
+      stampBranch?.address?.trim() ||
+        parsedMeta.reviewSettings.shopLocationQuery ||
+        ""
     ).googleReviewUrl;
 
     try {
@@ -210,8 +252,8 @@ export async function POST(request: Request) {
             : "staff",
         isManualOverride,
         note: auditNote,
-        locationId: effectiveLocationId,
-        storeCode: requestedStoreCode,
+        locationId: stampLocationId,
+        storeCode: requestedStoreCode ?? stampBranch?.store_code ?? null,
         nowMs,
       });
       if (isSupabaseAdminConfigured()) {
@@ -231,7 +273,7 @@ export async function POST(request: Request) {
         merchant_id: merchantOwnerId,
         program_id: program.id,
         pass_id: updatedPass.id,
-        location_id: effectiveLocationId,
+        location_id: stampLocationId,
         source:
           isKioskSource && isManualOverride
             ? "kiosk_pin_override"
@@ -250,7 +292,7 @@ export async function POST(request: Request) {
         merchant_id: merchantOwnerId,
         program_id: program.id,
         pass_id: updatedPass.id,
-        location_id: effectiveLocationId,
+        location_id: stampLocationId,
         event_type: "stamp",
         source:
           isKioskSource && isManualOverride

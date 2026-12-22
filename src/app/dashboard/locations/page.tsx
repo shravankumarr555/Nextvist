@@ -39,6 +39,7 @@ export default async function LocationsPage() {
           role={ctx.role}
           multiStore={ctx.multiStore}
           initialLocations={ctx.locations}
+          branchStats={ctx.branchStats}
           razorpayKeyId={razorpayKeyId}
         />
       )}

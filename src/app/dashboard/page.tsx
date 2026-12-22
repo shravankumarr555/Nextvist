@@ -45,6 +45,7 @@ export default async function DashboardPage() {
         <EmptyProgramState userEmail={ctx.userEmail} />
       ) : (
         <TodayClient
+          key={`${ctx.activeLocationId ?? "all"}-${ctx.program.id}`}
           merchant={ctx.merchant}
           program={ctx.program}
           initialPasses={ctx.passes}

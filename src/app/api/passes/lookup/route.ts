@@ -8,7 +8,14 @@ import {
   getMerchantMetadataByUserId,
   parseUserMetadata,
 } from "@/lib/merchant-data";
-import { resolveUserMerchantMembership } from "@/lib/multistore";
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  resolvePassLocationId,
+  resolveProgramLocationId,
+  resolveUserMerchantMembership,
+} from "@/lib/multistore";
+import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,8 +54,28 @@ export async function GET(request: Request) {
       user.email ?? ""
     );
     const merchantOwnerId = membership?.merchantId ?? user.id;
+    const assignedLocationId = membership?.assignedLocationId ?? null;
 
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
+
+    let rawOwnerUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+    if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
+      try {
+        const { data: ownerRes } =
+          await createAdminClient().auth.admin.getUserById(merchantOwnerId);
+        rawOwnerUm =
+          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          rawOwnerUm;
+      } catch {
+        // Fallback
+      }
+    }
+
+    const { locationProgramMap, passLocationMap } =
+      parseLocationMappingMetadata(rawOwnerUm);
+    const locations = await getLocationsForMerchant(merchantOwnerId, rawOwnerUm);
+    const defaultLocId =
+      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
 
     // Fetch all loyalty programs owned by this merchant
     const { data: programs, error: progError } = await dbClient
@@ -63,14 +90,31 @@ export async function GET(request: Request) {
       );
     }
 
-    const programIds = programs.map((p) => p.id);
+    const scopedPrograms = assignedLocationId
+      ? programs.filter(
+          (p) =>
+            resolveProgramLocationId(
+              p as LoyaltyProgram,
+              locationProgramMap,
+              defaultLocId
+            ) === assignedLocationId
+        )
+      : programs;
+
+    const programIds = scopedPrograms.map((p) => p.id);
+    if (programIds.length === 0) {
+      return NextResponse.json(
+        { error: "No loyalty card found for your assigned branch." },
+        { status: 404 }
+      );
+    }
 
     // Normalize scanned QR payload (supports plain UUID, nextvisit://pass/<uuid>, or fourthvisit://pass/<uuid>)
     const normalizedId = rawQuery
       .replace(/^(?:nextvisit|fourthvisit):\/\/pass\//i, "")
       .trim();
 
-    let matchedPass = null;
+    let matchedPass: CustomerPass | null = null;
 
     if (UUID_REGEX.test(normalizedId)) {
       const { data } = await dbClient
@@ -91,9 +135,29 @@ export async function GET(request: Request) {
         .limit(200);
 
       if (candidatePasses) {
+        const branchFiltered = assignedLocationId
+          ? candidatePasses.filter((cp) => {
+              const prog = scopedPrograms.find((p) => p.id === cp.program_id);
+              const progLocId = prog
+                ? resolveProgramLocationId(
+                    prog as LoyaltyProgram,
+                    locationProgramMap,
+                    defaultLocId
+                  )
+                : defaultLocId;
+              return (
+                resolvePassLocationId(
+                  cp as CustomerPass,
+                  progLocId,
+                  passLocationMap
+                ) === assignedLocationId
+              );
+            })
+          : candidatePasses;
+
         const cleanQuery = rawQuery.replace(/\s+/g, "").toLowerCase();
         matchedPass =
-          candidatePasses.find((p) => {
+          branchFiltered.find((p) => {
             const codeMatch =
               getMemberCode(p.id).toLowerCase() === cleanQuery;
             const phoneDigits = p.customer_phone.replace(/\D/g, "");
@@ -104,6 +168,26 @@ export async function GET(request: Request) {
               p.customer_name.toLowerCase() === rawQuery.toLowerCase();
             return codeMatch || phoneMatch || nameMatch;
           }) ?? null;
+      }
+    }
+
+    if (matchedPass && assignedLocationId) {
+      const currentMatched = matchedPass;
+      const prog = scopedPrograms.find((p) => p.id === currentMatched.program_id);
+      const progLocId = prog
+        ? resolveProgramLocationId(
+            prog as LoyaltyProgram,
+            locationProgramMap,
+            defaultLocId
+          )
+        : defaultLocId;
+      const passLocId = resolvePassLocationId(
+        matchedPass as CustomerPass,
+        progLocId,
+        passLocationMap
+      );
+      if (passLocId !== assignedLocationId) {
+        matchedPass = null;
       }
     }
 

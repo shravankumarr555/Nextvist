@@ -9,6 +9,7 @@ export interface Merchant {
 export interface LoyaltyProgram {
   id: string;
   merchant_id: string;
+  location_id?: string | null;
   stamps_required: number;
   reward_title: string;
   created_at: string;
@@ -17,6 +18,7 @@ export interface LoyaltyProgram {
 export interface CustomerPass {
   id: string;
   program_id: string;
+  location_id?: string | null;
   customer_name: string;
   customer_phone: string;
   current_stamps: number;

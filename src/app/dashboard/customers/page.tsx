@@ -27,10 +27,12 @@ export default async function CustomersPage() {
         <EmptyProgramState userEmail={ctx.userEmail} />
       ) : (
         <CustomersClient
+          key={`${ctx.activeLocationId ?? "all"}-${ctx.program.id}`}
           program={ctx.program}
           initialPasses={ctx.passes}
           initialPassRedemptions={ctx.metadata.passRedemptions}
           role={ctx.role}
+          isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
           activeLocationId={ctx.activeLocationId}
         />
       )}

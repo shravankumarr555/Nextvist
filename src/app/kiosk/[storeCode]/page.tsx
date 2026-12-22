@@ -8,7 +8,10 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import {
+  createBranchProgramForLocation,
   getLocationByStoreCode,
+  parseLocationMappingMetadata,
+  resolveProgramLocationId,
   resolveUserMerchantMembership,
 } from "@/lib/multistore";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
@@ -114,7 +117,44 @@ export default async function BranchKioskPage({
       .limit(50),
   ]);
 
-  const programs = (programRows as LoyaltyProgram[]) ?? [];
+  let rawOwnerUm: Record<string, unknown> = {};
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const { data: ownerRes } = await createAdminClient().auth.admin.getUserById(
+        resolved.merchantId
+      );
+      rawOwnerUm =
+        (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+        {};
+    } catch {
+      rawOwnerUm = {};
+    }
+  }
+  const { locationProgramMap } = parseLocationMappingMetadata(rawOwnerUm);
+  const allPrograms: LoyaltyProgram[] = (
+    (programRows as LoyaltyProgram[]) ?? []
+  ).map((p) => ({
+    ...p,
+    location_id: resolveProgramLocationId(
+      p,
+      locationProgramMap,
+      resolved.location.is_default ? resolved.location.id : null
+    ),
+  }));
+
+  let programs: LoyaltyProgram[] = allPrograms.filter(
+    (p) => p.location_id === resolved.location.id
+  );
+  if (programs.length === 0 && merchant) {
+    const branchProg = await createBranchProgramForLocation(
+      resolved.merchantId,
+      resolved.location.id
+    );
+    if (branchProg) {
+      programs = [branchProg];
+    }
+  }
+
   const metadata = await getMerchantMetadataByUserId(resolved.merchantId);
 
   const selectedProgram =
