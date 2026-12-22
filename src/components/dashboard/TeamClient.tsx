@@ -109,7 +109,9 @@ export function TeamClient({
           locationId: locationId || null,
         }),
       });
-      const data = (await res.json()) as {
+
+      const rawText = await res.text();
+      let data: {
         error?: string;
         message?: string;
         inviteSent?: boolean;
@@ -120,34 +122,43 @@ export function TeamClient({
         inviteError?: string | null;
         keySource?: string;
         member?: StoreMember;
-      };
-      if (!res.ok || !data.member) {
+      } = {};
+
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText) as typeof data;
+        } catch {
+          data = { error: rawText };
+        }
+      }
+
+      if (data.member) {
+        setMembers((prev) => [
+          ...prev.filter(
+            (m) => m.email.toLowerCase() !== data.member!.email.toLowerCase()
+          ),
+          data.member!,
+        ]);
+        setEmail("");
+        router.refresh();
+      }
+
+      if (!res.ok) {
         console.error("[TeamClient] Invite API error:", {
           httpStatus: res.status,
           ...data,
         });
         const statusPart = data.inviteStatus ?? res.status;
         const codePart = data.inviteCode ? ` [${data.inviteCode}]` : "";
-        const rawErr = data.error || "Could not invite team member.";
-        throw new Error(`Invite failed (HTTP ${statusPart}${codePart}): ${rawErr}`);
+        const exactText =
+          data.message || data.error || "Could not invite team member.";
+        throw new Error(`HTTP ${statusPart}${codePart}: ${exactText}`);
       }
 
-      setMembers((prev) => [
-        ...prev.filter(
-          (m) => m.email.toLowerCase() !== data.member!.email.toLowerCase()
-        ),
-        data.member!,
-      ]);
-      setEmail("");
       const feedback =
-        data.message || `Invite email sent to ${data.member.email}.`;
+        data.message || `Invite email sent to ${data.member?.email ?? email.trim()}.`;
       setNoticeMsg(feedback);
-      flash(
-        data.alreadyRegistered
-          ? `Added ${data.member.email} (existing auth user)`
-          : `Invite email sent to ${data.member.email}`
-      );
-      router.refresh();
+      flash(feedback);
     } catch (err) {
       console.error("[TeamClient] Send Invite failed:", err);
       setErrorMsg(err instanceof Error ? err.message : "Invite failed.");
@@ -216,18 +227,6 @@ export function TeamClient({
             Invite Staff or Manager
           </h2>
         </div>
-
-        {errorMsg && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-            {errorMsg}
-          </div>
-        )}
-
-        {noticeMsg && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
-            {noticeMsg}
-          </div>
-        )}
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
@@ -298,6 +297,24 @@ export function TeamClient({
             Send Invite
           </button>
         </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
+          >
+            {errorMsg}
+          </div>
+        )}
+
+        {noticeMsg && (
+          <div
+            role="status"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+          >
+            {noticeMsg}
+          </div>
+        )}
       </form>
 
       {/* Members List */}
