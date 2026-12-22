@@ -17,6 +17,7 @@ import {
   type MessageCampaign,
 } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
+import { sendWebPushToCustomerSubscriptions } from "@/lib/web-push";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 const TWENTY_ONE_DAYS_MS = 21 * 24 * 60 * 60 * 1000;
@@ -120,6 +121,14 @@ export async function POST(request: Request) {
     const updatedPasses: CustomerPass[] = [];
     const deliveryErrors: WalletDeliveryDiagnostic[] = [];
     let deliveredCount = 0;
+    let webPushSummary = {
+      configured: false,
+      totalTargets: 0,
+      sentCount: 0,
+      failedCount: 0,
+      removedCount: 0,
+      errors: [] as string[],
+    };
 
     const parsedMeta = parseUserMetadata(user.user_metadata);
     const resolvedReviewUrl = resolveReviewAndLocationInput(
@@ -215,6 +224,21 @@ export async function POST(request: Request) {
           });
         }
       }
+
+      try {
+        webPushSummary = await sendWebPushToCustomerSubscriptions({
+          merchantId: merchant.id,
+          cardId: program.id,
+          customerIds: targets.map((t) => t.id),
+          title: merchant.shop_name,
+          body: changeMessage,
+          icon: merchant.logo_url || "/icon-192.png",
+          urlForCustomer: (cid, pid) =>
+            `/join/${pid}?passId=${encodeURIComponent(cid)}`,
+        });
+      } catch {
+        // Non-fatal web push failure
+      }
     }
 
     const campaign: MessageCampaign = {
@@ -256,6 +280,7 @@ export async function POST(request: Request) {
       mockMode: mockModeOnly,
       googleWalletDirectConfigured: isGoogleWalletDirectConfigured(),
       deliveryErrors: deliveryErrors.slice(0, 5),
+      webPush: webPushSummary,
       updatedPasses,
     });
   } catch (err) {

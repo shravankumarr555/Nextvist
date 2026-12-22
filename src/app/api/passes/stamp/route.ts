@@ -9,6 +9,7 @@ import {
 import { evaluateCooldown } from "@/lib/cooldown";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
+import { sendWebPushToCustomerSubscriptions } from "@/lib/web-push";
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -244,6 +245,26 @@ export async function POST(request: Request) {
             ? walletErr.message
             : "Wallet sync failed.",
       };
+    }
+
+    try {
+      const unlocked = updatedPass.current_stamps >= program.stamps_required;
+      await sendWebPushToCustomerSubscriptions({
+        merchantId: merchant.id,
+        cardId: program.id,
+        customerIds: [updatedPass.id],
+        title: unlocked
+          ? `${merchant.shop_name} · Reward Unlocked!`
+          : `${merchant.shop_name} · +1 Stamp Collected!`,
+        body: unlocked
+          ? `You've earned ${program.reward_title} (${updatedPass.current_stamps}/${program.stamps_required} stamps)!`
+          : `You now have ${updatedPass.current_stamps} of ${program.stamps_required} stamps toward ${program.reward_title}.`,
+        icon: merchant.logo_url || "/icon-192.png",
+        urlForCustomer: (cid, pid) =>
+          `/join/${pid}?passId=${encodeURIComponent(cid)}`,
+      });
+    } catch {
+      // Non-fatal web push failure
     }
 
     const passRedemptions =

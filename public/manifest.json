@@ -1,0 +1,23 @@
+{
+  "name": "NextVisit",
+  "short_name": "NextVisit",
+  "description": "Digital loyalty cards & instant stamp alerts in Apple Wallet and Google Wallet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E6E3DD",
+  "theme_color": "#1C1917",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

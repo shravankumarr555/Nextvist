@@ -21,6 +21,16 @@ export function generateMetadata(): Metadata {
     title: "NextVisit — Digital loyalty cards in two minutes",
     description:
       "Digital loyalty cards in two minutes. Launch Apple Wallet & Google Wallet loyalty cards with zero app downloads.",
+    manifest: "/manifest.json",
+    icons: {
+      icon: "/icon-192.png",
+      apple: "/icon-192.png",
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: "NextVisit",
+    },
     alternates: {
       canonical: "/",
     },

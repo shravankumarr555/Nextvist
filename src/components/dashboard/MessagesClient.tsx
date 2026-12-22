@@ -212,6 +212,12 @@ export function MessagesClient({
         failedCount?: number;
         mockMode?: boolean;
         deliveryErrors?: Array<{ passId: string; status: number; error: string }>;
+        webPush?: {
+          configured: boolean;
+          totalTargets: number;
+          sentCount: number;
+          failedCount: number;
+        };
       };
       if (!res.ok || !data.campaign) {
         throw new Error(data.error || "Could not process message.");
@@ -231,11 +237,23 @@ export function MessagesClient({
       }
 
       if (status === "sent") {
+        const webPushSent = data.webPush?.sentCount ?? 0;
+        const webPushNote =
+          webPushSent > 0
+            ? ` + ${webPushSent} Web Push lock-screen alert${
+                webPushSent === 1 ? "" : "s"
+              }`
+            : "";
+
         flash(
           data.mockMode
-            ? `Logged locally in MOCK_WALLET_MODE (${activeRecipientCount} passes)`
+            ? webPushSent > 0
+              ? `Sent ${webPushSent} Web Push alert${
+                  webPushSent === 1 ? "" : "s"
+                } (Wallet in mock mode)`
+              : `Logged locally in MOCK_WALLET_MODE (${activeRecipientCount} passes)`
             : activeRecipientCount > 0
-            ? `Sent to ${data.sentCount ?? 0} of ${activeRecipientCount} people`
+            ? `Sent to ${data.sentCount ?? 0} of ${activeRecipientCount} wallet passes${webPushNote}`
             : "Campaign logged (0 enrolled passes in segment)"
         );
         setMessage("");
@@ -299,7 +317,9 @@ export function MessagesClient({
               <code>WALLET_API_KEY</code>) or configure{" "}
               <code>GOOGLE_WALLET_ISSUER_ID</code> + service account credentials
               in Cloudflare / <code>.env.local</code> to send live Android{" "}
-              <code>TEXT_AND_NOTIFY</code> notifications.
+              <code>TEXT_AND_NOTIFY</code> notifications. Free browser{" "}
+              <strong>Web Push alerts</strong> still deliver to opted-in
+              customers whenever VAPID keys are configured.
             </p>
           </div>
         </div>

@@ -12,12 +12,14 @@ import {
 } from "lucide-react";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
+import { WebPushOptInButton } from "./WebPushOptInButton";
 
 interface KioskCustomerStampClientProps {
   token: string;
   merchant: Merchant;
   program: LoyaltyProgram;
   googleReviewUrl?: string;
+  vapidPublicKey?: string;
 }
 
 export function KioskCustomerStampClient({
@@ -25,6 +27,7 @@ export function KioskCustomerStampClient({
   merchant,
   program,
   googleReviewUrl = "",
+  vapidPublicKey = "",
 }: KioskCustomerStampClientProps) {
   const [savedPass, setSavedPass] = useState<CustomerPass | null>(null);
   const [tab, setTab] = useState<"returning" | "new">("returning");
@@ -211,7 +214,14 @@ export function KioskCustomerStampClient({
                 })}
               </div>
 
-              <div className="mt-6 space-y-2.5">
+              <div className="mt-6 space-y-2.5 text-left">
+                <WebPushOptInButton
+                  customerId={stampedPass.id}
+                  cardId={program.id}
+                  shopName={merchant.shop_name}
+                  vapidPublicKey={vapidPublicKey}
+                />
+
                 <Link
                   href={`/join/${program.id}?passId=${encodeURIComponent(
                     stampedPass.id

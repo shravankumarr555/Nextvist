@@ -6,6 +6,7 @@ import { createSafeClient } from "@/lib/supabase/server";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
 import { getWalletPass, isMockWalletMode } from "@/lib/wallet-api";
+import { getVapidConfig } from "@/lib/web-push";
 import type {
   CustomerPass,
   LoyaltyProgram,
@@ -155,6 +156,7 @@ export default async function JoinProgramPage({
       shopLocationQuery={merchantMeta.reviewSettings.shopLocationQuery ?? ""}
       askAfterEnabled={merchantMeta.reviewSettings.askAfterEnabled}
       askAfterVisit={merchantMeta.reviewSettings.askAfterVisit}
+      vapidPublicKey={getVapidConfig().publicKey}
     />
   );
 }

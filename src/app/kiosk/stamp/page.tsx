@@ -10,6 +10,7 @@ import {
 } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
+import { getVapidConfig } from "@/lib/web-push";
 import { KioskCustomerStampClient } from "@/components/KioskCustomerStampClient";
 import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
 
@@ -126,6 +127,7 @@ export default async function KioskStampPage({
       merchant={merchant}
       program={program}
       googleReviewUrl={googleReviewUrl}
+      vapidPublicKey={getVapidConfig().publicKey}
     />
   );
 }

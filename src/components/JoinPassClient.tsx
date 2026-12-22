@@ -1,6 +1,7 @@
 "use client";
 
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
+import { WebPushOptInButton } from "./WebPushOptInButton";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
@@ -43,6 +44,7 @@ interface JoinPassClientProps {
   shopLocationQuery?: string;
   askAfterEnabled?: boolean;
   askAfterVisit?: number;
+  vapidPublicKey?: string;
 }
 
 function downloadBase64Pkpass(base64Data: string, fileName: string) {
@@ -80,6 +82,7 @@ export function JoinPassClient({
   shopLocationQuery = "",
   askAfterEnabled = true,
   askAfterVisit = 2,
+  vapidPublicKey = "",
 }: JoinPassClientProps) {
   const router = useRouter();
   const [customerName, setCustomerName] = useState("");
@@ -670,6 +673,15 @@ export function JoinPassClient({
                 Save to Google Wallet
               </button>
             </div>
+
+            {pass && (
+              <WebPushOptInButton
+                customerId={pass.id}
+                cardId={program.id}
+                shopName={merchant.shop_name}
+                vapidPublicKey={vapidPublicKey}
+              />
+            )}
 
             {resolvedGoogleReviewUrl && (
               <div className="flex flex-col gap-3 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
