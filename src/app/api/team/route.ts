@@ -240,6 +240,9 @@ export async function POST(request: Request) {
 
       return NextResponse.json(
         {
+          ok: false,
+          authError: errorMsg,
+          userId: null,
           error: errorMsg,
           inviteStatus: 500,
           inviteCode: "missing_service_role_key",
@@ -269,6 +272,19 @@ export async function POST(request: Request) {
 
     if (merchantReadErr) {
       console.error("[POST /api/team] merchants lookup error:", merchantReadErr);
+      if (/jwt|api key|unauthorized|invalid/i.test(merchantReadErr.message)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            authError: merchantReadErr.message,
+            userId: null,
+            error: merchantReadErr.message,
+            inviteStatus: 401,
+            keySource,
+          },
+          { status: 401 }
+        );
+      }
     }
 
     const multiStore = parseMultiStoreConfig(
@@ -277,8 +293,14 @@ export async function POST(request: Request) {
     );
 
     if (!multiStore.isMultiStoreEnabled) {
+      const upgradeMsg = "Upgrade to Multi-Store & Team Access to invite staff.";
       return NextResponse.json(
-        { error: "Upgrade to Multi-Store & Team Access to invite staff." },
+        {
+          ok: false,
+          authError: upgradeMsg,
+          userId: null,
+          error: upgradeMsg,
+        },
         { status: 403 }
       );
     }
@@ -296,50 +318,58 @@ export async function POST(request: Request) {
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
-        { error: "Enter a valid staff email address." },
+        {
+          ok: false,
+          authError: "Enter a valid staff email address.",
+          userId: null,
+          error: "Enter a valid staff email address.",
+        },
         { status: 400 }
       );
     }
 
     if (user.email && email === user.email.toLowerCase()) {
       return NextResponse.json(
-        { error: "You are already the shop owner." },
+        {
+          ok: false,
+          authError: "You are already the shop owner.",
+          userId: null,
+          error: "You are already the shop owner.",
+        },
         { status: 400 }
       );
     }
 
     // Explicitly call Supabase Auth inviteUserByEmail so Resend Custom SMTP sends the invite
-    const { data: inviteData, error: inviteError } =
-      await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-        redirectTo: INVITE_REDIRECT_URL,
-      });
+    const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(
+      email,
+      { redirectTo: INVITE_REDIRECT_URL }
+    );
 
     let alreadyRegistered = false;
-    let invitedUserId: string | null = inviteData?.user?.id ?? null;
+    let invitedUserId: string | null = data?.user?.id ?? null;
     let inviteStatus = 200;
     let inviteCode: string | null = null;
-    let inviteErrorMessage: string | null = null;
+    const inviteAuthError: string | null = error?.message ?? null;
 
-    if (inviteError) {
+    if (error) {
       inviteStatus =
-        typeof inviteError.status === "number" &&
-        inviteError.status >= 400 &&
-        inviteError.status < 600
-          ? inviteError.status
+        typeof error.status === "number" &&
+        error.status >= 400 &&
+        error.status < 600
+          ? error.status
           : 500;
-      inviteCode = inviteError.code ?? null;
-      inviteErrorMessage =
-        inviteError.message || "Failed to send invite email via Supabase Auth.";
+      inviteCode = error.code ?? null;
 
       console.error("[POST /api/team] inviteUserByEmail failed:", {
         email,
         keySource,
         status: inviteStatus,
         code: inviteCode,
-        message: inviteErrorMessage,
+        authError: inviteAuthError,
       });
 
-      if (isAlreadyRegisteredAuthError(inviteError)) {
+      if (isAlreadyRegisteredAuthError(error)) {
         alreadyRegistered = true;
         const existingAuthUser = await findAuthUserByEmail(supabaseAdmin, email);
         if (existingAuthUser?.id) {
@@ -348,7 +378,11 @@ export async function POST(request: Request) {
       } else {
         return NextResponse.json(
           {
-            error: inviteErrorMessage,
+            ok: false,
+            authError: inviteAuthError,
+            userId: null,
+            error:
+              inviteAuthError || "Failed to send invite email via Supabase Auth.",
             inviteStatus,
             inviteCode,
             keySource,
@@ -382,8 +416,8 @@ export async function POST(request: Request) {
     };
 
     const successMessage = alreadyRegistered
-      ? `Supabase Auth (${inviteStatus}): ${inviteErrorMessage}. Branch access saved in store_members — this user already has an account and can sign in at /login.`
-      : `Invite email sent to ${email} via Supabase Auth (HTTP ${inviteStatus}).`;
+      ? `Invite skipped (${inviteAuthError ?? "user already exists"}) — branch access saved in store_members; they can sign in at /login.`
+      : `Invite email sent to ${email} via Supabase Auth (userId: ${invitedUserId ?? "created"}).`;
 
     const responseStatus = alreadyRegistered ? inviteStatus : 201;
 
@@ -406,14 +440,15 @@ export async function POST(request: Request) {
     if (!insertErr && inserted) {
       return NextResponse.json(
         {
-          ok: !alreadyRegistered,
-          inviteSent: !alreadyRegistered,
+          ok: !error,
+          authError: inviteAuthError,
+          userId: data?.user?.id ?? invitedUserId ?? null,
+          inviteSent: !error,
           alreadyRegistered,
           authUserExists: alreadyRegistered,
           inviteStatus,
           inviteCode,
-          error: alreadyRegistered ? inviteErrorMessage : undefined,
-          inviteError: inviteErrorMessage,
+          error: inviteAuthError ?? undefined,
           keySource,
           message: successMessage,
           member: inserted,
@@ -454,14 +489,15 @@ export async function POST(request: Request) {
       });
       return NextResponse.json(
         {
-          ok: !alreadyRegistered,
-          inviteSent: !alreadyRegistered,
+          ok: !error,
+          authError: inviteAuthError,
+          userId: data?.user?.id ?? invitedUserId ?? null,
+          inviteSent: !error,
           alreadyRegistered,
           authUserExists: alreadyRegistered,
           inviteStatus,
           inviteCode,
-          error: alreadyRegistered ? inviteErrorMessage : undefined,
-          inviteError: inviteErrorMessage,
+          error: inviteAuthError ?? undefined,
           keySource,
           message: successMessage,
           member: fallbackMember,
@@ -472,13 +508,19 @@ export async function POST(request: Request) {
 
     console.error("[POST /api/team] store_members upsert failed:", insertErr);
     return NextResponse.json(
-      { error: insertErr?.message || "Could not save invited team member." },
+      {
+        ok: false,
+        authError: insertErr?.message || "Could not save invited team member.",
+        userId: data?.user?.id ?? null,
+        error: insertErr?.message || "Could not save invited team member.",
+      },
       { status: 500 }
     );
   } catch (err) {
     console.error("[POST /api/team] unexpected error:", err);
+    const errMsg = err instanceof Error ? err.message : "Internal server error";
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Internal server error" },
+      { ok: false, authError: errMsg, userId: null, error: errMsg },
       { status: 500 }
     );
   }

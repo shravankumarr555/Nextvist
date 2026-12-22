@@ -112,6 +112,9 @@ export function TeamClient({
 
       const rawText = await res.text();
       let data: {
+        ok?: boolean;
+        authError?: string | null;
+        userId?: string | null;
         error?: string;
         message?: string;
         inviteSent?: boolean;
@@ -119,7 +122,6 @@ export function TeamClient({
         authUserExists?: boolean;
         inviteStatus?: number | null;
         inviteCode?: string | null;
-        inviteError?: string | null;
         keySource?: string;
         member?: StoreMember;
       } = {};
@@ -128,7 +130,7 @@ export function TeamClient({
         try {
           data = JSON.parse(rawText) as typeof data;
         } catch {
-          data = { error: rawText };
+          data = { error: rawText, authError: rawText };
         }
       }
 
@@ -143,20 +145,27 @@ export function TeamClient({
         router.refresh();
       }
 
-      if (!res.ok) {
+      if (!res.ok || data.ok === false || data.authError) {
         console.error("[TeamClient] Invite API error:", {
           httpStatus: res.status,
           ...data,
         });
         const statusPart = data.inviteStatus ?? res.status;
         const codePart = data.inviteCode ? ` [${data.inviteCode}]` : "";
+        const sourcePart = data.keySource ? ` · key: ${data.keySource}` : "";
         const exactText =
-          data.message || data.error || "Could not invite team member.";
-        throw new Error(`HTTP ${statusPart}${codePart}: ${exactText}`);
+          data.authError ||
+          data.message ||
+          data.error ||
+          "Could not send invite email.";
+        throw new Error(
+          `authError (HTTP ${statusPart}${codePart}${sourcePart}): ${exactText}`
+        );
       }
 
       const feedback =
-        data.message || `Invite email sent to ${data.member?.email ?? email.trim()}.`;
+        data.message ||
+        `Invite email sent to ${data.member?.email ?? email.trim()} (userId: ${data.userId ?? "created"}).`;
       setNoticeMsg(feedback);
       flash(feedback);
     } catch (err) {
