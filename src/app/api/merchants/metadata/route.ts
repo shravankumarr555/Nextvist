@@ -40,6 +40,8 @@ export async function PATCH(request: Request) {
       referralBonusStamps?: number;
       ownerName?: string;
       kioskPin?: string;
+      kioskCooldownMinutes?: number;
+      kioskProgramId?: string;
       messagingSettings?: Partial<MessagingSettings>;
       campaigns?: MessageCampaign[];
       reviewSettings?: Partial<ReviewSettings>;
@@ -108,6 +110,14 @@ export async function PATCH(request: Request) {
         ? { owner_name: body.ownerName.trim() }
         : {}),
       ...(digitsPin.length === 4 ? { kiosk_pin: digitsPin } : {}),
+      ...(body.kioskCooldownMinutes === 15 ||
+      body.kioskCooldownMinutes === 30 ||
+      body.kioskCooldownMinutes === 60
+        ? { kiosk_cooldown_minutes: body.kioskCooldownMinutes }
+        : {}),
+      ...(typeof body.kioskProgramId === "string"
+        ? { kiosk_program_id: body.kioskProgramId.trim() }
+        : {}),
       ...(nextMessaging ? { messaging_settings: nextMessaging } : {}),
       ...(Array.isArray(body.campaigns)
         ? { message_campaigns: body.campaigns.slice(0, 25) }

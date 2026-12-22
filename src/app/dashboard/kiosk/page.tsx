@@ -10,8 +10,23 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function KioskPage() {
+export default async function KioskPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ launch?: string; programId?: string }>;
+}) {
+  const params = await searchParams;
   const ctx = await getAuthenticatedMerchantContext("/dashboard/kiosk");
+
+  const preferredProgramId =
+    params.programId || ctx.metadata.kioskProgramId || ctx.program?.id || "";
+  const initialSelectedProgram =
+    (preferredProgramId
+      ? ctx.programs.find((p) => p.id === preferredProgramId)
+      : undefined) ?? ctx.program;
+
+  const autoLaunch =
+    params.launch === "1" && ctx.metadata.kioskPinConfigured;
 
   return (
     <DashboardShell
@@ -19,15 +34,21 @@ export default async function KioskPage() {
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
     >
-      {!ctx.merchant || !ctx.program ? (
+      {!ctx.merchant || !initialSelectedProgram ? (
         <EmptyProgramState userEmail={ctx.userEmail} />
       ) : (
         <KioskClient
           merchant={ctx.merchant}
-          program={ctx.program}
-          kioskPin={ctx.metadata.kioskPin}
+          program={initialSelectedProgram}
+          programs={ctx.programs}
+          initialPin={ctx.metadata.kioskPin}
+          initialPinConfigured={ctx.metadata.kioskPinConfigured}
+          initialCooldownMinutes={ctx.metadata.kioskCooldownMinutes}
+          initialAutoLaunch={autoLaunch}
+          userEmail={ctx.userEmail}
           lanOrigin={ctx.lanOrigin}
           googleReviewUrl={ctx.metadata.reviewSettings.googleReviewUrl}
+          shopLocationQuery={ctx.metadata.reviewSettings.shopLocationQuery ?? ""}
           askAfterEnabled={ctx.metadata.reviewSettings.askAfterEnabled}
           askAfterVisit={ctx.metadata.reviewSettings.askAfterVisit}
         />

@@ -15,8 +15,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { passId?: string };
+    const body = (await request.json()) as {
+      passId?: string;
+      source?: "staff" | "kiosk";
+      programId?: string;
+    };
     const passId = body.passId?.trim() ?? "";
+    const isKioskSource = body.source === "kiosk";
+    const expectedProgramId = body.programId?.trim() ?? "";
 
     if (!passId) {
       return NextResponse.json(
@@ -65,6 +71,37 @@ export async function POST(request: Request) {
       ? program.merchants[0]
       : program.merchants;
 
+    if (isKioskSource && expectedProgramId && program.id !== expectedProgramId) {
+      return NextResponse.json(
+        {
+          error:
+            "This pass belongs to another loyalty card at this shop, not the card active on this tablet.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const parsedMeta = parseUserMetadata(user.user_metadata);
+    const nowMs = Date.now();
+    if (isKioskSource) {
+      const cooldownMs = parsedMeta.kioskCooldownMinutes * 60 * 1000;
+      const lastStampedAt = parsedMeta.kioskLastStamps[passRow.id];
+      if (lastStampedAt && nowMs - lastStampedAt < cooldownMs) {
+        const remainingMinutes = Math.max(
+          1,
+          Math.ceil((cooldownMs - (nowMs - lastStampedAt)) / 60000)
+        );
+        return NextResponse.json(
+          {
+            error: `Already stamped recently — please wait ${remainingMinutes} min before stamping again.`,
+            code: "COOLDOWN_ACTIVE",
+            cooldownRemainingMinutes: remainingMinutes,
+          },
+          { status: 429 }
+        );
+      }
+    }
+
     const nextStamps = passRow.current_stamps + 1;
 
     const { data: updatedPass, error: updateError } = await dbClient
@@ -81,13 +118,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsedMeta = parseUserMetadata(user.user_metadata);
     const resolvedReviewUrl = resolveReviewAndLocationInput(
       parsedMeta.reviewSettings.googleReviewUrl ||
         parsedMeta.reviewSettings.shopLocationQuery ||
         "",
       parsedMeta.reviewSettings.shopLocationQuery || ""
     ).googleReviewUrl;
+
+    if (isKioskSource) {
+      try {
+        const cutoff = nowMs - 24 * 60 * 60 * 1000;
+        const pruned: Record<string, number> = {};
+        for (const [id, ts] of Object.entries(parsedMeta.kioskLastStamps)) {
+          if (typeof ts === "number" && ts > cutoff) {
+            pruned[id] = ts;
+          }
+        }
+        pruned[updatedPass.id] = nowMs;
+
+        const nextUm = {
+          ...(user.user_metadata ?? {}),
+          kiosk_last_stamps: pruned,
+        };
+        if (isSupabaseAdminConfigured()) {
+          await createAdminClient().auth.admin.updateUserById(user.id, {
+            user_metadata: nextUm,
+          });
+        } else {
+          await supabase.auth.updateUser({ data: nextUm });
+        }
+      } catch {
+        // Non-fatal cooldown persistence error
+      }
+    }
 
     let wallet;
     try {

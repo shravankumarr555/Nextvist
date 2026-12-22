@@ -14,38 +14,97 @@ import {
   ArrowLeft,
   Camera,
   CameraOff,
+  Check,
   CheckCircle2,
+  Clock,
+  Copy,
   Delete,
   ExternalLink,
+  KeyRound,
   Loader2,
   Lock,
   Plus,
+  RefreshCw,
+  ShieldCheck,
   Sparkles,
   Stamp,
   Star,
+  Tablet,
+  Volume2,
+  VolumeX,
+  Wifi,
+  WifiOff,
   X,
 } from "lucide-react";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
 
 interface KioskClientProps {
   merchant: Merchant;
   program: LoyaltyProgram;
-  kioskPin: string;
+  programs: LoyaltyProgram[];
+  initialPin: string;
+  initialPinConfigured: boolean;
+  initialCooldownMinutes: number;
+  initialAutoLaunch?: boolean;
+  userEmail: string;
   lanOrigin: string | null;
   googleReviewUrl?: string;
+  shopLocationQuery?: string;
   askAfterEnabled?: boolean;
   askAfterVisit?: number;
 }
 
+interface WakeLockSentinelLike {
+  release: () => Promise<void>;
+}
+
 const KIOSK_QR_ELEMENT_ID = "nextvisit-kiosk-qr-reader";
+const COOLDOWN_OPTIONS = [15, 30, 60] as const;
+const ROTATION_SECONDS = 45;
+
+function playGentleChime() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const notes = [587.33, 880]; // D5 -> A5
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.3);
+    });
+  } catch {
+    // Ignore audio errors if blocked by browser autoplay policy
+  }
+}
 
 export function KioskClient({
   merchant,
   program,
-  kioskPin,
+  programs,
+  initialPin,
+  initialPinConfigured,
+  initialCooldownMinutes,
+  initialAutoLaunch = false,
+  userEmail,
   lanOrigin,
   googleReviewUrl = "",
+  shopLocationQuery = "",
   askAfterEnabled = true,
   askAfterVisit = 2,
 }: KioskClientProps) {
@@ -54,37 +113,98 @@ export function KioskClient({
     stop: () => Promise<void>;
     clear: () => void;
   } | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
 
-  const [mode, setMode] = useState<"idle" | "checkin" | "success">("idle");
+  // Onboarding / Settings state
+  const [pinConfigured, setPinConfigured] = useState(initialPinConfigured);
+  const [configuredPin, setConfiguredPin] = useState(initialPin);
+  const [draftPin, setDraftPin] = useState(initialPin);
+  const [showPinResetForm, setShowPinResetForm] = useState(!initialPinConfigured);
+  const [selectedProgramId, setSelectedProgramId] = useState(program.id);
+  const [cooldownMinutes, setCooldownMinutes] = useState(
+    initialCooldownMinutes === 15 ||
+      initialCooldownMinutes === 30 ||
+      initialCooldownMinutes === 60
+      ? initialCooldownMinutes
+      : 30
+  );
+  const [isSavingSetup, setIsSavingSetup] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [setupNotice, setSetupNotice] = useState<string | null>(null);
+  const [copiedKioskUrl, setCopiedKioskUrl] = useState(false);
+
+  // Live Kiosk Mode state (never auto-launch without a configured PIN)
+  const [isKioskLaunched, setIsKioskLaunched] = useState(
+    Boolean(initialAutoLaunch && initialPinConfigured)
+  );
+  const [mode, setMode] = useState<"idle" | "checkin" | "success" | "cooldown">(
+    "idle"
+  );
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [cooldownMsg, setCooldownMsg] = useState<string | null>(null);
   const [stampedPass, setStampedPass] = useState<CustomerPass | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [wakeLockActive, setWakeLockActive] = useState(false);
 
-  // 4-Digit Exit PIN Modal
+  // Rotating QR state (Option A)
+  const [rotatingToken, setRotatingToken] = useState<string>("");
+  const [secondsToRefresh, setSecondsToRefresh] = useState(ROTATION_SECONDS);
+  const [tokenFetchError, setTokenFetchError] = useState(false);
+
+  // Exit PIN Modal + Owner Password Reset
   const [showExitModal, setShowExitModal] = useState(false);
+  const [exitView, setExitView] = useState<"pin" | "forgot">("pin");
   const [pinEntry, setPinEntry] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
+  const [ownerPassword, setOwnerPassword] = useState("");
+  const [verifyingOwner, setVerifyingOwner] = useState(false);
+  const [ownerError, setOwnerError] = useState<string | null>(null);
 
-  const expectedPin =
-    kioskPin && /^\d{4}$/.test(kioskPin) ? kioskPin : "1234";
+  const isBrowserOnline = useSyncExternalStore(
+    (callback) => {
+      window.addEventListener("online", callback);
+      window.addEventListener("offline", callback);
+      return () => {
+        window.removeEventListener("online", callback);
+        window.removeEventListener("offline", callback);
+      };
+    },
+    () => navigator.onLine,
+    () => true
+  );
 
   const origin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
     () => ""
   );
+
+  const activeProgram =
+    programs.find((p) => p.id === selectedProgramId) ?? program;
+
   const isLocal = origin.includes("localhost") || origin.includes("127.0.0.1");
-  const baseUrl = (isLocal && lanOrigin ? lanOrigin : origin).replace(
-    /\/+$/,
-    ""
-  );
-  const joinUrl = `${baseUrl}/join/${program.id}`;
+  const baseUrl = (isLocal && lanOrigin ? lanOrigin : origin).replace(/\/+$/, "");
+  const kioskLaunchUrl = `${baseUrl}/dashboard/kiosk?launch=1&programId=${encodeURIComponent(
+    activeProgram.id
+  )}`;
+  const rotatingStampUrl = rotatingToken
+    ? `${baseUrl}/kiosk/stamp?token=${encodeURIComponent(rotatingToken)}`
+    : `${baseUrl}/join/${activeProgram.id}`;
+
+  const resolvedGoogleReviewUrl = resolveReviewAndLocationInput(
+    googleReviewUrl || shopLocationQuery || "",
+    shopLocationQuery || ""
+  ).googleReviewUrl;
+  const reviewUrl = `${baseUrl}/review/${activeProgram.id}`;
 
   const bg = normalizeHex(merchant.brand_color);
   const fg = getContrastTextColor(bg);
+
+  const isOffline = !isBrowserOnline || tokenFetchError;
 
   const stopCamera = useCallback(async () => {
     const instance = scannerRef.current;
@@ -100,84 +220,288 @@ export function KioskClient({
     }
   }, []);
 
+  // Release camera on unmount
   useEffect(() => {
     return () => {
       void stopCamera();
     };
   }, [stopCamera]);
 
-  const reviewUrl = `${baseUrl}/review/${program.id}`;
+  // Keep tablet screen awake using Screen Wake Lock API while Kiosk Mode is active
+  useEffect(() => {
+    if (!isKioskLaunched) return;
+
+    let released = false;
+    async function acquireWakeLock() {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+        };
+        if (!nav.wakeLock) return;
+        const sentinel = await nav.wakeLock.request("screen");
+        if (released) {
+          void sentinel.release();
+          return;
+        }
+        wakeLockRef.current = sentinel;
+        setWakeLockActive(true);
+      } catch {
+        setWakeLockActive(false);
+      }
+    }
+
+    void acquireWakeLock();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void acquireWakeLock();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      released = true;
+      document.removeEventListener("visibilitychange", handleVisibility);
+      setWakeLockActive(false);
+      const current = wakeLockRef.current;
+      wakeLockRef.current = null;
+      if (current) {
+        void current.release().catch(() => {});
+      }
+    };
+  }, [isKioskLaunched]);
+
+  // Rotating QR Code token fetcher (Option A)
+  const fetchRotatingToken = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/kiosk/token?programId=${encodeURIComponent(activeProgram.id)}`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) {
+        throw new Error("Token refresh failed");
+      }
+      const data = (await res.json()) as {
+        token: string;
+        refreshIntervalSeconds?: number;
+      };
+      setRotatingToken(data.token);
+      setSecondsToRefresh(data.refreshIntervalSeconds ?? ROTATION_SECONDS);
+      setTokenFetchError(false);
+    } catch {
+      setTokenFetchError(true);
+    }
+  }, [activeProgram.id]);
+
+  useEffect(() => {
+    if (!isKioskLaunched) return;
+
+    const initialTimer = setTimeout(() => {
+      void fetchRotatingToken();
+    }, 0);
+
+    const countdownInterval = setInterval(() => {
+      setSecondsToRefresh((prev) => {
+        if (prev <= 1) {
+          void fetchRotatingToken();
+          return ROTATION_SECONDS;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    const handleOnline = () => {
+      void fetchRotatingToken();
+    };
+    window.addEventListener("online", handleOnline);
+
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(countdownInterval);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [isKioskLaunched, fetchRotatingToken]);
 
   const showKioskReviewPrompt = Boolean(
     stampedPass &&
-      (stampedPass.current_stamps >= program.stamps_required ||
+      (stampedPass.current_stamps >= activeProgram.stamps_required ||
         (askAfterEnabled && stampedPass.current_stamps === askAfterVisit))
   );
 
-  // Auto-reset celebration screen back to idle (longer delay if review prompt shown)
+  // Auto-reset confirmation & cooldown screens back to idle
   useEffect(() => {
-    if (mode !== "success") return;
-    const timer = setTimeout(
-      () => {
-        setMode("idle");
-        setStampedPass(null);
-        setQuery("");
-        setErrorMsg(null);
-      },
-      showKioskReviewPrompt ? 11000 : 6000
-    );
+    if (mode !== "success" && mode !== "cooldown") return;
+
+    const delayMs =
+      mode === "cooldown" ? 3500 : showKioskReviewPrompt ? 7500 : 3500;
+
+    const timer = setTimeout(() => {
+      setMode("idle");
+      setStampedPass(null);
+      setCooldownMsg(null);
+      setQuery("");
+      setErrorMsg(null);
+    }, delayMs);
+
     return () => clearTimeout(timer);
   }, [mode, showKioskReviewPrompt]);
 
-  const executeStamp = useCallback(async (lookupValue: string) => {
-    const trimmed = lookupValue.trim();
-    if (!trimmed) return;
-    setIsLoading(true);
-    setErrorMsg(null);
+  async function saveSetup(launchAfterSave: boolean) {
+    setSetupError(null);
+    setSetupNotice(null);
 
+    const cleanPin = draftPin.replace(/\D/g, "").slice(0, 4);
+    if (!pinConfigured && cleanPin.length !== 4) {
+      setSetupError("Create a 4-digit numeric Kiosk PIN before launching.");
+      return;
+    }
+    if (showPinResetForm && cleanPin.length > 0 && cleanPin.length !== 4) {
+      setSetupError("Kiosk PIN must be exactly 4 digits.");
+      return;
+    }
+
+    setIsSavingSetup(true);
     try {
-      const lookupRes = await fetch(
-        `/api/passes/lookup?q=${encodeURIComponent(trimmed)}`
-      );
-      const lookupData = (await lookupRes.json()) as {
-        pass?: CustomerPass;
-        error?: string;
+      const payload: Record<string, unknown> = {
+        kioskCooldownMinutes: cooldownMinutes,
+        kioskProgramId: activeProgram.id,
       };
-      if (!lookupRes.ok || !lookupData.pass) {
-        throw new Error(
-          lookupData.error ||
-            "No pass matched that phone number or code. Scan the QR on the left to join!"
-        );
+      if (cleanPin.length === 4) {
+        payload.kioskPin = cleanPin;
       }
 
-      const stampRes = await fetch("/api/passes/stamp", {
-        method: "POST",
+      const res = await fetch("/api/merchants/metadata", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passId: lookupData.pass.id }),
+        body: JSON.stringify(payload),
       });
-      const stampData = (await stampRes.json()) as {
-        pass?: CustomerPass;
-        error?: string;
-      };
-      if (!stampRes.ok || !stampData.pass) {
-        throw new Error(stampData.error || "Could not add stamp.");
+
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Could not save Counter Tablet settings.");
       }
 
-      setStampedPass(stampData.pass);
-      setMode("success");
-      setQuery("");
+      if (cleanPin.length === 4) {
+        setConfiguredPin(cleanPin);
+        setPinConfigured(true);
+        setShowPinResetForm(false);
+      }
+
+      setSetupNotice("Counter Tablet settings saved.");
+      if (launchAfterSave) {
+        setIsKioskLaunched(true);
+      }
+      router.refresh();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Could not stamp card."
+      setSetupError(
+        err instanceof Error ? err.message : "Failed to save settings."
       );
     } finally {
-      setIsLoading(false);
+      setIsSavingSetup(false);
     }
-  }, []);
+  }
+
+  async function handleCopyKioskUrl() {
+    try {
+      await navigator.clipboard.writeText(kioskLaunchUrl);
+      setCopiedKioskUrl(true);
+      setTimeout(() => setCopiedKioskUrl(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  }
+
+  const executeStamp = useCallback(
+    async (lookupValue: string) => {
+      const trimmed = lookupValue.trim();
+      if (!trimmed) return;
+      if (!navigator.onLine) {
+        setErrorMsg("You appear to be offline — reconnecting to Wi-Fi...");
+        return;
+      }
+
+      setIsLoading(true);
+      setErrorMsg(null);
+      setCooldownMsg(null);
+
+      try {
+        const lookupRes = await fetch(
+          `/api/passes/lookup?q=${encodeURIComponent(trimmed)}`
+        );
+        const lookupData = (await lookupRes.json()) as {
+          pass?: CustomerPass;
+          error?: string;
+        };
+        if (!lookupRes.ok || !lookupData.pass) {
+          throw new Error(
+            lookupData.error ||
+              "No pass matched that phone number or code. Scan the QR code on the left to join!"
+          );
+        }
+
+        const stampRes = await fetch("/api/passes/stamp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            passId: lookupData.pass.id,
+            source: "kiosk",
+            programId: activeProgram.id,
+          }),
+        });
+        const stampData = (await stampRes.json()) as {
+          pass?: CustomerPass;
+          error?: string;
+          code?: string;
+        };
+
+        if (stampRes.status === 429 || stampData.code === "COOLDOWN_ACTIVE") {
+          setCooldownMsg(
+            stampData.error ||
+              "Already stamped recently — please wait before stamping again."
+          );
+          setMode("cooldown");
+          setQuery("");
+          return;
+        }
+
+        if (!stampRes.ok || !stampData.pass) {
+          throw new Error(stampData.error || "Could not add stamp.");
+        }
+
+        setStampedPass(stampData.pass);
+        setMode("success");
+        setQuery("");
+        if (soundEnabled) {
+          playGentleChime();
+        }
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Connection issue — please check Wi-Fi and try again."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [activeProgram.id, soundEnabled]
+  );
 
   async function startCamera() {
     setCameraError(null);
     setErrorMsg(null);
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ) {
+      setCameraError(
+        "No camera detected on this browser. Customers can scan the Rotating QR on the left or enter their phone number below."
+      );
+      return;
+    }
+
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
       const html5Qr = new Html5Qrcode(KIOSK_QR_ELEMENT_ID);
@@ -198,8 +522,8 @@ export function KioskClient({
       scannerRef.current = null;
       setCameraError(
         err instanceof Error
-          ? `Camera unavailable (${err.message}). Enter your phone number below.`
-          : "Camera unavailable. Enter your phone number below."
+          ? `Camera unavailable (${err.message}). Scan the Rotating QR on the left or enter phone number below.`
+          : "Camera unavailable. Enter phone number below."
       );
     }
   }
@@ -214,13 +538,45 @@ export function KioskClient({
     const next = (pinEntry + digit).slice(0, 4);
     setPinEntry(next);
     if (next.length === 4) {
-      if (next === expectedPin) {
+      if (configuredPin && next === configuredPin) {
         void stopCamera();
-        router.push("/dashboard/shop");
+        setShowExitModal(false);
+        setIsKioskLaunched(false);
+        router.push("/dashboard");
       } else {
-        setPinError("Incorrect 4-digit shop PIN");
+        setPinError("Incorrect 4-digit shop PIN. Kiosk stays locked.");
         setTimeout(() => setPinEntry(""), 350);
       }
+    }
+  }
+
+  async function handleVerifyOwnerReset(e: FormEvent) {
+    e.preventDefault();
+    setOwnerError(null);
+    setVerifyingOwner(true);
+    try {
+      const res = await fetch("/api/kiosk/verify-owner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: ownerPassword }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        redirectTo?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error || "Incorrect account password.");
+      }
+      void stopCamera();
+      setShowExitModal(false);
+      setIsKioskLaunched(false);
+      router.push(data.redirectTo || "/dashboard/shop?resetPin=1");
+    } catch (err) {
+      setOwnerError(
+        err instanceof Error ? err.message : "Could not verify password."
+      );
+    } finally {
+      setVerifyingOwner(false);
     }
   }
 
@@ -232,8 +588,249 @@ export function KioskClient({
       .map((w) => w[0]?.toUpperCase() ?? "")
       .join("") || "NV";
 
+  // 1. MERCHANT ONBOARDING & COUNTER TABLET SETUP CONSOLE
+  if (!isKioskLaunched) {
+    return (
+      <div className="space-y-5">
+        <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-2xs sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs"
+                style={{ backgroundColor: bg, color: fg }}
+              >
+                <Tablet className="h-6 w-6" />
+              </span>
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-0.5 text-[11px] font-bold text-zinc-700 ring-1 ring-black/10">
+                  {pinConfigured ? (
+                    <>
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      Counter Tablet Ready
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="h-3.5 w-3.5 text-amber-600" />
+                      First-Time Setup
+                    </>
+                  )}
+                </span>
+                <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
+                  {pinConfigured
+                    ? "Counter Tablet (Kiosk Mode)"
+                    : "Set Up Counter Tablet"}
+                </h1>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {pinConfigured
+                    ? "Run a full-screen self-serve stamp display at checkout with rotating anti-fraud QR codes and PIN-protected exit."
+                    : "Create your 4-digit shop PIN first so customers cannot exit Counter Tablet mode without your permission."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {setupError && (
+            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+              {setupError}
+            </div>
+          )}
+
+          {setupNotice && (
+            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+              {setupNotice}
+            </div>
+          )}
+
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            {/* Step A: 4-Digit Kiosk PIN */}
+            <div className="rounded-2xl border border-black/10 bg-white p-5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  4-Digit Kiosk Exit PIN
+                </label>
+                {pinConfigured && !showPinResetForm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftPin("");
+                      setShowPinResetForm(true);
+                    }}
+                    className="text-xs font-bold text-zinc-900 underline hover:text-zinc-600"
+                  >
+                    Reset / Change PIN
+                  </button>
+                )}
+              </div>
+
+              {pinConfigured && !showPinResetForm ? (
+                <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-900">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>4-digit PIN configured (required to exit Kiosk)</span>
+                </div>
+              ) : (
+                <div className="mt-3">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={draftPin}
+                    onChange={(e) =>
+                      setDraftPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                    }
+                    placeholder="Enter 4 digits (e.g. 4820)"
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F6F2] px-4 py-3 font-mono text-lg font-bold tracking-[0.35em] text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                  />
+                  <p className="mt-1.5 text-[11px] text-zinc-500">
+                    Stored securely in your merchant account. Keep it private
+                    from customers.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Step B: Duplicate Self-Stamp Cooldown */}
+            <div className="rounded-2xl border border-black/10 bg-white p-5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+                Duplicate Scan Cooldown
+              </label>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {COOLDOWN_OPTIONS.map((mins) => {
+                  const selected = cooldownMinutes === mins;
+                  return (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => setCooldownMinutes(mins)}
+                      className={`rounded-xl border py-2.5 text-xs font-bold transition-colors ${
+                        selected
+                          ? "border-[#1C1917] bg-[#1C1917] text-[#A3E635]"
+                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-700 hover:bg-zinc-100"
+                      }`}
+                    >
+                      {mins} min
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[11px] text-zinc-500">
+                Prevents the same customer from self-stamping twice within{" "}
+                {cooldownMinutes} minutes.
+              </p>
+            </div>
+          </div>
+
+          {/* Step C: Card Selector (if multiple active cards) */}
+          {programs.length > 1 && (
+            <div className="mt-5 rounded-2xl border border-black/10 bg-white p-5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+                Which loyalty card should this tablet stamp?
+              </label>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {programs.map((card) => {
+                  const selected = card.id === activeProgram.id;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => setSelectedProgramId(card.id)}
+                      className={`rounded-2xl border p-3.5 text-left transition-all ${
+                        selected
+                          ? "border-[#1C1917] bg-[#1C1917] text-white"
+                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-900 hover:border-zinc-400"
+                      }`}
+                    >
+                      <p className="text-sm font-bold">{card.reward_title}</p>
+                      <p
+                        className={`mt-0.5 text-xs ${
+                          selected ? "text-stone-300" : "text-zinc-500"
+                        }`}
+                      >
+                        {card.stamps_required} stamps required
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Copyable Kiosk URL for spare tablet/phone */}
+          <div className="mt-5 rounded-2xl border border-black/10 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                Counter Tablet Direct URL (open on a spare phone or iPad)
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopyKioskUrl()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-[#F7F6F2] px-3 py-1 text-xs font-bold text-zinc-900 hover:bg-zinc-200"
+              >
+                {copiedKioskUrl ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Copied URL
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Kiosk URL
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="mt-2 break-all rounded-xl bg-[#F7F6F2] px-3 py-2 font-mono text-xs text-zinc-700">
+              {kioskLaunchUrl}
+            </p>
+          </div>
+
+          {/* Save & Launch CTA */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={isSavingSetup}
+              onClick={() => void saveSetup(false)}
+              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-xs font-bold text-zinc-900 hover:bg-zinc-100 disabled:opacity-60"
+            >
+              {isSavingSetup ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              Save Settings
+            </button>
+
+            <button
+              type="button"
+              disabled={isSavingSetup}
+              onClick={() => void saveSetup(true)}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-4 text-sm font-extrabold text-[#141413] shadow-sm transition-all hover:bg-[#bef264] active:scale-[0.99] disabled:opacity-60 sm:flex-none"
+            >
+              {isSavingSetup ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Tablet className="h-4 w-4" />
+              )}
+              {pinConfigured
+                ? "Launch Counter Tablet"
+                : "Save PIN & Launch Counter Tablet"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. LIVE CUSTOMER-FACING FULL-SCREEN KIOSK MODE
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#F7F6F2] text-zinc-950">
+      {/* Offline / Network Drop Banner */}
+      {isOffline && (
+        <div className="flex items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-xs font-extrabold text-zinc-950 shadow-xs">
+          <WifiOff className="h-4 w-4 animate-pulse" />
+          <span>Reconnecting to Wi-Fi...</span>
+        </div>
+      )}
+
       {/* Minimal Distraction-Free Kiosk Header */}
       <header className="flex items-center justify-between border-b border-zinc-200/80 bg-white/90 px-5 py-3.5 backdrop-blur-xl sm:px-8">
         <div className="flex items-center gap-3">
@@ -257,53 +854,98 @@ export function KioskClient({
               {merchant.shop_name}
             </p>
             <p className="text-[11px] font-medium text-zinc-500">
-              {program.stamps_required} stamps → {program.reward_title}
+              {activeProgram.stamps_required} stamps →{" "}
+              {activeProgram.reward_title}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setPinEntry("");
-            setPinError(null);
-            setShowExitModal(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
-        >
-          <Lock className="h-3.5 w-3.5" />
-          Exit Kiosk
-        </button>
+        <div className="flex items-center gap-2">
+          {wakeLockActive && (
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 sm:inline-flex">
+              <Wifi className="h-3 w-3" />
+              Screen Awake
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((v) => !v)}
+            aria-label={soundEnabled ? "Mute chime" : "Enable chime"}
+            title={soundEnabled ? "Sound chime on" : "Sound chime muted"}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPinEntry("");
+              setPinError(null);
+              setOwnerError(null);
+              setExitView("pin");
+              setShowExitModal(true);
+            }}
+            aria-label="Exit Kiosk Mode"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Exit
+          </button>
+        </div>
       </header>
 
       {/* Main Split Display */}
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-stretch gap-6 p-5 sm:p-8 lg:grid-cols-12">
-        {/* Left: New Customer QR Signup Display */}
+        {/* Option A — Rotating Anti-Fraud QR Code */}
         <section
           className="flex flex-col items-center justify-center rounded-3xl p-7 text-center shadow-lg lg:col-span-5"
           style={{ backgroundColor: bg, color: fg }}
         >
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
             <Sparkles className="h-3.5 w-3.5" />
-            New Customers
+            Scan on Your Phone
           </span>
 
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Get your digital stamp card
+            Scan to collect +1 stamp
           </h1>
           <p className="mt-1.5 text-sm opacity-85">
-            Scan with your phone camera · Takes 10 seconds
+            New &amp; returning customers · No app download
           </p>
 
-          <div className="mt-7 inline-block rounded-3xl bg-white p-5 text-zinc-950 shadow-2xl">
-            <QRCodeSVG value={joinUrl} size={200} />
-            <p className="mt-3 text-xs font-bold text-zinc-700">
-              Apple Wallet &amp; Google Wallet
-            </p>
+          <div className="mt-6 inline-block rounded-3xl bg-white p-5 text-zinc-950 shadow-2xl">
+            <QRCodeSVG value={rotatingStampUrl} size={200} />
+
+            {/* Live Rotation Countdown */}
+            <div className="mt-3">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-1000"
+                  style={{
+                    width: `${Math.max(
+                      5,
+                      Math.round((secondsToRefresh / ROTATION_SECONDS) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-zinc-500">
+                <RefreshCw className="h-3 w-3" />
+                {rotatingToken
+                  ? `Live QR refreshes in ${secondsToRefresh}s`
+                  : "Generating live counter QR..."}
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* Right: Self-Serve Check-in ("Tap to Stamp Your Card") */}
+        {/* Option B — Tablet Camera Scanner & Phone/Code Check-In */}
         <section className="flex flex-col justify-center rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-10 lg:col-span-7">
           {mode === "idle" && (
             <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
@@ -311,17 +953,21 @@ export function KioskClient({
                 <Stamp className="h-7 w-7" />
               </span>
               <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                Already have a card?
+                Hold pass to camera or check in
               </h2>
               <p className="mt-2 text-sm text-zinc-600">
-                Check in at the counter to collect today&apos;s stamp toward{" "}
-                <strong className="text-zinc-950">{program.reward_title}</strong>.
+                Collect today&apos;s stamp toward{" "}
+                <strong className="text-zinc-950">
+                  {activeProgram.reward_title}
+                </strong>
+                .
               </p>
 
               <button
                 type="button"
                 onClick={() => {
                   setErrorMsg(null);
+                  setCooldownMsg(null);
                   setMode("checkin");
                 }}
                 className="mt-8 flex w-full items-center justify-center gap-3 rounded-3xl px-8 py-6 text-xl font-extrabold shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.98]"
@@ -332,7 +978,8 @@ export function KioskClient({
               </button>
 
               <p className="mt-4 text-xs text-zinc-400">
-                Use your phone number, 6-character code, or pass QR
+                Scan Apple/Google Wallet QR with tablet camera or enter phone
+                number
               </p>
             </div>
           )}
@@ -360,15 +1007,16 @@ export function KioskClient({
 
               <div>
                 <h2 className="text-xl font-bold tracking-tight text-zinc-950">
-                  Enter phone number or scan pass
+                  Scan Wallet QR or enter phone
                 </h2>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Instant +1 stamp for today&apos;s visit.
+                  Hold your Google Wallet or Apple Wallet QR up to the camera,
+                  or type your phone number.
                 </p>
               </div>
 
               {errorMsg && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
                   {errorMsg}
                 </div>
               )}
@@ -427,12 +1075,37 @@ export function KioskClient({
                     ) : (
                       <>
                         <Camera className="h-4 w-4" />
-                        Scan Pass QR
+                        Scan Wallet QR
                       </>
                     )}
                   </button>
                 </div>
               </form>
+            </div>
+          )}
+
+          {mode === "cooldown" && (
+            <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                <Clock className="h-8 w-8" />
+              </span>
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-950">
+                Already stamped recently
+              </h2>
+              <p className="mt-2 text-sm text-zinc-600">
+                {cooldownMsg ||
+                  "Already stamped recently — please wait before stamping again."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("idle");
+                  setCooldownMsg(null);
+                }}
+                className="mt-6 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+              >
+                Returning to counter screen...
+              </button>
             </div>
           )}
 
@@ -442,36 +1115,38 @@ export function KioskClient({
                 <CheckCircle2 className="h-9 w-9" />
               </span>
               <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-950">
-                Stamped, {stampedPass.customer_name}!
+                Stamp Collected! (+1)
               </h2>
               <p className="mt-1.5 text-sm text-zinc-600">
-                You now have{" "}
+                {stampedPass.customer_name} now has{" "}
                 <strong className="text-zinc-950">
-                  {stampedPass.current_stamps} / {program.stamps_required}
+                  {stampedPass.current_stamps} / {activeProgram.stamps_required}
                 </strong>{" "}
-                stamps toward {program.reward_title}.
+                stamps toward {activeProgram.reward_title}.
               </p>
 
               {/* Visual Stamp Progress Pills */}
               <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {Array.from({ length: program.stamps_required }).map((_, i) => {
-                  const filled = i < stampedPass.current_stamps;
-                  return (
-                    <span
-                      key={i}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                        filled
-                          ? "text-white shadow-xs"
-                          : "border border-zinc-200 bg-zinc-50 text-zinc-400"
-                      }`}
-                      style={
-                        filled ? { backgroundColor: bg, color: fg } : undefined
-                      }
-                    >
-                      {filled ? "✓" : i + 1}
-                    </span>
-                  );
-                })}
+                {Array.from({ length: activeProgram.stamps_required }).map(
+                  (_, i) => {
+                    const filled = i < stampedPass.current_stamps;
+                    return (
+                      <span
+                        key={i}
+                        className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+                          filled
+                            ? "text-white shadow-xs"
+                            : "border border-zinc-200 bg-zinc-50 text-zinc-400"
+                        }`}
+                        style={
+                          filled ? { backgroundColor: bg, color: fg } : undefined
+                        }
+                      >
+                        {filled ? "✓" : i + 1}
+                      </span>
+                    );
+                  }
+                )}
               </div>
 
               {showKioskReviewPrompt && (
@@ -480,7 +1155,8 @@ export function KioskClient({
                     <div>
                       <p className="flex items-center gap-1.5 text-sm font-extrabold text-zinc-950">
                         <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                        {stampedPass.current_stamps >= program.stamps_required
+                        {stampedPass.current_stamps >=
+                        activeProgram.stamps_required
                           ? "Card Complete! Leave a Google Review"
                           : `Enjoyed visit #${stampedPass.current_stamps}?`}
                       </p>
@@ -488,7 +1164,7 @@ export function KioskClient({
                         Scan on your phone or tap below to rate your visit.
                       </p>
                       <a
-                        href={googleReviewUrl.trim() || reviewUrl}
+                        href={resolvedGoogleReviewUrl || reviewUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800"
@@ -498,7 +1174,10 @@ export function KioskClient({
                       </a>
                     </div>
                     <div className="shrink-0 rounded-xl bg-white p-2 shadow-2xs">
-                      <QRCodeSVG value={reviewUrl} size={68} />
+                      <QRCodeSVG
+                        value={resolvedGoogleReviewUrl || reviewUrl}
+                        size={68}
+                      />
                     </div>
                   </div>
                 </div>
@@ -512,7 +1191,7 @@ export function KioskClient({
                 }}
                 className="mt-7 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
               >
-                Done (auto-resets in {showKioskReviewPrompt ? "11s" : "6s"})
+                Done (auto-resets in {showKioskReviewPrompt ? "8s" : "3.5s"})
               </button>
             </div>
           )}
@@ -526,7 +1205,7 @@ export function KioskClient({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 <Lock className="h-3.5 w-3.5" />
-                Staff Exit PIN
+                Staff Exit Lock
               </span>
               <button
                 type="button"
@@ -537,73 +1216,133 @@ export function KioskClient({
               </button>
             </div>
 
-            <h3 className="mt-2 text-lg font-bold text-zinc-950">
-              Enter 4-digit shop PIN
-            </h3>
+            {exitView === "pin" ? (
+              <>
+                <h3 className="mt-2 text-lg font-bold text-zinc-950">
+                  Enter 4-digit shop PIN
+                </h3>
 
-            {/* PIN Dots */}
-            <div className="mt-4 flex justify-center gap-3">
-              {[0, 1, 2, 3].map((idx) => (
-                <span
-                  key={idx}
-                  className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-lg font-bold ${
-                    pinEntry.length > idx
-                      ? "border-zinc-950 bg-zinc-950 text-white"
-                      : "border-zinc-200 bg-[#F7F6F2] text-zinc-400"
-                  }`}
-                >
-                  {pinEntry.length > idx ? "•" : ""}
-                </span>
-              ))}
-            </div>
+                {/* PIN Dots */}
+                <div className="mt-4 flex justify-center gap-3">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <span
+                      key={idx}
+                      className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-lg font-bold ${
+                        pinEntry.length > idx
+                          ? "border-zinc-950 bg-zinc-950 text-white"
+                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-400"
+                      }`}
+                    >
+                      {pinEntry.length > idx ? "•" : ""}
+                    </span>
+                  ))}
+                </div>
 
-            {pinError && (
-              <p className="mt-2.5 text-xs font-semibold text-red-600">
-                {pinError}
-              </p>
-            )}
+                {pinError && (
+                  <p className="mt-2.5 text-xs font-semibold text-red-600">
+                    {pinError}
+                  </p>
+                )}
 
-            {/* Keypad */}
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                {/* Keypad */}
+                <div className="mt-5 grid grid-cols-3 gap-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => handlePinDigit(d)}
+                      className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
+                    >
+                      {d}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setPinEntry("")}
+                    className="rounded-2xl bg-zinc-100 py-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePinDigit("0")}
+                    className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
+                  >
+                    0
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Backspace"
+                    onClick={() => setPinEntry((p) => p.slice(0, -1))}
+                    className="flex items-center justify-center rounded-2xl bg-zinc-100 py-3 text-zinc-700 hover:bg-zinc-200"
+                  >
+                    <Delete className="h-4 w-4" />
+                  </button>
+                </div>
+
                 <button
-                  key={d}
                   type="button"
-                  onClick={() => handlePinDigit(d)}
-                  className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
+                  onClick={() => {
+                    setOwnerPassword("");
+                    setOwnerError(null);
+                    setExitView("forgot");
+                  }}
+                  className="mt-4 text-xs font-semibold text-zinc-500 underline hover:text-zinc-950"
                 >
-                  {d}
+                  Forgot PIN? Reset in Dashboard
                 </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setPinEntry("")}
-                className="rounded-2xl bg-zinc-100 py-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
+              </>
+            ) : (
+              <form
+                onSubmit={(e) => void handleVerifyOwnerReset(e)}
+                className="mt-3 space-y-3 text-left"
               >
-                Clear
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePinDigit("0")}
-                className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
-              >
-                0
-              </button>
-              <button
-                type="button"
-                aria-label="Backspace"
-                onClick={() => setPinEntry((p) => p.slice(0, -1))}
-                className="flex items-center justify-center rounded-2xl bg-zinc-100 py-3 text-zinc-700 hover:bg-zinc-200"
-              >
-                <Delete className="h-4 w-4" />
-              </button>
-            </div>
+                <div className="text-center">
+                  <h3 className="text-base font-bold text-zinc-950">
+                    Confirm owner password
+                  </h3>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Verify login for <strong>{userEmail || "your account"}</strong>{" "}
+                    to unlock and reset your PIN in Shop Settings.
+                  </p>
+                </div>
 
-            <p className="mt-4 text-[11px] text-zinc-400">
-              {expectedPin === "1234"
-                ? "Default shop PIN is 1234 · Editable in Shop Hub"
-                : "Enter your shop PIN to return to Shop Hub"}
-            </p>
+                {ownerError && (
+                  <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                    {ownerError}
+                  </p>
+                )}
+
+                <input
+                  type="password"
+                  required
+                  value={ownerPassword}
+                  onChange={(e) => setOwnerPassword(e.target.value)}
+                  placeholder="Account password"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                />
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExitView("pin")}
+                    className="rounded-full border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={verifyingOwner}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-60"
+                  >
+                    {verifyingOwner && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    )}
+                    Verify &amp; Reset PIN
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

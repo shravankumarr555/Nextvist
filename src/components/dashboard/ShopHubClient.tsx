@@ -29,6 +29,7 @@ interface ShopHubClientProps {
   userEmail: string;
   initialMetadata: MerchantMetadata;
   totalStampsUsed: number;
+  initialEditingDetails?: boolean;
 }
 
 export function ShopHubClient({
@@ -37,13 +38,14 @@ export function ShopHubClient({
   userEmail,
   initialMetadata,
   totalStampsUsed,
+  initialEditingDetails = false,
 }: ShopHubClientProps) {
   const router = useRouter();
 
   const [address, setAddress] = useState(initialMetadata.address);
   const [hours, setHours] = useState(initialMetadata.hours);
-  const [kioskPin, setKioskPin] = useState(initialMetadata.kioskPin || "1234");
-  const [editingDetails, setEditingDetails] = useState(false);
+  const [kioskPin, setKioskPin] = useState(initialMetadata.kioskPin || "");
+  const [editingDetails, setEditingDetails] = useState(initialEditingDetails);
   const [savingDetails, setSavingDetails] = useState(false);
 
   const [referralEnabled, setReferralEnabled] = useState(
@@ -207,7 +209,7 @@ export function ShopHubClient({
                 onChange={(e) =>
                   setKioskPin(e.target.value.replace(/\D/g, "").slice(0, 4))
                 }
-                placeholder="1234"
+                placeholder="Set 4-digit PIN"
                 className="mt-1.5 w-full max-w-xs rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-mono tracking-widest outline-none focus:border-zinc-950 focus:bg-white"
               />
             </div>

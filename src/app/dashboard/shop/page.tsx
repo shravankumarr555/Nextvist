@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function ShopHubPage() {
+export default async function ShopHubPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ resetPin?: string }>;
+}) {
+  const { resetPin } = await searchParams;
   const ctx = await getAuthenticatedMerchantContext("/dashboard/shop");
 
   const activeStamps = ctx.passes.reduce(
@@ -39,6 +44,7 @@ export default async function ShopHubPage() {
           userEmail={ctx.userEmail}
           initialMetadata={ctx.metadata}
           totalStampsUsed={totalStampsUsed}
+          initialEditingDetails={resetPin === "1"}
         />
       )}
     </DashboardShell>

@@ -70,6 +70,10 @@ export interface MerchantMetadata {
   referralBonusStamps: number;
   passRedemptions: Record<string, number>;
   kioskPin: string;
+  kioskPinConfigured: boolean;
+  kioskCooldownMinutes: number;
+  kioskProgramId: string;
+  kioskLastStamps: Record<string, number>;
   messaging: MessagingSettings;
   campaigns: MessageCampaign[];
   reviewSettings: ReviewSettings;
@@ -101,7 +105,23 @@ export function parseUserMetadata(
       ? um.pin_code
       : "";
   const digitsPin = rawPin.replace(/\D/g, "").slice(0, 4);
-  const kioskPin = digitsPin.length === 4 ? digitsPin : "1234";
+  const kioskPinConfigured = digitsPin.length === 4;
+  const kioskPin = kioskPinConfigured ? digitsPin : "";
+
+  const rawCooldown =
+    typeof um.kiosk_cooldown_minutes === "number"
+      ? um.kiosk_cooldown_minutes
+      : Number(um.kiosk_cooldown_minutes);
+  const kioskCooldownMinutes =
+    rawCooldown === 15 || rawCooldown === 30 || rawCooldown === 60
+      ? rawCooldown
+      : 30;
+
+  const kioskProgramId =
+    typeof um.kiosk_program_id === "string" ? um.kiosk_program_id : "";
+
+  const kioskLastStamps =
+    (um.kiosk_last_stamps as Record<string, number> | undefined) ?? {};
 
   const rawMsg =
     (um.messaging_settings as Partial<MessagingSettings> | undefined) ?? {};
@@ -128,6 +148,10 @@ export function parseUserMetadata(
     passRedemptions:
       (um.pass_redemptions as Record<string, number> | undefined) ?? {},
     kioskPin,
+    kioskPinConfigured,
+    kioskCooldownMinutes,
+    kioskProgramId,
+    kioskLastStamps,
     messaging: {
       slippingAwayEnabled:
         typeof rawMsg.slippingAwayEnabled === "boolean"
