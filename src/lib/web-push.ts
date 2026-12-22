@@ -5,6 +5,39 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
+import { normalizeHex } from "@/lib/colors";
+import { getShopMonogram } from "@/lib/png-icon";
+import { getSiteUrl, PRODUCTION_SITE_URL } from "@/lib/site";
+
+export function resolveMerchantPushAssets(opts: {
+  shopName: string;
+  brandColor?: string | null;
+  logoUrl?: string | null;
+}): { iconUrl: string; badgeUrl: string } {
+  const siteUrl = getSiteUrl();
+  const httpsBase = siteUrl.startsWith("https://")
+    ? siteUrl
+    : PRODUCTION_SITE_URL;
+
+  const trimmedLogo = opts.logoUrl?.trim() ?? "";
+  let iconUrl: string;
+  if (trimmedLogo && /^https:\/\//i.test(trimmedLogo)) {
+    iconUrl = trimmedLogo;
+  } else if (trimmedLogo && trimmedLogo.startsWith("/")) {
+    iconUrl = `${httpsBase}${trimmedLogo}`;
+  } else {
+    const monogram = getShopMonogram(opts.shopName);
+    const bg = normalizeHex(opts.brandColor ?? "#18181B", "#18181B");
+    iconUrl = `${httpsBase}/api/icon?text=${encodeURIComponent(
+      monogram
+    )}&bg=${encodeURIComponent(bg)}`;
+  }
+
+  return {
+    iconUrl,
+    badgeUrl: `${httpsBase}/badge-96x96.png`,
+  };
+}
 
 export interface PushSubscriptionRecord {
   id?: string;
@@ -284,13 +317,18 @@ export async function sendSingleWebPush(
       vapid.privateKey
     );
 
+    const siteUrl = getSiteUrl();
+    const httpsBase = siteUrl.startsWith("https://")
+      ? siteUrl
+      : PRODUCTION_SITE_URL;
+
     const encryptedBody = await encryptWebPushPayload(
       JSON.stringify({
         title: payload.title,
         body: payload.body,
         url: payload.url || "/",
-        icon: payload.icon || "/icon-192.png",
-        badge: payload.badge || "/badge-96.png",
+        icon: payload.icon || `${httpsBase}/icon-192.png`,
+        badge: payload.badge || `${httpsBase}/badge-96x96.png`,
       }),
       subscription.p256dh,
       subscription.auth
@@ -514,6 +552,7 @@ export async function sendWebPushToCustomerSubscriptions(opts: {
   body: string;
   urlForCustomer?: (customerId: string, cardId: string) => string;
   icon?: string;
+  badge?: string;
 }): Promise<WebPushSendSummary> {
   const vapid = getVapidConfig();
   if (!vapid.configured) {
@@ -549,6 +588,11 @@ export async function sendWebPushToCustomerSubscriptions(opts: {
   let sentCount = 0;
   let failedCount = 0;
 
+  const siteUrl = getSiteUrl();
+  const httpsBase = siteUrl.startsWith("https://")
+    ? siteUrl
+    : PRODUCTION_SITE_URL;
+
   const results = await Promise.all(
     rows.map(async (sub) => {
       const url = opts.urlForCustomer
@@ -558,7 +602,8 @@ export async function sendWebPushToCustomerSubscriptions(opts: {
         title: opts.title,
         body: opts.body,
         url,
-        icon: opts.icon || "/icon-192.png",
+        icon: opts.icon || `${httpsBase}/icon-192.png`,
+        badge: opts.badge || `${httpsBase}/badge-96x96.png`,
       });
       return { sub, res };
     })

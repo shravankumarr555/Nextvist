@@ -1,3 +1,7 @@
+// NextVisit Service Worker v2 — custom shop icons & monochrome transparent badge
+const DEFAULT_ICON = "https://nextvisit.co.in/icon-192.png";
+const DEFAULT_BADGE = "https://nextvisit.co.in/badge-96x96.png";
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -11,8 +15,8 @@ self.addEventListener("push", (event) => {
     title: "NextVisit",
     body: "You have a new update on your loyalty card.",
     url: "/",
-    icon: "/icon-192.png",
-    badge: "/badge-96.png",
+    icon: DEFAULT_ICON,
+    badge: DEFAULT_BADGE,
   };
 
   if (event.data) {
@@ -22,8 +26,8 @@ self.addEventListener("push", (event) => {
         title: parsed.title || payload.title,
         body: parsed.body || payload.body,
         url: parsed.url || payload.url,
-        icon: parsed.icon || payload.icon,
-        badge: parsed.badge || payload.badge,
+        icon: parsed.icon || DEFAULT_ICON,
+        badge: parsed.badge || DEFAULT_BADGE,
       };
     } catch {
       const rawText = event.data.text();

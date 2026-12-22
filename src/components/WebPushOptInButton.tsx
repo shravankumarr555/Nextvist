@@ -109,7 +109,10 @@ export function WebPushOptInButton({
 
     setIsSubscribing(true);
     try {
-      await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      await navigator.serviceWorker.register("/sw.js", {
+        scope: "/",
+        updateViaCache: "none",
+      });
       const readyReg = await navigator.serviceWorker.ready;
 
       const permission = await Notification.requestPermission();

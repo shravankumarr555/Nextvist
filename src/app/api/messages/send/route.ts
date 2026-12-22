@@ -17,7 +17,10 @@ import {
   type MessageCampaign,
 } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
-import { sendWebPushToCustomerSubscriptions } from "@/lib/web-push";
+import {
+  resolveMerchantPushAssets,
+  sendWebPushToCustomerSubscriptions,
+} from "@/lib/web-push";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 const TWENTY_ONE_DAYS_MS = 21 * 24 * 60 * 60 * 1000;
@@ -226,13 +229,19 @@ export async function POST(request: Request) {
       }
 
       try {
+        const { iconUrl, badgeUrl } = resolveMerchantPushAssets({
+          shopName: merchant.shop_name,
+          brandColor: merchant.brand_color,
+          logoUrl: merchant.logo_url,
+        });
         webPushSummary = await sendWebPushToCustomerSubscriptions({
           merchantId: merchant.id,
           cardId: program.id,
           customerIds: targets.map((t) => t.id),
           title: merchant.shop_name,
           body: changeMessage,
-          icon: merchant.logo_url || "/icon-192.png",
+          icon: iconUrl,
+          badge: badgeUrl,
           urlForCustomer: (cid, pid) =>
             `/join/${pid}?passId=${encodeURIComponent(cid)}`,
         });

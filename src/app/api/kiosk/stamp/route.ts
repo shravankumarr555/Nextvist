@@ -15,7 +15,10 @@ import { evaluateCooldown } from "@/lib/cooldown";
 import { getMemberCode } from "@/lib/colors";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { createWalletPass, updateWalletPass } from "@/lib/wallet-api";
-import { sendWebPushToCustomerSubscriptions } from "@/lib/web-push";
+import {
+  resolveMerchantPushAssets,
+  sendWebPushToCustomerSubscriptions,
+} from "@/lib/web-push";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 export async function POST(request: Request) {
@@ -320,6 +323,11 @@ export async function POST(request: Request) {
 
     try {
       const unlocked = updatedPass.current_stamps >= program.stamps_required;
+      const { iconUrl, badgeUrl } = resolveMerchantPushAssets({
+        shopName: merchant.shop_name,
+        brandColor: merchant.brand_color,
+        logoUrl: merchant.logo_url,
+      });
       await sendWebPushToCustomerSubscriptions({
         merchantId: merchant.id,
         cardId: program.id,
@@ -330,7 +338,8 @@ export async function POST(request: Request) {
         body: unlocked
           ? `You've earned ${program.reward_title} (${updatedPass.current_stamps}/${program.stamps_required} stamps)!`
           : `You now have ${updatedPass.current_stamps} of ${program.stamps_required} stamps toward ${program.reward_title}.`,
-        icon: merchant.logo_url || "/icon-192.png",
+        icon: iconUrl,
+        badge: badgeUrl,
         urlForCustomer: (cid, pid) =>
           `/join/${pid}?passId=${encodeURIComponent(cid)}`,
       });
