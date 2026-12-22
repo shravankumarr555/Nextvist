@@ -90,6 +90,56 @@ function buildMockWalletResult(
   };
 }
 
+function buildWalletWalletPassBody(
+  payload: WalletPassPayload,
+  changeMessage?: string
+) {
+  const stampValue = `${payload.currentStamps} / ${payload.stampsRequired} Stamps`;
+  const isBroadcast = payload.action === "broadcast";
+  const broadcastText = payload.customChangeMessage?.trim();
+
+  const primaryFields = [
+    {
+      label: "STAMPS",
+      value: stampValue,
+      ...(changeMessage ? { changeMessage } : {}),
+    },
+  ];
+
+  const secondaryFields = [
+    {
+      label: "REWARD",
+      value: payload.rewardTitle || "Free reward",
+    },
+    {
+      label: "MEMBER",
+      value: payload.customerName || "Member",
+    },
+    ...(isBroadcast && broadcastText
+      ? [
+          {
+            label: "MESSAGE",
+            value: broadcastText,
+            changeMessage: broadcastText,
+          },
+        ]
+      : []),
+  ];
+
+  return {
+    barcodeValue: payload.passId,
+    barcodeFormat: "QR",
+    title: payload.shopName,
+    logoText: payload.shopName,
+    organizationName: payload.shopName,
+    colorPreset: "dark",
+    credentials: "platform",
+    primaryFields,
+    secondaryFields,
+    ...(changeMessage ? { changeMessage } : {}),
+  };
+}
+
 /**
  * Issues a new Apple Wallet + Google Wallet pass via WalletWallet (or mock pass in MOCK_WALLET_MODE).
  */
@@ -114,14 +164,7 @@ export async function createWalletPass(
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      barcodeValue: payload.passId,
-      barcodeFormat: "QR",
-      logoText: payload.shopName,
-      organizationName: payload.shopName,
-      colorPreset: "dark",
-      credentials: "platform",
-    }),
+    body: JSON.stringify(buildWalletWalletPassBody(payload)),
   });
 
   const rawBody = await response.text().catch(() => "");
@@ -269,7 +312,6 @@ export async function updateWalletPass(
     return buildMockWalletResult(payload.passId, serialNumber);
   }
 
-  const stampProgress = `${payload.currentStamps} / ${payload.stampsRequired} Stamps`;
   const changeMessage =
     payload.customChangeMessage?.trim() ||
     (payload.action === "redeem"
@@ -297,11 +339,7 @@ export async function updateWalletPass(
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        stampProgress,
-        stampsCurrent: payload.currentStamps,
-        stampsRequired: payload.stampsRequired,
-        rewardTitle: payload.rewardTitle,
-        changeMessage,
+        ...buildWalletWalletPassBody(payload, changeMessage),
         notifyPreference: "notifyOnUpdate",
         messageType: "TEXT_AND_NOTIFY",
         message_type: "TEXT_AND_NOTIFY",
