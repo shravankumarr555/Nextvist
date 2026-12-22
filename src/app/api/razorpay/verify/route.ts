@@ -7,6 +7,10 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import type { BillingState } from "@/lib/merchant-data";
+import {
+  getLocationsForMerchant,
+  parseMultiStoreConfig,
+} from "@/lib/multistore";
 
 async function computeHmacSha256Hex(
   secret: string,
@@ -64,6 +68,7 @@ export async function POST(request: Request) {
       razorpay_payment_id?: string;
       razorpay_signature?: string;
       plan?: string;
+      quantity?: number;
       merchantId?: string;
     };
 
@@ -113,8 +118,97 @@ export async function POST(request: Request) {
       );
     }
 
+    const planKey = body.plan ?? "monthly";
+    const isMultiStoreAddon =
+      planKey === "extra_store_monthly" ||
+      planKey === "extra_store_yearly" ||
+      planKey === "store_bundle_5_monthly" ||
+      planKey === "store_bundle_5_yearly";
+
+    const existingUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+
+    if (isMultiStoreAddon) {
+      const dbClient = isSupabaseAdminConfigured()
+        ? createAdminClient()
+        : supabase;
+
+      const { data: merchantRow } = await dbClient
+        .from("merchants")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const currentMultiStore = parseMultiStoreConfig(
+        merchantRow as Record<string, unknown> | null,
+        existingUm
+      );
+
+      const isBundle5 =
+        planKey === "store_bundle_5_monthly" ||
+        planKey === "store_bundle_5_yearly";
+      const qty = isBundle5
+        ? 4
+        : Math.max(1, Math.min(20, Math.floor(Number(body.quantity ?? 1) || 1)));
+
+      const nextExtraCount = currentMultiStore.extraLocationsCount + qty;
+      const nextMaxLocations = isBundle5
+        ? Math.max(5, currentMultiStore.maxLocations + 4)
+        : currentMultiStore.maxLocations + qty;
+
+      const nextMultiStoreConfig = {
+        isMultiStoreEnabled: true,
+        maxLocations: nextMaxLocations,
+        extraLocationsCount: nextExtraCount,
+        lastRazorpayOrderId: orderId,
+        lastRazorpayPaymentId: paymentId,
+        updatedAt: new Date().toISOString(),
+      };
+
+      const nextMetadata = {
+        ...existingUm,
+        multi_store_config: nextMultiStoreConfig,
+      };
+
+      if (isSupabaseAdminConfigured()) {
+        const { error } = await createAdminClient().auth.admin.updateUserById(
+          user.id,
+          { user_metadata: nextMetadata }
+        );
+        if (error) {
+          return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+      } else {
+        const { error } = await supabase.auth.updateUser({ data: nextMetadata });
+        if (error) {
+          return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+      }
+
+      // Sync SQL columns when migration has been applied
+      try {
+        await dbClient
+          .from("merchants")
+          .update({
+            is_multi_store_enabled: true,
+            max_locations: nextMaxLocations,
+            extra_locations_count: nextExtraCount,
+          })
+          .eq("id", user.id);
+      } catch {
+        // Ignore if SQL columns haven't been added yet; user_metadata holds state
+      }
+
+      await getLocationsForMerchant(user.id, nextMetadata);
+
+      return NextResponse.json({
+        ok: true,
+        verified: true,
+        multiStore: nextMultiStoreConfig,
+      });
+    }
+
     const interval: "monthly" | "yearly" =
-      body.plan === "yearly" ? "yearly" : "monthly";
+      planKey === "yearly" ? "yearly" : "monthly";
 
     const billingState: BillingState = {
       plan: "unlimited",
@@ -126,7 +220,6 @@ export async function POST(request: Request) {
       activatedAt: new Date().toISOString(),
     };
 
-    const existingUm = (user.user_metadata ?? {}) as Record<string, unknown>;
     const nextMetadata = {
       ...existingUm,
       plan: "pro",

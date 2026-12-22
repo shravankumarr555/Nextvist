@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeHex } from "@/lib/colors";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 
 export async function PATCH(
   request: Request,
@@ -25,6 +26,17 @@ export async function PATCH(
 
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    if (membership && membership.role !== "owner") {
+      return NextResponse.json(
+        { error: "Only the shop owner can edit loyalty card settings." },
+        { status: 403 }
+      );
     }
 
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
 import { getRuntimeEnvVar } from "@/lib/supabase/env";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -13,6 +14,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ReviewsPage() {
   const ctx = await getAuthenticatedMerchantContext("/dashboard/reviews");
+  if (ctx.role === "staff") {
+    redirect("/scan");
+  }
   const googleMapsApiKey = getRuntimeEnvVar(
     "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY",
     process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
@@ -23,6 +27,10 @@ export default async function ReviewsPage() {
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !ctx.program ? (
         <EmptyProgramState userEmail={ctx.userEmail} />

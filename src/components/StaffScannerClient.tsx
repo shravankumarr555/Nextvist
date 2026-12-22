@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { CooldownCheckResult } from "@/lib/cooldown";
+import type { StoreMemberRole } from "@/lib/multistore";
 import type {
   CustomerPass,
   LoyaltyProgram,
@@ -37,6 +38,8 @@ interface LookupPayload {
 interface StaffScannerClientProps {
   initialQuery?: string;
   shopName: string | null;
+  role?: StoreMemberRole;
+  activeLocationId?: string | null;
 }
 
 const SCANNER_ELEMENT_ID = "nextvisit-qr-reader";
@@ -44,6 +47,8 @@ const SCANNER_ELEMENT_ID = "nextvisit-qr-reader";
 export function StaffScannerClient({
   initialQuery,
   shopName,
+  role = "owner",
+  activeLocationId = null,
 }: StaffScannerClientProps) {
   const scannerRef = useRef<{
     stop: () => Promise<void>;
@@ -192,6 +197,7 @@ export function StaffScannerClient({
           passId: activeRecord.pass.id,
           source: "staff",
           overrideCooldown,
+          ...(activeLocationId ? { locationId: activeLocationId } : {}),
         }),
       });
 
@@ -242,7 +248,10 @@ export function StaffScannerClient({
       const res = await fetch("/api/passes/redeem", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passId: activeRecord.pass.id }),
+        body: JSON.stringify({
+          passId: activeRecord.pass.id,
+          ...(activeLocationId ? { locationId: activeLocationId } : {}),
+        }),
       });
 
       const data = (await res.json()) as LookupPayload & { error?: string };
@@ -443,15 +452,22 @@ export function StaffScannerClient({
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span>{cooldownWarning}</span>
               </div>
-              <button
-                type="button"
-                disabled={isMutating}
-                onClick={() => void handleAddStamp(true)}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
-              >
-                {isMutating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Stamp Anyway (Owner Override)
-              </button>
+              {role !== "staff" ? (
+                <button
+                  type="button"
+                  disabled={isMutating}
+                  onClick={() => void handleAddStamp(true)}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
+                >
+                  {isMutating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  Stamp Anyway (Owner Override)
+                </button>
+              ) : (
+                <p className="mt-2 text-xs font-semibold text-amber-800">
+                  Staff accounts cannot override cooldowns. Ask a Manager or
+                  Owner.
+                </p>
+              )}
             </div>
           )}
 

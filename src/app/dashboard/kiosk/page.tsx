@@ -28,11 +28,28 @@ export default async function KioskPage({
   const autoLaunch =
     params.launch === "1" && ctx.metadata.kioskPinConfigured;
 
+  const activeBranch = ctx.activeLocationId
+    ? ctx.locations.find((l) => l.id === ctx.activeLocationId)
+    : undefined;
+  const branchPin =
+    activeBranch?.kiosk_pin && /^\d{4}$/.test(activeBranch.kiosk_pin)
+      ? activeBranch.kiosk_pin
+      : ctx.metadata.kioskPin;
+  const branchPinConfigured =
+    /^\d{4}$/.test(branchPin) || ctx.metadata.kioskPinConfigured;
+  const branchReviewUrl =
+    activeBranch?.google_review_url?.trim() ||
+    ctx.metadata.reviewSettings.googleReviewUrl;
+
   return (
     <DashboardShell
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !initialSelectedProgram ? (
         <EmptyProgramState userEmail={ctx.userEmail} />
@@ -41,17 +58,24 @@ export default async function KioskPage({
           merchant={ctx.merchant}
           program={initialSelectedProgram}
           programs={ctx.programs}
-          initialPin={ctx.metadata.kioskPin}
-          initialPinConfigured={ctx.metadata.kioskPinConfigured}
+          initialPin={branchPin}
+          initialPinConfigured={branchPinConfigured}
           initialCooldownValue={ctx.metadata.cooldownValue}
           initialCooldownUnit={ctx.metadata.cooldownUnit}
           initialAutoLaunch={autoLaunch}
           userEmail={ctx.userEmail}
           lanOrigin={ctx.lanOrigin}
-          googleReviewUrl={ctx.metadata.reviewSettings.googleReviewUrl}
-          shopLocationQuery={ctx.metadata.reviewSettings.shopLocationQuery ?? ""}
+          googleReviewUrl={branchReviewUrl}
+          shopLocationQuery={
+            activeBranch?.address ||
+            ctx.metadata.reviewSettings.shopLocationQuery ||
+            ""
+          }
           askAfterEnabled={ctx.metadata.reviewSettings.askAfterEnabled}
           askAfterVisit={ctx.metadata.reviewSettings.askAfterVisit}
+          locationId={activeBranch?.id ?? null}
+          storeCode={activeBranch?.store_code ?? null}
+          locationName={activeBranch?.name ?? null}
         />
       )}
     </DashboardShell>

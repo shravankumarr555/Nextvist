@@ -11,6 +11,7 @@ import {
   Search,
 } from "lucide-react";
 import type { CooldownCheckResult } from "@/lib/cooldown";
+import type { StoreMemberRole } from "@/lib/multistore";
 import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 import { getMemberCode } from "@/lib/colors";
 
@@ -18,12 +19,16 @@ interface CustomersClientProps {
   program: LoyaltyProgram;
   initialPasses: CustomerPass[];
   initialPassRedemptions: Record<string, number>;
+  role?: StoreMemberRole;
+  activeLocationId?: string | null;
 }
 
 export function CustomersClient({
   program,
   initialPasses,
   initialPassRedemptions,
+  role = "owner",
+  activeLocationId = null,
 }: CustomersClientProps) {
   const [passes, setPasses] = useState<CustomerPass[]>(initialPasses);
   const [passRedemptions, setPassRedemptions] = useState<Record<string, number>>(
@@ -110,8 +115,16 @@ export function CustomersClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           action === "stamp"
-            ? { passId, source: "staff", overrideCooldown }
-            : { passId }
+            ? {
+                passId,
+                source: "staff",
+                overrideCooldown,
+                ...(activeLocationId ? { locationId: activeLocationId } : {}),
+              }
+            : {
+                passId,
+                ...(activeLocationId ? { locationId: activeLocationId } : {}),
+              }
         ),
       });
       const data = (await res.json()) as {
@@ -318,14 +331,20 @@ export function CustomersClient({
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                         {cooldownWarning}
                       </span>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleAction(pass.id, "stamp", true)}
-                        className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
-                      >
-                        Stamp Anyway (Owner Override)
-                      </button>
+                      {role !== "staff" ? (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleAction(pass.id, "stamp", true)}
+                          className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
+                        >
+                          Stamp Anyway (Owner Override)
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-amber-800">
+                          Owner/Manager required to override
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>

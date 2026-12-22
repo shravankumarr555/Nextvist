@@ -1,22 +1,30 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CreditCard,
+  MapPin,
   Menu,
   QrCode,
   Sun,
+  Tablet,
   Users,
   X,
 } from "lucide-react";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
+import type { StoreLocation, StoreMemberRole } from "@/lib/multistore";
 
 interface DashboardShellProps {
   shopName: string;
   brandColor: string;
   logoUrl?: string | null;
+  isMultiStoreEnabled?: boolean;
+  locations?: StoreLocation[];
+  activeLocationId?: string | null;
+  role?: StoreMemberRole;
   children: React.ReactNode;
 }
 
@@ -24,33 +32,70 @@ export function DashboardShell({
   shopName,
   brandColor,
   logoUrl,
+  isMultiStoreEnabled = false,
+  locations = [],
+  activeLocationId = null,
+  role = "owner",
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [switchingLoc, setSwitchingLoc] = useState(false);
+
   const accentBg = normalizeHex(brandColor, "#18181B");
   const accentFg = getContrastTextColor(accentBg);
   const isShopHub = pathname === "/dashboard/shop";
 
-  const navItems = [
-    { href: "/dashboard", label: "Today", icon: Sun, exact: true },
-    { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
-    { href: "/scan", label: "Stamp", icon: QrCode, center: true },
-    { href: "/dashboard/messages", label: "Messages", icon: Bell, exact: false },
-    { href: "/dashboard/card", label: "Card", icon: CreditCard, exact: false },
-  ];
+  const navItems =
+    role === "staff"
+      ? [
+          { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+          { href: "/scan", label: "Stamp", icon: QrCode, center: true },
+          { href: "/dashboard/kiosk", label: "Tablet", icon: Tablet, exact: false },
+        ]
+      : role === "manager"
+      ? [
+          { href: "/dashboard", label: "Today", icon: Sun, exact: true },
+          { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+          { href: "/scan", label: "Stamp", icon: QrCode, center: true },
+          { href: "/dashboard/kiosk", label: "Tablet", icon: Tablet, exact: false },
+          { href: "/dashboard/locations", label: "Branch", icon: MapPin, exact: false },
+        ]
+      : [
+          { href: "/dashboard", label: "Today", icon: Sun, exact: true },
+          { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+          { href: "/scan", label: "Stamp", icon: QrCode, center: true },
+          { href: "/dashboard/messages", label: "Messages", icon: Bell, exact: false },
+          { href: "/dashboard/card", label: "Card", icon: CreditCard, exact: false },
+        ];
 
-  const initials = (shopName || "NV")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("") || "NV";
+  const initials =
+    (shopName || "NV")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "NV";
+
+  async function handleLocationChange(nextLocId: string) {
+    setSwitchingLoc(true);
+    try {
+      await fetch("/api/locations/active", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locationId: nextLocId || null }),
+      });
+      router.refresh();
+    } finally {
+      setSwitchingLoc(false);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B] pb-24">
       {/* Persistent Top Header */}
       <header className="no-print sticky top-0 z-40 border-b border-black/10 bg-[#EFECE6]/92 backdrop-blur-xl">
-        <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-15 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/"
@@ -71,7 +116,7 @@ export function DashboardShell({
             </span>
 
             <Link
-              href="/dashboard"
+              href={role === "staff" ? "/scan" : "/dashboard"}
               className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
             >
               {logoUrl ? (
@@ -95,17 +140,53 @@ export function DashboardShell({
             </Link>
           </div>
 
-          <Link
-            href={isShopHub ? "/dashboard" : "/dashboard/shop"}
-            aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
-          >
-            {isShopHub ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Location Switcher — ONLY rendered when Multi-Store is unlocked */}
+            {isMultiStoreEnabled && locations.length > 0 && (
+              <div className="flex items-center gap-1 rounded-full border border-black/10 bg-[#F4F2ED] px-2.5 py-1 text-xs font-bold text-zinc-900">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <select
+                  aria-label="Select branch location"
+                  disabled={switchingLoc || locations.length === 1 && role !== "owner"}
+                  value={activeLocationId ?? ""}
+                  onChange={(e) => void handleLocationChange(e.target.value)}
+                  className="max-w-[125px] truncate bg-transparent text-xs font-bold text-zinc-900 outline-none sm:max-w-[180px]"
+                >
+                  {role === "owner" && (
+                    <option value="">All Locations</option>
+                  )}
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.name} ({loc.store_code})
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
-          </Link>
+
+            {isMultiStoreEnabled && role === "owner" && (
+              <Link
+                href="/dashboard/team"
+                aria-label="Team and Locations"
+                title="Team & Locations"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
+              >
+                <Users className="h-4 w-4" />
+              </Link>
+            )}
+
+            <Link
+              href={isShopHub ? "/dashboard" : "/dashboard/shop"}
+              aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white"
+            >
+              {isShopHub ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -114,12 +195,16 @@ export function DashboardShell({
         {children}
       </main>
 
-      {/* Fixed 5-Tab Bottom Navigation Bar */}
+      {/* Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Merchant navigation"
         className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#EFECE6]/95 backdrop-blur-xl"
       >
-        <div className="mx-auto grid h-18 max-w-4xl grid-cols-5 items-center px-2">
+        <div
+          className={`mx-auto grid h-18 max-w-4xl items-center px-2 ${
+            navItems.length === 3 ? "grid-cols-3" : "grid-cols-5"
+          }`}
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             if (item.center) {

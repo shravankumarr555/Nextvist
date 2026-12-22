@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
@@ -5,6 +6,7 @@ import { StaffScannerClient } from "@/components/StaffScannerClient";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSafeClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 import type { Merchant } from "@/types/loyalty";
 
 export const metadata: Metadata = {
@@ -45,11 +47,29 @@ export default async function ScanPage({
     redirect("/login?next=/scan");
   }
 
+  const membership = await resolveUserMerchantMembership(
+    user.id,
+    user.email ?? ""
+  );
+  const merchantOwnerId = membership?.merchantId ?? user.id;
+  const role = membership?.role ?? "owner";
+
+  let activeLocationId = membership?.assignedLocationId ?? null;
+  if (!activeLocationId) {
+    try {
+      const cookieStore = await cookies();
+      activeLocationId =
+        cookieStore.get("nextvisit_active_location")?.value ?? null;
+    } catch {
+      activeLocationId = null;
+    }
+  }
+
   const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
   const { data: merchant } = await dbClient
     .from("merchants")
     .select("shop_name")
-    .eq("id", user.id)
+    .eq("id", merchantOwnerId)
     .maybeSingle<Pick<Merchant, "shop_name">>();
 
   return (
@@ -59,6 +79,8 @@ export default async function ScanPage({
         <StaffScannerClient
           initialQuery={q}
           shopName={merchant?.shop_name ?? null}
+          role={role}
+          activeLocationId={activeLocationId}
         />
       </main>
     </div>

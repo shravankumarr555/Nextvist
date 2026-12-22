@@ -13,6 +13,7 @@ import {
   Settings,
   Sparkles,
   User,
+  Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -285,6 +286,16 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                       >
                         <PlusCircle className="h-4 w-4 text-[#4D7C0F]" />
                         Create New Card
+                      </Link>
+
+                      <Link
+                        href="/dashboard/team"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#18181B] transition-colors hover:bg-white"
+                      >
+                        <Users className="h-4 w-4 text-[#4D7C0F]" />
+                        Team &amp; Multi-Store
                       </Link>
 
                       <Link

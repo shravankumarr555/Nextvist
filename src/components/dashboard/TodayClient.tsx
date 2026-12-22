@@ -16,6 +16,8 @@ import {
   Users,
 } from "lucide-react";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
+import type { StampTransactionLog } from "@/lib/merchant-data";
+import type { StoreMemberRole } from "@/lib/multistore";
 import { getMemberCode } from "@/lib/colors";
 
 interface TodayClientProps {
@@ -24,6 +26,11 @@ interface TodayClientProps {
   initialPasses: CustomerPass[];
   initialPassRedemptions: Record<string, number>;
   lanOrigin: string | null;
+  isMultiStoreEnabled?: boolean;
+  activeLocationName?: string | null;
+  activeLocationId?: string | null;
+  stampLogs?: StampTransactionLog[];
+  role?: StoreMemberRole;
 }
 
 export function TodayClient({
@@ -32,6 +39,11 @@ export function TodayClient({
   initialPasses,
   initialPassRedemptions,
   lanOrigin,
+  isMultiStoreEnabled = false,
+  activeLocationName = null,
+  activeLocationId = null,
+  stampLogs = [],
+  role = "owner",
 }: TodayClientProps) {
   const [passes, setPasses] = useState<CustomerPass[]>(initialPasses);
   const [passRedemptions, setPassRedemptions] = useState<Record<string, number>>(
@@ -114,8 +126,16 @@ export function TodayClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           action === "stamp"
-            ? { passId, source: "staff", overrideCooldown }
-            : { passId }
+            ? {
+                passId,
+                source: "staff",
+                overrideCooldown,
+                ...(activeLocationId ? { locationId: activeLocationId } : {}),
+              }
+            : {
+                passId,
+                ...(activeLocationId ? { locationId: activeLocationId } : {}),
+              }
         ),
       });
       const data = (await res.json()) as {
@@ -168,9 +188,19 @@ export function TodayClient({
   }
 
   const todayPrefix = new Date().toISOString().slice(0, 10);
-  const stampsToday = passes
-    .filter((p) => p.created_at.startsWith(todayPrefix))
-    .reduce((sum, p) => sum + (p.current_stamps || 0), 0);
+  const filteredBranchLogs =
+    isMultiStoreEnabled && activeLocationId
+      ? stampLogs.filter((l) => l.location_id === activeLocationId)
+      : stampLogs;
+  const branchStampsToday = filteredBranchLogs.filter((l) =>
+    l.created_at.startsWith(todayPrefix)
+  ).length;
+  const stampsToday =
+    isMultiStoreEnabled && activeLocationId
+      ? branchStampsToday
+      : passes
+          .filter((p) => p.created_at.startsWith(todayPrefix))
+          .reduce((sum, p) => sum + (p.current_stamps || 0), 0);
   const activeMembers = passes.length;
   const totalRewardsRedeemed = passes.reduce(
     (sum, p) => sum + (passRedemptions[p.id] ?? 0),
@@ -190,6 +220,9 @@ export function TodayClient({
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
             Today · {merchant.shop_name}
+            {isMultiStoreEnabled && activeLocationName
+              ? ` · ${activeLocationName}`
+              : ""}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#18181B]">
             Live overview
@@ -417,16 +450,18 @@ export function TodayClient({
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                         {cooldownWarning}
                       </span>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void handleQuickAction(pass.id, "stamp", true)
-                        }
-                        className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
-                      >
-                        Stamp Anyway (Owner Override)
-                      </button>
+                      {role !== "staff" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleQuickAction(pass.id, "stamp", true)
+                          }
+                          className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
+                        >
+                          Stamp Anyway (Owner Override)
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

@@ -6,6 +6,7 @@ import {
   buildUpdatedStampAuditMetadata,
   parseUserMetadata,
 } from "@/lib/merchant-data";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 import { evaluateCooldown } from "@/lib/cooldown";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
@@ -27,12 +28,16 @@ export async function POST(request: Request) {
       passId?: string;
       source?: "staff" | "kiosk";
       programId?: string;
+      locationId?: string;
+      storeCode?: string;
       overrideCooldown?: boolean;
       kioskPin?: string;
     };
     const passId = body.passId?.trim() ?? "";
     const isKioskSource = body.source === "kiosk";
     const expectedProgramId = body.programId?.trim() ?? "";
+    const requestedLocationId = body.locationId?.trim() || null;
+    const requestedStoreCode = body.storeCode?.trim() || null;
     const wantsOverride = body.overrideCooldown === true;
     const submittedPin = String(body.kioskPin ?? "").replace(/\D/g, "").slice(0, 4);
 
@@ -53,6 +58,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+    const memberRole = membership?.role ?? "owner";
+    const assignedLocationId = membership?.assignedLocationId ?? null;
+
+    if (assignedLocationId && requestedLocationId && requestedLocationId !== assignedLocationId) {
+      return NextResponse.json(
+        { error: "Forbidden: your account can only stamp for your assigned branch." },
+        { status: 403 }
+      );
+    }
+
+    if (wantsOverride && !isKioskSource && memberRole === "staff") {
+      return NextResponse.json(
+        { error: "Staff members cannot override cooldowns. Ask a Manager or Owner." },
+        { status: 403 }
+      );
+    }
+
+    const effectiveLocationId = assignedLocationId ?? requestedLocationId;
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
     const { data: passRow, error: passError } = await dbClient
@@ -72,7 +101,7 @@ export async function POST(request: Request) {
       ? passRow.loyalty_programs[0]
       : passRow.loyalty_programs;
 
-    if (program.merchant_id !== user.id) {
+    if (program.merchant_id !== merchantOwnerId) {
       return NextResponse.json(
         { error: "Forbidden: pass belongs to another merchant." },
         { status: 403 }
@@ -93,7 +122,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsedMeta = parseUserMetadata(user.user_metadata);
+    let rawOwnerUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+    if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
+      try {
+        const { data: ownerRes } =
+          await createAdminClient().auth.admin.getUserById(merchantOwnerId);
+        rawOwnerUm =
+          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          rawOwnerUm;
+      } catch {
+        // Fallback to user metadata
+      }
+    }
+
+    const parsedMeta = parseUserMetadata(rawOwnerUm);
     const nowMs = Date.now();
     const lastStampedAt = parsedMeta.kioskLastStamps[passRow.id];
     const cooldownCheck = evaluateCooldown(
@@ -156,25 +198,24 @@ export async function POST(request: Request) {
     ).googleReviewUrl;
 
     try {
-      const nextUm = buildUpdatedStampAuditMetadata(
-        (user.user_metadata ?? {}) as Record<string, unknown>,
-        {
-          passId: updatedPass.id,
-          programId: program.id,
-          customerName: updatedPass.customer_name,
-          source:
-            isKioskSource && isManualOverride
-              ? "kiosk_pin_override"
-              : isKioskSource
-              ? "kiosk"
-              : "staff",
-          isManualOverride,
-          note: auditNote,
-          nowMs,
-        }
-      );
+      const nextUm = buildUpdatedStampAuditMetadata(rawOwnerUm, {
+        passId: updatedPass.id,
+        programId: program.id,
+        customerName: updatedPass.customer_name,
+        source:
+          isKioskSource && isManualOverride
+            ? "kiosk_pin_override"
+            : isKioskSource
+            ? "kiosk"
+            : "staff",
+        isManualOverride,
+        note: auditNote,
+        locationId: effectiveLocationId,
+        storeCode: requestedStoreCode,
+        nowMs,
+      });
       if (isSupabaseAdminConfigured()) {
-        await createAdminClient().auth.admin.updateUserById(user.id, {
+        await createAdminClient().auth.admin.updateUserById(merchantOwnerId, {
           user_metadata: nextUm,
         });
       } else {
@@ -184,12 +225,13 @@ export async function POST(request: Request) {
       // Non-fatal cooldown/audit persistence error
     }
 
-    // Optional SQL stamp_logs insert if table exists in Supabase project
+    // Optional SQL stamp_logs & stamp_events insert if tables exist in Supabase project
     try {
       await dbClient.from("stamp_logs").insert({
-        merchant_id: user.id,
+        merchant_id: merchantOwnerId,
         program_id: program.id,
         pass_id: updatedPass.id,
+        location_id: effectiveLocationId,
         source:
           isKioskSource && isManualOverride
             ? "kiosk_pin_override"
@@ -201,6 +243,26 @@ export async function POST(request: Request) {
       });
     } catch {
       // Table may not exist; metadata audit log above always persists
+    }
+
+    try {
+      await dbClient.from("stamp_events").insert({
+        merchant_id: merchantOwnerId,
+        program_id: program.id,
+        pass_id: updatedPass.id,
+        location_id: effectiveLocationId,
+        event_type: "stamp",
+        source:
+          isKioskSource && isManualOverride
+            ? "kiosk_pin_override"
+            : isKioskSource
+            ? "kiosk"
+            : "staff",
+        is_manual_override: isManualOverride,
+        note: auditNote,
+      });
+    } catch {
+      // Table may not exist yet
     }
 
     let wallet;
@@ -276,9 +338,7 @@ export async function POST(request: Request) {
       // Non-fatal web push failure
     }
 
-    const passRedemptions =
-      (user.user_metadata?.pass_redemptions as Record<string, number> | undefined) ??
-      {};
+    const passRedemptions = parsedMeta.passRedemptions;
 
     return NextResponse.json({
       pass: updatedPass,

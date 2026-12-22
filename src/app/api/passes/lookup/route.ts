@@ -4,7 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { getMemberCode } from "@/lib/colors";
 import { evaluateCooldown } from "@/lib/cooldown";
-import { parseUserMetadata } from "@/lib/merchant-data";
+import {
+  getMerchantMetadataByUserId,
+  parseUserMetadata,
+} from "@/lib/merchant-data";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -38,13 +42,19 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
     // Fetch all loyalty programs owned by this merchant
     const { data: programs, error: progError } = await dbClient
       .from("loyalty_programs")
       .select("*, merchants(*)")
-      .eq("merchant_id", user.id);
+      .eq("merchant_id", merchantOwnerId);
 
     if (progError || !programs || programs.length === 0) {
       return NextResponse.json(
@@ -109,9 +119,10 @@ export async function GET(request: Request) {
       ? program.merchants[0]
       : program.merchants;
 
-    const parsedMeta = parseUserMetadata(
-      (user.user_metadata ?? {}) as Record<string, unknown>
-    );
+    const parsedMeta =
+      merchantOwnerId === user.id
+        ? parseUserMetadata((user.user_metadata ?? {}) as Record<string, unknown>)
+        : await getMerchantMetadataByUserId(merchantOwnerId);
     const passRedemptions = parsedMeta.passRedemptions;
     const cooldown = evaluateCooldown(
       parsedMeta.kioskLastStamps[matchedPass.id],
@@ -125,6 +136,7 @@ export async function GET(request: Request) {
       merchant,
       redeemedCount: passRedemptions[matchedPass.id] ?? 0,
       cooldown,
+      role: membership?.role ?? "owner",
     });
   } catch (err) {
     return NextResponse.json(

@@ -21,6 +21,10 @@ import {
   X,
 } from "lucide-react";
 import type { MerchantMetadata } from "@/lib/merchant-data";
+import type {
+  MerchantMultiStoreConfig,
+  StoreMemberRole,
+} from "@/lib/multistore";
 import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 interface ShopHubClientProps {
@@ -30,6 +34,10 @@ interface ShopHubClientProps {
   initialMetadata: MerchantMetadata;
   totalStampsUsed: number;
   initialEditingDetails?: boolean;
+  multiStore: MerchantMultiStoreConfig;
+  locationsCount: number;
+  membersCount: number;
+  role: StoreMemberRole;
 }
 
 export function ShopHubClient({
@@ -39,6 +47,10 @@ export function ShopHubClient({
   initialMetadata,
   totalStampsUsed,
   initialEditingDetails = false,
+  multiStore,
+  locationsCount,
+  membersCount,
+  role,
 }: ShopHubClientProps) {
   const router = useRouter();
 
@@ -56,7 +68,6 @@ export function ShopHubClient({
   );
   const [savingReferral, setSavingReferral] = useState(false);
 
-  const [showTeamModal, setShowTeamModal] = useState(false);
   const [showGuidesModal, setShowGuidesModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -346,9 +357,8 @@ export function ShopHubClient({
         </div>
 
         {/* Team */}
-        <button
-          type="button"
-          onClick={() => setShowTeamModal(true)}
+        <Link
+          href="/dashboard/team"
           className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
         >
           <div className="flex w-full items-center justify-between">
@@ -359,27 +369,40 @@ export function ShopHubClient({
           </div>
           <div className="mt-4">
             <h2 className="text-base font-bold text-zinc-950">Team</h2>
-            <p className="mt-1 text-xs text-zinc-500">Add staff login</p>
+            <p className="mt-1 text-xs text-zinc-500">
+              {multiStore.isMultiStoreEnabled
+                ? `${membersCount + 1} member${
+                    membersCount === 0 ? "" : "s"
+                  } · Roles & branches`
+                : "Multi-store & staff logins"}
+            </p>
           </div>
-        </button>
+        </Link>
 
         {/* Locations */}
-        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+        <Link
+          href="/dashboard/locations"
+          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
+        >
           <div className="flex items-center justify-between">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
               <MapPin className="h-5 w-5" />
             </span>
             <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
-              Active
+              {multiStore.isMultiStoreEnabled
+                ? `${locationsCount}/${multiStore.maxLocations} slots`
+                : "Active"}
             </span>
           </div>
           <div className="mt-4">
             <h2 className="text-base font-bold text-zinc-950">Locations</h2>
             <p className="mt-1 truncate text-xs text-zinc-500">
-              1 Main shop{address ? ` · ${address}` : ""}
+              {multiStore.isMultiStoreEnabled
+                ? `${locationsCount} branch${locationsCount === 1 ? "" : "es"} · Store IDs`
+                : `1 Main shop${address ? ` · ${address}` : ""}`}
             </p>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Bottom Utility Row (4 compact tiles) */}
@@ -399,20 +422,22 @@ export function ShopHubClient({
           </Link>
         </div>
 
-        <Link
-          href="/dashboard/billing"
-          className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
-        >
-          <CreditCard className="h-4 w-4 text-zinc-600" />
-          <p className="mt-2.5 text-xs font-bold text-zinc-950">
-            Plan &amp; billing
-          </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
-            {initialMetadata.billing?.plan === "unlimited"
-              ? "Unlimited plan active"
-              : `Starter, ${totalStampsUsed} of 100 free stamps used`}
-          </p>
-        </Link>
+        {role === "owner" && (
+          <Link
+            href="/dashboard/billing"
+            className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
+          >
+            <CreditCard className="h-4 w-4 text-zinc-600" />
+            <p className="mt-2.5 text-xs font-bold text-zinc-950">
+              Plan &amp; billing
+            </p>
+            <p className="mt-0.5 text-[11px] text-zinc-500">
+              {initialMetadata.billing?.plan === "unlimited"
+                ? "Unlimited plan active"
+                : `Starter, ${totalStampsUsed} of 100 free stamps used`}
+            </p>
+          </Link>
+        )}
 
         <button
           type="button"
@@ -454,49 +479,6 @@ export function ShopHubClient({
           Sign out ({program.stamps_required} stamps → {program.reward_title})
         </button>
       </div>
-
-      {/* Team Modal */}
-      {showTeamModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">
-                Team &amp; staff login
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowTeamModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-3 text-sm text-zinc-600">
-              You are currently signed in as the shop owner (
-              <strong>{userEmail}</strong>).
-            </p>
-            <p className="mt-2 text-sm text-zinc-600">
-              To let baristas or cashiers stamp cards at the till, sign in on
-              your counter phone or tablet and open{" "}
-              <Link href="/scan" className="font-semibold underline">
-                /scan
-              </Link>{" "}
-              or{" "}
-              <Link href="/dashboard/kiosk" className="font-semibold underline">
-                Counter tablet
-              </Link>
-              .
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowTeamModal(false)}
-              className="mt-5 w-full rounded-full bg-zinc-950 py-3 text-sm font-semibold text-white"
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* How-to Guides Modal */}
       {showGuidesModal && (

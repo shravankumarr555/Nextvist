@@ -8,9 +8,13 @@ import {
 const PLAN_AMOUNT_PAISE = {
   monthly: 29900,
   yearly: 449900,
+  extra_store_monthly: 19900,
+  extra_store_yearly: 199900,
+  store_bundle_5_monthly: 99900,
+  store_bundle_5_yearly: 999900,
 } as const;
 
-type BillingPlanInterval = keyof typeof PLAN_AMOUNT_PAISE;
+type BillingPlanKey = keyof typeof PLAN_AMOUNT_PAISE;
 
 interface RazorpayOrderResponse {
   id: string;
@@ -45,17 +49,35 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       plan?: string;
       merchantId?: string;
+      quantity?: number;
     };
 
-    const plan: BillingPlanInterval | null =
-      body.plan === "monthly" || body.plan === "yearly" ? body.plan : null;
+    const validPlans: BillingPlanKey[] = [
+      "monthly",
+      "yearly",
+      "extra_store_monthly",
+      "extra_store_yearly",
+      "store_bundle_5_monthly",
+      "store_bundle_5_yearly",
+    ];
+    const plan: BillingPlanKey | null = validPlans.includes(
+      body.plan as BillingPlanKey
+    )
+      ? (body.plan as BillingPlanKey)
+      : null;
 
     if (!plan) {
       return NextResponse.json(
-        { error: 'Invalid plan. Expected "monthly" or "yearly".' },
+        { error: "Invalid plan or multi-store add-on selection." },
         { status: 400 }
       );
     }
+
+    const isPerStoreAddon =
+      plan === "extra_store_monthly" || plan === "extra_store_yearly";
+    const quantity = isPerStoreAddon
+      ? Math.max(1, Math.min(20, Math.floor(Number(body.quantity ?? 1) || 1)))
+      : 1;
 
     const requestedMerchantId = body.merchantId?.trim() || user.id;
     if (requestedMerchantId !== user.id) {
@@ -84,7 +106,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const amount = PLAN_AMOUNT_PAISE[plan];
+    const amount = PLAN_AMOUNT_PAISE[plan] * quantity;
     const basicAuth = btoa(`${keyId}:${keySecret}`);
     const receipt = `nv_${user.id.replace(/-/g, "").slice(0, 12)}_${Date.now()}`.slice(
       0,
@@ -104,6 +126,7 @@ export async function POST(request: Request) {
         notes: {
           merchantId: user.id,
           plan,
+          quantity: String(quantity),
         },
       }),
     });

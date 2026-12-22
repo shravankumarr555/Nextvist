@@ -51,7 +51,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: verification.error }, { status: 401 });
     }
 
-    const { pid: programId, mid: merchantId } = verification.payload;
+    const { pid: programId, mid: merchantId, lid: tokenLocationId, sc: tokenStoreCode } =
+      verification.payload;
     const dbClient = isSupabaseAdminConfigured()
       ? createAdminClient()
       : await createSafeClient();
@@ -289,7 +290,13 @@ export async function POST(request: Request) {
           customerName: updatedPass.customer_name,
           source: "kiosk",
           isManualOverride: false,
-          note: isNewPass ? "New enrollment + first kiosk stamp" : "Kiosk rotating QR scan",
+          note: isNewPass
+            ? "New enrollment + first kiosk stamp"
+            : tokenStoreCode
+            ? `Kiosk rotating QR scan (${tokenStoreCode})`
+            : "Kiosk rotating QR scan",
+          locationId: tokenLocationId ?? null,
+          storeCode: tokenStoreCode ?? null,
           nowMs,
         });
 
@@ -299,6 +306,23 @@ export async function POST(request: Request) {
       } catch {
         // Non-fatal cooldown persistence failure
       }
+    }
+
+    try {
+      await dbClient.from("stamp_events").insert({
+        merchant_id: merchantId,
+        program_id: program.id,
+        pass_id: updatedPass.id,
+        location_id: tokenLocationId ?? null,
+        event_type: "stamp",
+        source: "kiosk",
+        is_manual_override: false,
+        note: tokenStoreCode
+          ? `Kiosk rotating QR scan (${tokenStoreCode})`
+          : "Kiosk rotating QR scan",
+      });
+    } catch {
+      // Table may not exist yet
     }
 
     let wallet;

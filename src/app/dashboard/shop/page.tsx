@@ -34,6 +34,10 @@ export default async function ShopHubPage({
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !ctx.program ? (
         <EmptyProgramState userEmail={ctx.userEmail} />
@@ -45,6 +49,10 @@ export default async function ShopHubPage({
           initialMetadata={ctx.metadata}
           totalStampsUsed={totalStampsUsed}
           initialEditingDetails={resetPin === "1"}
+          multiStore={ctx.multiStore}
+          locationsCount={ctx.locations.length}
+          membersCount={ctx.members.length}
+          role={ctx.role}
         />
       )}
     </DashboardShell>

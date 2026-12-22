@@ -63,6 +63,9 @@ interface KioskClientProps {
   shopLocationQuery?: string;
   askAfterEnabled?: boolean;
   askAfterVisit?: number;
+  locationId?: string | null;
+  storeCode?: string | null;
+  locationName?: string | null;
 }
 
 interface WakeLockSentinelLike {
@@ -116,6 +119,9 @@ export function KioskClient({
   shopLocationQuery = "",
   askAfterEnabled = true,
   askAfterVisit = 2,
+  locationId = null,
+  storeCode = null,
+  locationName = null,
 }: KioskClientProps) {
   const router = useRouter();
   const scannerRef = useRef<{
@@ -289,10 +295,12 @@ export function KioskClient({
   // Rotating QR Code token fetcher (Option A)
   const fetchRotatingToken = useCallback(async () => {
     try {
-      const res = await fetch(
-        `/api/kiosk/token?programId=${encodeURIComponent(activeProgram.id)}`,
-        { cache: "no-store" }
-      );
+      const qs = new URLSearchParams({ programId: activeProgram.id });
+      if (locationId) qs.set("locationId", locationId);
+      if (storeCode) qs.set("storeCode", storeCode);
+      const res = await fetch(`/api/kiosk/token?${qs.toString()}`, {
+        cache: "no-store",
+      });
       if (!res.ok) {
         throw new Error("Token refresh failed");
       }
@@ -306,7 +314,7 @@ export function KioskClient({
     } catch {
       setTokenFetchError(true);
     }
-  }, [activeProgram.id]);
+  }, [activeProgram.id, locationId, storeCode]);
 
   useEffect(() => {
     if (!isKioskLaunched) return;
@@ -466,6 +474,8 @@ export function KioskClient({
             passId: lookupData.pass.id,
             source: "kiosk",
             programId: activeProgram.id,
+            ...(locationId ? { locationId } : {}),
+            ...(storeCode ? { storeCode } : {}),
           }),
         });
         const stampData = (await stampRes.json()) as {
@@ -505,7 +515,7 @@ export function KioskClient({
         setIsLoading(false);
       }
     },
-    [activeProgram.id, soundEnabled]
+    [activeProgram.id, locationId, soundEnabled, storeCode]
   );
 
   async function startCamera() {
@@ -587,6 +597,8 @@ export function KioskClient({
             passId: cooldownPassId,
             source: "kiosk",
             programId: activeProgram.id,
+            ...(locationId ? { locationId } : {}),
+            ...(storeCode ? { storeCode } : {}),
             overrideCooldown: true,
             kioskPin: next,
           }),
@@ -970,9 +982,16 @@ export function KioskClient({
             </span>
           )}
           <div>
-            <p className="text-base font-bold tracking-tight text-zinc-950">
-              {merchant.shop_name}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-base font-bold tracking-tight text-zinc-950">
+                {merchant.shop_name}
+              </p>
+              {storeCode && (
+                <span className="rounded-full bg-[#1C1917] px-2 py-0.5 font-mono text-[10px] font-bold text-[#A3E635]">
+                  {locationName ? `${locationName} · ${storeCode}` : storeCode}
+                </span>
+              )}
+            </div>
             <p className="text-[11px] font-medium text-zinc-500">
               {activeProgram.stamps_required} stamps →{" "}
               {activeProgram.reward_title}

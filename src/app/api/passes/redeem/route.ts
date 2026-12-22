@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { parseUserMetadata } from "@/lib/merchant-data";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
 
@@ -15,8 +16,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { passId?: string };
+    const body = (await request.json()) as {
+      passId?: string;
+      locationId?: string;
+    };
     const passId = body.passId?.trim() ?? "";
+    const requestedLocationId = body.locationId?.trim() || null;
 
     if (!passId) {
       return NextResponse.json(
@@ -34,6 +39,22 @@ export async function POST(request: Request) {
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+    const assignedLocationId = membership?.assignedLocationId ?? null;
+
+    if (assignedLocationId && requestedLocationId && requestedLocationId !== assignedLocationId) {
+      return NextResponse.json(
+        { error: "Forbidden: your account can only redeem at your assigned branch." },
+        { status: 403 }
+      );
+    }
+
+    const effectiveLocationId = assignedLocationId ?? requestedLocationId;
 
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
@@ -54,7 +75,7 @@ export async function POST(request: Request) {
       ? passRow.loyalty_programs[0]
       : passRow.loyalty_programs;
 
-    if (program.merchant_id !== user.id) {
+    if (program.merchant_id !== merchantOwnerId) {
       return NextResponse.json(
         { error: "Forbidden: pass belongs to another merchant." },
         { status: 403 }
@@ -148,9 +169,20 @@ export async function POST(request: Request) {
       };
     }
 
+    let rawOwnerUm = (user.user_metadata ?? {}) as Record<string, unknown>;
+    if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
+      try {
+        const { data: ownerRes } =
+          await createAdminClient().auth.admin.getUserById(merchantOwnerId);
+        rawOwnerUm =
+          (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          rawOwnerUm;
+      } catch {
+        // Fallback
+      }
+    }
     const existingRedemptions =
-      (user.user_metadata?.pass_redemptions as Record<string, number> | undefined) ??
-      {};
+      (rawOwnerUm.pass_redemptions as Record<string, number> | undefined) ?? {};
     const nextRedeemedCount = (existingRedemptions[updatedPass.id] ?? 0) + 1;
     const updatedRedemptions = {
       ...existingRedemptions,
@@ -159,9 +191,9 @@ export async function POST(request: Request) {
 
     try {
       if (isSupabaseAdminConfigured()) {
-        await createAdminClient().auth.admin.updateUserById(user.id, {
+        await createAdminClient().auth.admin.updateUserById(merchantOwnerId, {
           user_metadata: {
-            ...(user.user_metadata ?? {}),
+            ...rawOwnerUm,
             pass_redemptions: updatedRedemptions,
           },
         });
@@ -172,6 +204,21 @@ export async function POST(request: Request) {
       }
     } catch {
       // Non-fatal metadata tracking error
+    }
+
+    try {
+      await dbClient.from("stamp_events").insert({
+        merchant_id: merchantOwnerId,
+        program_id: program.id,
+        pass_id: updatedPass.id,
+        location_id: effectiveLocationId,
+        event_type: "redeem",
+        source: "staff",
+        is_manual_override: false,
+        note: `Redeemed ${program.reward_title}`,
+      });
+    } catch {
+      // Table may not exist yet
     }
 
     return NextResponse.json({

@@ -12,6 +12,16 @@ import {
   normalizeCooldownValue,
   type CooldownUnit,
 } from "@/lib/cooldown";
+import {
+  getLocationsForMerchant,
+  getStoreMembersForMerchant,
+  parseMultiStoreConfig,
+  resolveUserMerchantMembership,
+  type MerchantMultiStoreConfig,
+  type StoreLocation,
+  type StoreMember,
+  type StoreMemberRole,
+} from "@/lib/multistore";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 export type AudienceSegment = "everyone" | "reward_waiting" | "slipping_away";
@@ -63,6 +73,8 @@ export interface StampTransactionLog {
   source: "staff" | "kiosk" | "kiosk_pin_override";
   is_manual_override: boolean;
   note: string;
+  location_id?: string | null;
+  store_code?: string | null;
   created_at: string;
 }
 
@@ -103,13 +115,20 @@ export interface MerchantMetadata {
 export interface MerchantContext {
   configured: boolean;
   userId: string;
+  merchantOwnerId: string;
   userEmail: string;
+  role: StoreMemberRole;
+  assignedLocationId: string | null;
   merchant: Merchant | null;
   program: LoyaltyProgram | null;
   programs: LoyaltyProgram[];
   programPassCounts: Record<string, number>;
   passes: CustomerPass[];
   metadata: MerchantMetadata;
+  multiStore: MerchantMultiStoreConfig;
+  locations: StoreLocation[];
+  activeLocationId: string | null;
+  members: StoreMember[];
   lanOrigin: string | null;
 }
 
@@ -295,13 +314,24 @@ export async function getAuthenticatedMerchantContext(
     return {
       configured: false,
       userId: "",
+      merchantOwnerId: "",
       userEmail: "",
+      role: "owner",
+      assignedLocationId: null,
       merchant: null,
       program: null,
       programs: [],
       programPassCounts: {},
       passes: [],
       metadata: parseUserMetadata(null),
+      multiStore: {
+        isMultiStoreEnabled: false,
+        maxLocations: 1,
+        extraLocationsCount: 0,
+      },
+      locations: [],
+      activeLocationId: null,
+      members: [],
       lanOrigin: getLanOrigin(3000),
     };
   }
@@ -311,13 +341,24 @@ export async function getAuthenticatedMerchantContext(
     return {
       configured: false,
       userId: "",
+      merchantOwnerId: "",
       userEmail: "",
+      role: "owner",
+      assignedLocationId: null,
       merchant: null,
       program: null,
       programs: [],
       programPassCounts: {},
       passes: [],
       metadata: parseUserMetadata(null),
+      multiStore: {
+        isMultiStoreEnabled: false,
+        maxLocations: 1,
+        extraLocationsCount: 0,
+      },
+      locations: [],
+      activeLocationId: null,
+      members: [],
       lanOrigin: getLanOrigin(3000),
     };
   }
@@ -332,28 +373,40 @@ export async function getAuthenticatedMerchantContext(
 
   const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
+  const membership = await resolveUserMerchantMembership(
+    user.id,
+    user.email ?? ""
+  );
+  const merchantOwnerId = membership?.merchantId ?? user.id;
+  const role: StoreMemberRole = membership?.role ?? "owner";
+  const assignedLocationId = membership?.assignedLocationId ?? null;
+
   const { data: merchant } = await dbClient
     .from("merchants")
     .select("*")
-    .eq("id", user.id)
+    .eq("id", merchantOwnerId)
     .maybeSingle<Merchant>();
 
   const { data: programRows } = await dbClient
     .from("loyalty_programs")
     .select("*")
-    .eq("merchant_id", user.id)
+    .eq("merchant_id", merchantOwnerId)
     .order("created_at", { ascending: false })
     .limit(50);
 
   const programs = (programRows as LoyaltyProgram[]) ?? [];
 
   let activeProgramIdFromCookie = "";
+  let activeLocationIdFromCookie = "";
   try {
     const cookieStore = await cookies();
     activeProgramIdFromCookie =
       cookieStore.get("nextvisit_active_program")?.value ?? "";
+    activeLocationIdFromCookie =
+      cookieStore.get("nextvisit_active_location")?.value ?? "";
   } catch {
     activeProgramIdFromCookie = "";
+    activeLocationIdFromCookie = "";
   }
 
   const program =
@@ -389,18 +442,70 @@ export async function getAuthenticatedMerchantContext(
     passes = (passRows as CustomerPass[]) ?? [];
   }
 
-  const um = (user.user_metadata ?? {}) as Record<string, unknown>;
+  let um = (user.user_metadata ?? {}) as Record<string, unknown>;
+  if (merchantOwnerId !== user.id && isSupabaseAdminConfigured()) {
+    try {
+      const { data: ownerRes } =
+        await createAdminClient().auth.admin.getUserById(merchantOwnerId);
+      um =
+        (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+        um;
+    } catch {
+      // Fallback to current metadata
+    }
+  }
+
+  const metadata = parseUserMetadata(um);
+  const multiStore = parseMultiStoreConfig(
+    merchant as Record<string, unknown> | null,
+    um
+  );
+
+  const allLocations = merchant
+    ? await getLocationsForMerchant(
+        merchantOwnerId,
+        um,
+        metadata.address,
+        metadata.reviewSettings.googleReviewUrl,
+        metadata.kioskPin
+      )
+    : [];
+
+  const locations = assignedLocationId
+    ? allLocations.filter((l) => l.id === assignedLocationId)
+    : allLocations;
+
+  const activeLocationId = !multiStore.isMultiStoreEnabled
+    ? null
+    : assignedLocationId
+    ? assignedLocationId
+    : activeLocationIdFromCookie &&
+      locations.some((l) => l.id === activeLocationIdFromCookie)
+    ? activeLocationIdFromCookie
+    : null;
+
+  const members =
+    role === "owner" && multiStore.isMultiStoreEnabled
+      ? await getStoreMembersForMerchant(merchantOwnerId, um)
+      : [];
 
   return {
     configured: true,
     userId: user.id,
+    merchantOwnerId,
     userEmail: user.email ?? "",
+    role,
+    assignedLocationId,
     merchant: merchant ?? null,
     program,
     programs,
     programPassCounts,
     passes,
-    metadata: parseUserMetadata(um),
+    metadata,
+    multiStore,
+    locations,
+    activeLocationId,
+    members,
     lanOrigin: getLanOrigin(3000),
   };
 }
@@ -414,6 +519,8 @@ export function buildUpdatedStampAuditMetadata(
     source: "staff" | "kiosk" | "kiosk_pin_override";
     isManualOverride: boolean;
     note: string;
+    locationId?: string | null;
+    storeCode?: string | null;
     nowMs: number;
   }
 ): Record<string, unknown> {
@@ -441,6 +548,8 @@ export function buildUpdatedStampAuditMetadata(
     source: entry.source,
     is_manual_override: entry.isManualOverride,
     note: entry.note,
+    ...(entry.locationId ? { location_id: entry.locationId } : {}),
+    ...(entry.storeCode ? { store_code: entry.storeCode } : {}),
     created_at: new Date(entry.nowMs).toISOString(),
   };
 

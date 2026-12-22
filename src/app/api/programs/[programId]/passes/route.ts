@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { evaluateCooldown, type CooldownCheckResult } from "@/lib/cooldown";
-import { parseUserMetadata } from "@/lib/merchant-data";
+import { getMerchantMetadataByUserId, parseUserMetadata } from "@/lib/merchant-data";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 
 export async function GET(
   _request: Request,
@@ -28,13 +29,19 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
     const { data: program } = await dbClient
       .from("loyalty_programs")
       .select("id")
       .eq("id", programId)
-      .eq("merchant_id", user.id)
+      .eq("merchant_id", merchantOwnerId)
       .maybeSingle();
 
     if (!program) {
@@ -55,9 +62,10 @@ export async function GET(
       );
     }
 
-    const parsedMeta = parseUserMetadata(
-      (user.user_metadata ?? {}) as Record<string, unknown>
-    );
+    const parsedMeta =
+      merchantOwnerId === user.id
+        ? parseUserMetadata((user.user_metadata ?? {}) as Record<string, unknown>)
+        : await getMerchantMetadataByUserId(merchantOwnerId);
     const passRedemptions = parsedMeta.passRedemptions;
     const cooldowns: Record<string, CooldownCheckResult> = {};
     const nowMs = Date.now();

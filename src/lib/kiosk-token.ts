@@ -3,6 +3,8 @@ import { getRuntimeEnvVar } from "@/lib/supabase/env";
 export interface KioskTokenPayload {
   pid: string; // programId
   mid: string; // merchantId
+  lid?: string; // locationId
+  sc?: string; // storeCode
   iat: number; // issued at (unix seconds)
   exp: number; // expires at (unix seconds)
   bkt: number; // rotation bucket
@@ -55,7 +57,8 @@ async function importHmacKey(): Promise<CryptoKey> {
 export async function createKioskStampToken(
   programId: string,
   merchantId: string,
-  rotationSeconds = DEFAULT_ROTATION_SECONDS
+  rotationSeconds = DEFAULT_ROTATION_SECONDS,
+  location?: { locationId?: string | null; storeCode?: string | null }
 ): Promise<{
   token: string;
   expiresAt: number;
@@ -66,6 +69,8 @@ export async function createKioskStampToken(
   const payload: KioskTokenPayload = {
     pid: programId,
     mid: merchantId,
+    ...(location?.locationId ? { lid: location.locationId } : {}),
+    ...(location?.storeCode ? { sc: location.storeCode } : {}),
     iat: nowSec,
     exp: nowSec + TOKEN_VALIDITY_SECONDS,
     bkt: bucket,

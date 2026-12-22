@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
 import {
   isGoogleWalletDirectConfigured,
@@ -16,6 +17,9 @@ export const dynamic = "force-dynamic";
 
 export default async function MessagesPage() {
   const ctx = await getAuthenticatedMerchantContext("/dashboard/messages");
+  if (ctx.role !== "owner") {
+    redirect(ctx.role === "staff" ? "/scan" : "/dashboard");
+  }
   const shopName = ctx.merchant?.shop_name ?? "Your Shop";
 
   return (
@@ -23,6 +27,10 @@ export default async function MessagesPage() {
       shopName={shopName}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !ctx.program ? (
         <EmptyProgramState userEmail={ctx.userEmail} />

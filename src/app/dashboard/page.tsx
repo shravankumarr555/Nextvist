@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { EmptyProgramState } from "@/components/dashboard/EmptyProgramState";
@@ -12,6 +13,10 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const ctx = await getAuthenticatedMerchantContext("/dashboard");
+
+  if (ctx.role === "staff") {
+    redirect("/scan");
+  }
 
   if (!ctx.configured) {
     return (
@@ -31,6 +36,10 @@ export default async function DashboardPage() {
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !ctx.program ? (
         <EmptyProgramState userEmail={ctx.userEmail} />
@@ -41,6 +50,16 @@ export default async function DashboardPage() {
           initialPasses={ctx.passes}
           initialPassRedemptions={ctx.metadata.passRedemptions}
           lanOrigin={ctx.lanOrigin}
+          isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+          activeLocationName={
+            ctx.activeLocationId
+              ? ctx.locations.find((l) => l.id === ctx.activeLocationId)?.name ??
+                null
+              : null
+          }
+          activeLocationId={ctx.activeLocationId}
+          stampLogs={ctx.metadata.stampLogs}
+          role={ctx.role}
         />
       )}
     </DashboardShell>

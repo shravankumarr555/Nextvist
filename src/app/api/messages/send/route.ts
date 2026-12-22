@@ -17,6 +17,7 @@ import {
   type MessageCampaign,
 } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 import {
   resolveMerchantPushAssets,
   sendWebPushToCustomerSubscriptions,
@@ -49,6 +50,17 @@ export async function POST(request: Request) {
 
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    if (membership && membership.role !== "owner") {
+      return NextResponse.json(
+        { error: "Only the shop owner can send broadcast messages." },
+        { status: 403 }
+      );
     }
 
     const body = (await request.json()) as {

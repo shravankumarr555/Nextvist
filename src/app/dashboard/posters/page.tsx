@@ -18,6 +18,10 @@ export default async function PostersPage() {
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       {!ctx.merchant || !ctx.program ? (
         <EmptyProgramState userEmail={ctx.userEmail} />

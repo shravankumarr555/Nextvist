@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
 import { getRuntimeEnvVar } from "@/lib/supabase/env";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -12,6 +13,10 @@ export const dynamic = "force-dynamic";
 
 export default async function BillingPage() {
   const ctx = await getAuthenticatedMerchantContext("/dashboard/billing");
+
+  if (ctx.role !== "owner") {
+    redirect(ctx.role === "staff" ? "/scan" : "/dashboard");
+  }
 
   const activeStamps = ctx.passes.reduce(
     (sum, p) => sum + (p.current_stamps || 0),
@@ -34,6 +39,10 @@ export default async function BillingPage() {
       shopName={ctx.merchant?.shop_name ?? "NextVisit"}
       brandColor={ctx.merchant?.brand_color ?? "#18181B"}
       logoUrl={ctx.merchant?.logo_url}
+      isMultiStoreEnabled={ctx.multiStore.isMultiStoreEnabled}
+      locations={ctx.locations}
+      activeLocationId={ctx.activeLocationId}
+      role={ctx.role}
     >
       <BillingClient
         merchantId={ctx.userId}

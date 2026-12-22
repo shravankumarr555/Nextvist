@@ -6,6 +6,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { createKioskStampToken } from "@/lib/kiosk-token";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -18,6 +19,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const programId = searchParams.get("programId")?.trim() ?? "";
+    const locationId = searchParams.get("locationId")?.trim() || null;
+    const storeCode = searchParams.get("storeCode")?.trim() || null;
     if (!programId) {
       return NextResponse.json(
         { error: "programId is required." },
@@ -39,12 +42,18 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const membership = await resolveUserMerchantMembership(
+      user.id,
+      user.email ?? ""
+    );
+    const merchantOwnerId = membership?.merchantId ?? user.id;
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
     const { data: program } = await dbClient
       .from("loyalty_programs")
       .select("id, merchant_id")
       .eq("id", programId)
-      .eq("merchant_id", user.id)
+      .eq("merchant_id", merchantOwnerId)
       .maybeSingle();
 
     if (!program) {
@@ -54,7 +63,10 @@ export async function GET(request: Request) {
       );
     }
 
-    const issued = await createKioskStampToken(program.id, user.id, 45);
+    const issued = await createKioskStampToken(program.id, merchantOwnerId, 45, {
+      locationId,
+      storeCode,
+    });
     return NextResponse.json(issued);
   } catch (err) {
     return NextResponse.json(
