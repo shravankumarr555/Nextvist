@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { getAuthenticatedMerchantContext } from "@/lib/merchant-data";
+import {
+  isGoogleWalletDirectConfigured,
+  isMockWalletMode,
+} from "@/lib/wallet-api";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { EmptyProgramState } from "@/components/dashboard/EmptyProgramState";
 import { MessagesClient } from "@/components/dashboard/MessagesClient";
@@ -29,6 +33,8 @@ export default async function MessagesPage() {
           passes={ctx.passes}
           initialSettings={ctx.metadata.messaging}
           initialCampaigns={ctx.metadata.campaigns}
+          mockWalletMode={isMockWalletMode()}
+          googleWalletDirectConfigured={isGoogleWalletDirectConfigured()}
         />
       )}
     </DashboardShell>

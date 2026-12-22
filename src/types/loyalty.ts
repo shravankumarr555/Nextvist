@@ -53,5 +53,12 @@ export interface WalletPassResult {
   provider: string;
   updatedAt: string;
   synced?: boolean;
+  syncStatus?: number;
   syncError?: string | null;
+  googleWalletResponse?: {
+    ok: boolean;
+    status: number;
+    body: string;
+    endpoint?: string;
+  } | null;
 }

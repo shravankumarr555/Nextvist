@@ -6,11 +6,22 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
-import { updateWalletPass } from "@/lib/wallet-api";
+import {
+  isGoogleWalletDirectConfigured,
+  isMockWalletMode,
+  updateWalletPass,
+} from "@/lib/wallet-api";
 import type { AudienceSegment, MessageCampaign } from "@/lib/merchant-data";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 const TWENTY_ONE_DAYS_MS = 21 * 24 * 60 * 60 * 1000;
+
+export interface WalletDeliveryDiagnostic {
+  passId: string;
+  customerName: string;
+  status: number;
+  error: string;
+}
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -100,13 +111,21 @@ export async function POST(request: Request) {
       return true;
     });
 
+    const mockModeOnly = isMockWalletMode() && !isGoogleWalletDirectConfigured();
     const updatedPasses: CustomerPass[] = [];
+    const deliveryErrors: WalletDeliveryDiagnostic[] = [];
     let deliveredCount = 0;
 
     if (status === "sent") {
       const changeMessage = bonusStampAdded
         ? `${message} (+1 bonus stamp added at ${merchant.shop_name})`
         : message;
+
+      if (mockModeOnly && targets.length > 0) {
+        console.warn(
+          `[Messages/Send] MOCK_WALLET_MODE=true and no direct Google Wallet creds configured. Skipping live Android push for ${targets.length} passes.`
+        );
+      }
 
       for (const pass of targets) {
         let nextStamps = pass.current_stamps;
@@ -127,7 +146,7 @@ export async function POST(request: Request) {
         }
 
         try {
-          await updateWalletPass(currentPass.wallet_pass_id, {
+          const result = await updateWalletPass(currentPass.wallet_pass_id, {
             passId: currentPass.id,
             programId: program.id,
             shopName: merchant.shop_name,
@@ -141,9 +160,45 @@ export async function POST(request: Request) {
             action: "broadcast",
             customChangeMessage: changeMessage,
           });
-          deliveredCount += 1;
-        } catch {
-          // Continue sending to remaining passes even if one wallet provider call fails
+
+          const googleFailed =
+            result.googleWalletResponse && !result.googleWalletResponse.ok;
+
+          if (result.synced && !googleFailed) {
+            deliveredCount += 1;
+          } else {
+            const errText =
+              result.syncError ||
+              (googleFailed
+                ? `Google Wallet HTTP ${result.googleWalletResponse?.status}: ${result.googleWalletResponse?.body}`
+                : "Wallet sync reported failure.");
+            console.error(
+              `[Messages/Send] Delivery failure for passId=${currentPass.id}:`,
+              errText
+            );
+            deliveryErrors.push({
+              passId: currentPass.id,
+              customerName: currentPass.customer_name,
+              status:
+                result.googleWalletResponse?.status || result.syncStatus || 0,
+              error: errText,
+            });
+          }
+        } catch (walletErr) {
+          const errMsg =
+            walletErr instanceof Error
+              ? walletErr.message
+              : "Wallet provider request failed.";
+          console.error(
+            `[Messages/Send] Exception sending to passId=${currentPass.id}:`,
+            errMsg
+          );
+          deliveryErrors.push({
+            passId: currentPass.id,
+            customerName: currentPass.customer_name,
+            status: 0,
+            error: errMsg,
+          });
         }
       }
     }
@@ -181,8 +236,12 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       campaign,
-      sentCount: status === "sent" ? deliveredCount || targets.length : 0,
+      sentCount: status === "sent" ? deliveredCount : 0,
+      failedCount: status === "sent" ? deliveryErrors.length : 0,
       targetCount: targets.length,
+      mockMode: mockModeOnly,
+      googleWalletDirectConfigured: isGoogleWalletDirectConfigured(),
+      deliveryErrors: deliveryErrors.slice(0, 5),
       updatedPasses,
     });
   } catch (err) {

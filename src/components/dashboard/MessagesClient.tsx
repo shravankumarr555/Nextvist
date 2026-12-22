@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import {
+  AlertTriangle,
   Bell,
   Cake,
   CalendarClock,
@@ -29,6 +30,8 @@ interface MessagesClientProps {
   passes: CustomerPass[];
   initialSettings: MessagingSettings;
   initialCampaigns: MessageCampaign[];
+  mockWalletMode?: boolean;
+  googleWalletDirectConfigured?: boolean;
 }
 
 const TWENTY_ONE_DAYS_MS = 21 * 24 * 60 * 60 * 1000;
@@ -70,6 +73,8 @@ export function MessagesClient({
   passes,
   initialSettings,
   initialCampaigns,
+  mockWalletMode = true,
+  googleWalletDirectConfigured = false,
 }: MessagesClientProps) {
   const [segment, setSegment] = useState<AudienceSegment>("everyone");
   const [message, setMessage] = useState("");
@@ -85,6 +90,7 @@ export function MessagesClient({
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [deliveryWarning, setDeliveryWarning] = useState<string | null>(null);
 
   const storageKey = `nextvisit_messages_${program.id}`;
   const brandBg = normalizeHex(merchant.brand_color, "#18181B");
@@ -174,6 +180,7 @@ export function MessagesClient({
     status: "sent" | "scheduled" | "draft"
   ) {
     setErrorMsg(null);
+    setDeliveryWarning(null);
     if (!message.trim()) {
       setErrorMsg("Write something worth a visit before sending or saving.");
       return;
@@ -202,6 +209,9 @@ export function MessagesClient({
         error?: string;
         campaign?: MessageCampaign;
         sentCount?: number;
+        failedCount?: number;
+        mockMode?: boolean;
+        deliveryErrors?: Array<{ passId: string; status: number; error: string }>;
       };
       if (!res.ok || !data.campaign) {
         throw new Error(data.error || "Could not process message.");
@@ -211,10 +221,21 @@ export function MessagesClient({
       setCampaigns(nextCampaigns);
       persistLocal(settings, nextCampaigns);
 
+      if (data.deliveryErrors && data.deliveryErrors.length > 0) {
+        const first = data.deliveryErrors[0];
+        setDeliveryWarning(
+          `${data.failedCount ?? data.deliveryErrors.length} pass push(es) failed (${
+            first.status ? `HTTP ${first.status}` : "Error"
+          }): ${first.error}`
+        );
+      }
+
       if (status === "sent") {
         flash(
-          activeRecipientCount > 0
-            ? `Sent to ${data.sentCount ?? activeRecipientCount} people`
+          data.mockMode
+            ? `Logged locally in MOCK_WALLET_MODE (${activeRecipientCount} passes)`
+            : activeRecipientCount > 0
+            ? `Sent to ${data.sentCount ?? 0} of ${activeRecipientCount} people`
             : "Campaign logged (0 enrolled passes in segment)"
         );
         setMessage("");
@@ -264,6 +285,37 @@ export function MessagesClient({
           app download.
         </p>
       </div>
+
+      {mockWalletMode && !googleWalletDirectConfigured && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div>
+            <p className="font-bold">
+              MOCK_WALLET_MODE is currently enabled — live phone lock-screen
+              pushes are paused
+            </p>
+            <p className="mt-1 leading-relaxed text-amber-900">
+              Set <code>MOCK_WALLET_MODE=false</code> (with your{" "}
+              <code>WALLET_API_KEY</code>) or configure{" "}
+              <code>GOOGLE_WALLET_ISSUER_ID</code> + service account credentials
+              in Cloudflare / <code>.env.local</code> to send live Android{" "}
+              <code>TEXT_AND_NOTIFY</code> notifications.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {deliveryWarning && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-xs text-red-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <div>
+            <p className="font-bold">Wallet API Delivery Error</p>
+            <p className="mt-1 break-words font-mono text-[11px]">
+              {deliveryWarning}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Section 1: Broadcast Composer + Live Lock-Screen Preview */}
       <div className="grid gap-5 lg:grid-cols-12">

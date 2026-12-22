@@ -1,5 +1,13 @@
 import type { WalletPassResult } from "@/types/loyalty";
 import { getRuntimeEnvVar } from "@/lib/supabase/env";
+import {
+  getGoogleWalletConfig,
+  isGoogleWalletDirectConfigured,
+  patchGoogleWalletObject,
+  resolveGoogleWalletResourceId,
+  sendGoogleWalletAddMessage,
+  type GoogleWalletApiResult,
+} from "@/lib/google-wallet";
 
 export interface WalletPassPayload {
   passId: string;
@@ -91,12 +99,16 @@ export async function createWalletPass(
   const now = new Date().toISOString();
 
   if (isMockWalletMode()) {
+    console.warn(
+      `[WalletAPI] MOCK_WALLET_MODE=true -> skipping live createWalletPass for passId=${payload.passId}`
+    );
     return buildMockWalletResult(payload.passId);
   }
 
   const { apiKey, baseUrl } = getWalletWalletConfig();
+  const endpoint = `${baseUrl}/api/passes`;
 
-  const response = await fetch(`${baseUrl}/api/passes`, {
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -112,14 +124,21 @@ export async function createWalletPass(
     }),
   });
 
+  const rawBody = await response.text().catch(() => "");
   if (!response.ok) {
-    const text = await response.text().catch(() => "");
+    console.error(
+      `[WalletWallet] POST ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
+    );
     throw new Error(
-      `WalletWallet create pass failed (${response.status}): ${text}`
+      `WalletWallet create pass failed (${response.status}): ${rawBody}`
     );
   }
 
-  const data = (await response.json()) as WalletWalletApiResponse;
+  console.info(
+    `[WalletWallet] POST ${endpoint} -> HTTP ${response.status} | passId=${payload.passId}`
+  );
+
+  const data = (rawBody ? JSON.parse(rawBody) : {}) as WalletWalletApiResponse;
   const serialNumber = data.serialNumber?.trim() || payload.passId;
   const googleSaveUrl = data.googleSaveUrl?.trim() || "";
   const shareUrl = data.shareUrl?.trim() || googleSaveUrl;
@@ -128,7 +147,8 @@ export async function createWalletPass(
   return {
     walletPassId: serialNumber,
     serialNumber,
-    appleWalletUrl: shareUrl || `/api/passes/${encodeURIComponent(payload.passId)}/pkpass`,
+    appleWalletUrl:
+      shareUrl || `/api/passes/${encodeURIComponent(payload.passId)}/pkpass`,
     googleWalletUrl: googleSaveUrl,
     googleSaveUrl,
     applePass,
@@ -137,11 +157,12 @@ export async function createWalletPass(
     provider: "walletwallet",
     updatedAt: now,
     synced: true,
+    syncStatus: response.status,
   };
 }
 
 /**
- * Fetches an existing pass from WalletWallet by serialNumber (returns null in mock mode or on error).
+ * Fetches an existing pass from WalletWallet by serialNumber (returns mock result in MOCK_WALLET_MODE).
  */
 export async function getWalletPass(
   serialNumber: string | null,
@@ -158,19 +179,21 @@ export async function getWalletPass(
   const now = new Date().toISOString();
   try {
     const { apiKey, baseUrl } = getWalletWalletConfig();
-    const response = await fetch(
-      `${baseUrl}/api/passes/${encodeURIComponent(serialNumber)}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        cache: "no-store",
-      }
-    );
+    const endpoint = `${baseUrl}/api/passes/${encodeURIComponent(serialNumber)}`;
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      cache: "no-store",
+    });
 
+    const rawBody = await response.text().catch(() => "");
     if (!response.ok) {
+      console.error(
+        `[WalletWallet] GET ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
+      );
       return {
         walletPassId: serialNumber,
         serialNumber,
@@ -183,17 +206,20 @@ export async function getWalletPass(
         provider: "walletwallet",
         updatedAt: now,
         synced: false,
+        syncStatus: response.status,
+        syncError: `HTTP ${response.status}: ${rawBody}`,
       };
     }
 
-    const data = (await response.json()) as WalletWalletApiResponse;
+    const data = (rawBody ? JSON.parse(rawBody) : {}) as WalletWalletApiResponse;
     const googleSaveUrl = data.googleSaveUrl?.trim() || "";
     const shareUrl = data.shareUrl?.trim() || googleSaveUrl;
 
     return {
       walletPassId: serialNumber,
       serialNumber,
-      appleWalletUrl: shareUrl || `/api/passes/${encodeURIComponent(passId)}/pkpass`,
+      appleWalletUrl:
+        shareUrl || `/api/passes/${encodeURIComponent(passId)}/pkpass`,
       googleWalletUrl: googleSaveUrl,
       googleSaveUrl,
       applePass: data.applePass ?? null,
@@ -202,8 +228,9 @@ export async function getWalletPass(
       provider: "walletwallet",
       updatedAt: now,
       synced: true,
+      syncStatus: response.status,
     };
-  } catch {
+  } catch (err) {
     return {
       walletPassId: serialNumber,
       serialNumber,
@@ -216,29 +243,30 @@ export async function getWalletPass(
       provider: "walletwallet",
       updatedAt: now,
       synced: false,
+      syncError: err instanceof Error ? err.message : "Wallet fetch failed.",
     };
   }
 }
 
 /**
- * Pushes updated stamp progress and a lock-screen changeMessage banner to WalletWallet.
+ * Pushes updated stamp progress and a lock-screen notification banner to:
+ * 1) WalletWallet REST API (when MOCK_WALLET_MODE=false) with notifyPreference: "notifyOnUpdate" & TEXT_AND_NOTIFY
+ * 2) Google Wallet REST API directly (when GOOGLE_WALLET_ISSUER_ID & service account are configured)
+ *    via PATCH (notifyPreference: "notifyOnUpdate") + POST .../addMessage (message_type: "TEXT_AND_NOTIFY").
  */
 export async function updateWalletPass(
   serialNumber: string | null,
   payload: WalletPassPayload
 ): Promise<WalletPassResult> {
   const now = new Date().toISOString();
+  const mockMode = isMockWalletMode();
+  const directGoogleCreds = getGoogleWalletConfig();
 
-  if (isMockWalletMode()) {
+  if (mockMode && !directGoogleCreds) {
+    console.warn(
+      `[WalletAPI] MOCK_WALLET_MODE=true -> Android/iOS lock-screen push NOT sent for passId=${payload.passId} (action=${payload.action ?? "stamp"}). Set MOCK_WALLET_MODE=false to send live notifications.`
+    );
     return buildMockWalletResult(payload.passId, serialNumber);
-  }
-
-  const { apiKey, baseUrl } = getWalletWalletConfig();
-
-  let activeSerial = serialNumber;
-  if (!activeSerial || activeSerial.startsWith("mock_pass_")) {
-    const created = await createWalletPass(payload);
-    activeSerial = created.serialNumber;
   }
 
   const stampProgress = `${payload.currentStamps} / ${payload.stampsRequired} Stamps`;
@@ -250,9 +278,19 @@ export async function updateWalletPass(
       ? `Reward unlocked: ${payload.rewardTitle}! You have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`
       : `You now have ${payload.currentStamps} of ${payload.stampsRequired} stamps at ${payload.shopName}`);
 
-  const response = await fetch(
-    `${baseUrl}/api/passes/${encodeURIComponent(activeSerial)}`,
-    {
+  let activeSerial = serialNumber;
+  let walletWalletResult: WalletPassResult | null = null;
+
+  if (!mockMode) {
+    const { apiKey, baseUrl } = getWalletWalletConfig();
+
+    if (!activeSerial || activeSerial.startsWith("mock_pass_")) {
+      const created = await createWalletPass(payload);
+      activeSerial = created.serialNumber;
+    }
+
+    const endpoint = `${baseUrl}/api/passes/${encodeURIComponent(activeSerial)}`;
+    const response = await fetch(endpoint, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -264,32 +302,117 @@ export async function updateWalletPass(
         stampsRequired: payload.stampsRequired,
         rewardTitle: payload.rewardTitle,
         changeMessage,
+        notifyPreference: "notifyOnUpdate",
+        messageType: "TEXT_AND_NOTIFY",
+        message_type: "TEXT_AND_NOTIFY",
       }),
-    }
-  );
+    });
 
-  if (!response.ok) {
-    const text = await response.text().catch(() => "");
-    throw new Error(
-      `WalletWallet update pass failed (${response.status}): ${text}`
+    const rawBody = await response.text().catch(() => "");
+    if (!response.ok) {
+      console.error(
+        `[WalletWallet] PUT ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
+      );
+      throw new Error(
+        `WalletWallet update pass failed (HTTP ${response.status}): ${rawBody}`
+      );
+    }
+
+    console.info(
+      `[WalletWallet] PUT ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
     );
+
+    const data = (rawBody ? JSON.parse(rawBody) : {}) as WalletWalletApiResponse;
+    const googleSaveUrl = data.googleSaveUrl?.trim() || "";
+    const shareUrl = data.shareUrl?.trim() || googleSaveUrl;
+
+    walletWalletResult = {
+      walletPassId: activeSerial,
+      serialNumber: activeSerial,
+      appleWalletUrl:
+        shareUrl || `/api/passes/${encodeURIComponent(payload.passId)}/pkpass`,
+      googleWalletUrl: googleSaveUrl,
+      googleSaveUrl,
+      applePass: data.applePass ?? null,
+      shareUrl,
+      isMock: false,
+      provider: "walletwallet",
+      updatedAt: now,
+      synced: true,
+      syncStatus: response.status,
+    };
   }
 
-  const data = (await response.json()) as WalletWalletApiResponse;
-  const googleSaveUrl = data.googleSaveUrl?.trim() || "";
-  const shareUrl = data.shareUrl?.trim() || googleSaveUrl;
+  let googleDirectResult: GoogleWalletApiResult | null = null;
+  if (directGoogleCreds) {
+    const resourceId = resolveGoogleWalletResourceId(
+      directGoogleCreds.issuerId,
+      activeSerial,
+      payload.passId
+    );
+
+    // Patch pass fields with notifyPreference: "notifyOnUpdate" when stamps/reward state changed
+    if (payload.action !== "broadcast") {
+      await patchGoogleWalletObject({
+        resourceId,
+        currentStamps: payload.currentStamps,
+        stampsRequired: payload.stampsRequired,
+        rewardTitle: payload.rewardTitle,
+      });
+    }
+
+    // Explicitly invoke .../addMessage with message_type: "TEXT_AND_NOTIFY" for Android lock-screen notification
+    googleDirectResult = await sendGoogleWalletAddMessage({
+      resourceId,
+      header: payload.shopName,
+      body: changeMessage,
+    });
+  }
+
+  if (walletWalletResult) {
+    return {
+      ...walletWalletResult,
+      ...(googleDirectResult
+        ? {
+            googleWalletResponse: {
+              ok: googleDirectResult.ok,
+              status: googleDirectResult.status,
+              body: googleDirectResult.body,
+              endpoint: googleDirectResult.endpoint,
+            },
+          }
+        : {}),
+    };
+  }
+
+  // Direct Google Wallet only mode
+  const fallbackSerial =
+    activeSerial ||
+    `${directGoogleCreds?.issuerId}.${payload.passId.replace(/-/g, "_")}`;
 
   return {
-    walletPassId: activeSerial,
-    serialNumber: activeSerial,
-    appleWalletUrl: shareUrl || `/api/passes/${encodeURIComponent(payload.passId)}/pkpass`,
-    googleWalletUrl: googleSaveUrl,
-    googleSaveUrl,
-    applePass: data.applePass ?? null,
-    shareUrl,
+    walletPassId: fallbackSerial,
+    serialNumber: fallbackSerial,
+    appleWalletUrl: "",
+    googleWalletUrl: "",
+    googleSaveUrl: "",
+    applePass: null,
+    shareUrl: "",
     isMock: false,
-    provider: "walletwallet",
+    provider: "google_wallet",
     updatedAt: now,
-    synced: true,
+    synced: googleDirectResult?.ok ?? false,
+    syncStatus: googleDirectResult?.status ?? 0,
+    syncError: googleDirectResult?.ok ? null : googleDirectResult?.error ?? null,
+    googleWalletResponse: googleDirectResult
+      ? {
+          ok: googleDirectResult.ok,
+          status: googleDirectResult.status,
+          body: googleDirectResult.body,
+          endpoint: googleDirectResult.endpoint,
+        }
+      : null,
   };
 }
+
+export { isGoogleWalletDirectConfigured };
