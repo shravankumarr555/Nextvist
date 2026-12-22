@@ -257,17 +257,20 @@ export function ResetPasswordClient({
       ) : hasSession === false && !initialError ? (
         <div className="mt-6 space-y-4 rounded-2xl border border-black/10 bg-[#EFECE6] p-5 text-center">
           <p className="text-sm font-semibold text-[#18181B]">
-            Open the invite or reset link from your email first
+            {isInvite
+              ? "Open your team invite link from email first"
+              : "Open the reset link from your email first"}
           </p>
           <p className="text-xs leading-relaxed text-[#52525B]">
-            To set your password, click the link sent to your email or request a
-            fresh reset link on the login screen.
+            {isInvite
+              ? "Click the invite link sent to your email to create your password, or sign in if you already have a NextVisit account."
+              : "To reset your password, click the recovery link sent to your email or request a fresh reset link on the login screen."}
           </p>
           <Link
-            href="/login?mode=forgot"
+            href={isInvite ? "/login" : "/login?mode=forgot"}
             className="inline-flex items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-5 py-2.5 text-xs font-extrabold text-[#141413] hover:bg-[#bef264]"
           >
-            Request password reset link
+            {isInvite ? "Go to sign in" : "Request password reset link"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
