@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
-import { parseUserMetadata } from "@/lib/merchant-data";
+import {
+  buildUpdatedStampAuditMetadata,
+  parseUserMetadata,
+} from "@/lib/merchant-data";
+import { evaluateCooldown } from "@/lib/cooldown";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
 
@@ -19,10 +23,14 @@ export async function POST(request: Request) {
       passId?: string;
       source?: "staff" | "kiosk";
       programId?: string;
+      overrideCooldown?: boolean;
+      kioskPin?: string;
     };
     const passId = body.passId?.trim() ?? "";
     const isKioskSource = body.source === "kiosk";
     const expectedProgramId = body.programId?.trim() ?? "";
+    const wantsOverride = body.overrideCooldown === true;
+    const submittedPin = String(body.kioskPin ?? "").replace(/\D/g, "").slice(0, 4);
 
     if (!passId) {
       return NextResponse.json(
@@ -83,24 +91,42 @@ export async function POST(request: Request) {
 
     const parsedMeta = parseUserMetadata(user.user_metadata);
     const nowMs = Date.now();
-    if (isKioskSource) {
-      const cooldownMs = parsedMeta.kioskCooldownMinutes * 60 * 1000;
-      const lastStampedAt = parsedMeta.kioskLastStamps[passRow.id];
-      if (lastStampedAt && nowMs - lastStampedAt < cooldownMs) {
-        const remainingMinutes = Math.max(
-          1,
-          Math.ceil((cooldownMs - (nowMs - lastStampedAt)) / 60000)
-        );
-        return NextResponse.json(
-          {
-            error: `Already stamped recently — please wait ${remainingMinutes} min before stamping again.`,
-            code: "COOLDOWN_ACTIVE",
-            cooldownRemainingMinutes: remainingMinutes,
-          },
-          { status: 429 }
-        );
-      }
+    const lastStampedAt = parsedMeta.kioskLastStamps[passRow.id];
+    const cooldownCheck = evaluateCooldown(
+      lastStampedAt,
+      parsedMeta.cooldownValue,
+      parsedMeta.cooldownUnit,
+      nowMs
+    );
+
+    const canBypassCooldown =
+      wantsOverride &&
+      (!isKioskSource ||
+        (parsedMeta.kioskPinConfigured && submittedPin === parsedMeta.kioskPin));
+
+    if (cooldownCheck.active && !canBypassCooldown) {
+      return NextResponse.json(
+        {
+          error: isKioskSource
+            ? cooldownCheck.kioskMessage
+            : cooldownCheck.ownerWarning,
+          code: "COOLDOWN_ACTIVE",
+          remainingMs: cooldownCheck.remainingMs,
+          humanDuration: cooldownCheck.humanDuration,
+          availableAtLabel: cooldownCheck.availableAtLabel,
+          nextAllowedAt: cooldownCheck.nextAllowedAt,
+          canOverride: !isKioskSource,
+        },
+        { status: 429 }
+      );
     }
+
+    const isManualOverride = Boolean(cooldownCheck.active && canBypassCooldown);
+    const auditNote = isManualOverride
+      ? "Manual override by owner"
+      : isKioskSource
+      ? "Counter tablet self-stamp"
+      : "Staff counter stamp";
 
     const nextStamps = passRow.current_stamps + 1;
 
@@ -125,31 +151,52 @@ export async function POST(request: Request) {
       parsedMeta.reviewSettings.shopLocationQuery || ""
     ).googleReviewUrl;
 
-    if (isKioskSource) {
-      try {
-        const cutoff = nowMs - 24 * 60 * 60 * 1000;
-        const pruned: Record<string, number> = {};
-        for (const [id, ts] of Object.entries(parsedMeta.kioskLastStamps)) {
-          if (typeof ts === "number" && ts > cutoff) {
-            pruned[id] = ts;
-          }
+    try {
+      const nextUm = buildUpdatedStampAuditMetadata(
+        (user.user_metadata ?? {}) as Record<string, unknown>,
+        {
+          passId: updatedPass.id,
+          programId: program.id,
+          customerName: updatedPass.customer_name,
+          source:
+            isKioskSource && isManualOverride
+              ? "kiosk_pin_override"
+              : isKioskSource
+              ? "kiosk"
+              : "staff",
+          isManualOverride,
+          note: auditNote,
+          nowMs,
         }
-        pruned[updatedPass.id] = nowMs;
-
-        const nextUm = {
-          ...(user.user_metadata ?? {}),
-          kiosk_last_stamps: pruned,
-        };
-        if (isSupabaseAdminConfigured()) {
-          await createAdminClient().auth.admin.updateUserById(user.id, {
-            user_metadata: nextUm,
-          });
-        } else {
-          await supabase.auth.updateUser({ data: nextUm });
-        }
-      } catch {
-        // Non-fatal cooldown persistence error
+      );
+      if (isSupabaseAdminConfigured()) {
+        await createAdminClient().auth.admin.updateUserById(user.id, {
+          user_metadata: nextUm,
+        });
+      } else {
+        await supabase.auth.updateUser({ data: nextUm });
       }
+    } catch {
+      // Non-fatal cooldown/audit persistence error
+    }
+
+    // Optional SQL stamp_logs insert if table exists in Supabase project
+    try {
+      await dbClient.from("stamp_logs").insert({
+        merchant_id: user.id,
+        program_id: program.id,
+        pass_id: updatedPass.id,
+        source:
+          isKioskSource && isManualOverride
+            ? "kiosk_pin_override"
+            : isKioskSource
+            ? "kiosk"
+            : "staff",
+        is_manual_override: isManualOverride,
+        note: auditNote,
+      });
+    } catch {
+      // Table may not exist; metadata audit log above always persists
     }
 
     let wallet;
@@ -209,6 +256,8 @@ export async function POST(request: Request) {
       merchant,
       wallet,
       redeemedCount: passRedemptions[updatedPass.id] ?? 0,
+      isManualOverride,
+      note: auditNote,
     });
   } catch (err) {
     return NextResponse.json(

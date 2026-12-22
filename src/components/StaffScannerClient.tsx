@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   Camera,
   CameraOff,
@@ -13,6 +14,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import type { CooldownCheckResult } from "@/lib/cooldown";
 import type {
   CustomerPass,
   LoyaltyProgram,
@@ -27,6 +29,9 @@ interface LookupPayload {
   merchant: Merchant;
   wallet?: WalletPassResult;
   redeemedCount?: number;
+  cooldown?: CooldownCheckResult;
+  isManualOverride?: boolean;
+  note?: string;
 }
 
 interface StaffScannerClientProps {
@@ -53,6 +58,7 @@ export function StaffScannerClient({
   const [isMutating, setIsMutating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [cooldownWarning, setCooldownWarning] = useState<string | null>(null);
 
   const [activeRecord, setActiveRecord] = useState<LookupPayload | null>(null);
 
@@ -63,6 +69,7 @@ export function StaffScannerClient({
     setIsLoadingPass(true);
     setErrorMsg(null);
     setActionSuccess(null);
+    setCooldownWarning(null);
 
     try {
       const res = await fetch(
@@ -75,6 +82,9 @@ export function StaffScannerClient({
       }
 
       setActiveRecord(data);
+      if (data.cooldown?.active && data.cooldown.ownerWarning) {
+        setCooldownWarning(data.cooldown.ownerWarning);
+      }
     } catch (err) {
       setActiveRecord(null);
       setErrorMsg(
@@ -146,6 +156,9 @@ export function StaffScannerClient({
             return;
           }
           setActiveRecord(data);
+          if (data.cooldown?.active && data.cooldown.ownerWarning) {
+            setCooldownWarning(data.cooldown.ownerWarning);
+          }
         })
         .catch(() => {
           if (!cancelled) {
@@ -165,7 +178,7 @@ export function StaffScannerClient({
     await lookupPass(manualQuery);
   }
 
-  async function handleAddStamp() {
+  async function handleAddStamp(overrideCooldown = false) {
     if (!activeRecord) return;
     setIsMutating(true);
     setErrorMsg(null);
@@ -175,17 +188,36 @@ export function StaffScannerClient({
       const res = await fetch("/api/passes/stamp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passId: activeRecord.pass.id }),
+        body: JSON.stringify({
+          passId: activeRecord.pass.id,
+          source: "staff",
+          overrideCooldown,
+        }),
       });
 
-      const data = (await res.json()) as LookupPayload & { error?: string };
+      const data = (await res.json()) as LookupPayload & {
+        error?: string;
+        code?: string;
+      };
+
+      if (res.status === 429 || data.code === "COOLDOWN_ACTIVE") {
+        setCooldownWarning(
+          data.error ||
+            "Cooldown active: This customer stamped recently."
+        );
+        return;
+      }
+
       if (!res.ok || !data.pass) {
         throw new Error(data.error || "Failed to add stamp.");
       }
 
+      setCooldownWarning(null);
       setActiveRecord(data);
       setActionSuccess(
-        `+1 stamp added! ${data.pass.customer_name} now has ${data.pass.current_stamps}/${data.program.stamps_required}.${
+        `${data.isManualOverride ? "Manual override by owner: " : ""}+1 stamp added! ${
+          data.pass.customer_name
+        } now has ${data.pass.current_stamps}/${data.program.stamps_required}.${
           data.wallet?.isMock
             ? " (Mock wallet pass synced)"
             : data.wallet?.synced === false
@@ -405,12 +437,30 @@ export function StaffScannerClient({
             })}
           </div>
 
+          {cooldownWarning && (
+            <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+              <div className="flex items-start gap-2.5 text-sm font-semibold text-amber-950">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>{cooldownWarning}</span>
+              </div>
+              <button
+                type="button"
+                disabled={isMutating}
+                onClick={() => void handleAddStamp(true)}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
+              >
+                {isMutating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Stamp Anyway (Owner Override)
+              </button>
+            </div>
+          )}
+
           {/* Touch-Friendly Action Buttons */}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <button
               type="button"
               disabled={isMutating}
-              onClick={() => void handleAddStamp()}
+              onClick={() => void handleAddStamp(false)}
               className="inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-6 py-4 text-base font-bold text-white shadow-sm transition-all hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-60"
             >
               {isMutating ? (

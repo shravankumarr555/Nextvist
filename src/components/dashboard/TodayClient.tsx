@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Check,
   Copy,
   Gift,
@@ -38,6 +39,9 @@ export function TodayClient({
   );
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
+  const [cooldownWarnings, setCooldownWarnings] = useState<Record<string, string>>(
+    {}
+  );
   const [copied, setCopied] = useState(false);
 
   const origin = useSyncExternalStore(
@@ -98,19 +102,45 @@ export function TodayClient({
     }
   }
 
-  async function handleQuickAction(passId: string, action: "stamp" | "redeem") {
+  async function handleQuickAction(
+    passId: string,
+    action: "stamp" | "redeem",
+    overrideCooldown = false
+  ) {
     setMutatingId(passId);
     try {
       const res = await fetch(`/api/passes/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passId }),
+        body: JSON.stringify(
+          action === "stamp"
+            ? { passId, source: "staff", overrideCooldown }
+            : { passId }
+        ),
       });
-      if (!res.ok) return;
       const data = (await res.json()) as {
         pass?: CustomerPass;
         redeemedCount?: number;
+        error?: string;
+        code?: string;
       };
+      if (res.status === 429 || data.code === "COOLDOWN_ACTIVE") {
+        setCooldownWarnings((prev) => ({
+          ...prev,
+          [passId]:
+            data.error ||
+            "Cooldown active: Customer stamped recently.",
+        }));
+        return;
+      }
+      if (!res.ok) return;
+      if (action === "stamp") {
+        setCooldownWarnings((prev) => {
+          const copy = { ...prev };
+          delete copy[passId];
+          return copy;
+        });
+      }
       if (data.pass) {
         setPasses((prev) =>
           prev.map((p) => (p.id === passId ? data.pass! : p))
@@ -327,59 +357,78 @@ export function TodayClient({
               const ready = pass.current_stamps >= program.stamps_required;
               const redeemed = passRedemptions[pass.id] ?? 0;
               const busy = mutatingId === pass.id;
+              const cooldownWarning = cooldownWarnings[pass.id];
 
               return (
-                <div
-                  key={pass.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-zinc-950">
-                        {pass.customer_name}
-                      </p>
-                      <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
-                        {code}
-                      </span>
-                      {redeemed > 0 && (
-                        <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
-                          {redeemed} redeemed ·{" "}
-                          {redeemed * program.stamps_required} stamps
+                <div key={pass.id} className="py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-zinc-950">
+                          {pass.customer_name}
+                        </p>
+                        <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                          {code}
                         </span>
+                        {redeemed > 0 && (
+                          <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                            {redeemed} redeemed ·{" "}
+                            {redeemed * program.stamps_required} stamps
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {pass.customer_phone}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
+                        {pass.current_stamps}/{program.stamps_required}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleQuickAction(pass.id, "stamp")}
+                        className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                      >
+                        <Plus className="h-3 w-3" />
+                        +1
+                      </button>
+                      {ready && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleQuickAction(pass.id, "redeem")
+                          }
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <Gift className="h-3 w-3" />
+                          Redeem
+                        </button>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      {pass.customer_phone}
-                    </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
-                      {pass.current_stamps}/{program.stamps_required}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleQuickAction(pass.id, "stamp")}
-                      className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
-                    >
-                      <Plus className="h-3 w-3" />
-                      +1
-                    </button>
-                    {ready && (
+                  {cooldownWarning && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs text-amber-950">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                        {cooldownWarning}
+                      </span>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() =>
-                          void handleQuickAction(pass.id, "redeem")
+                          void handleQuickAction(pass.id, "stamp", true)
                         }
-                        className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
                       >
-                        <Gift className="h-3 w-3" />
-                        Redeem
+                        Stamp Anyway (Owner Override)
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

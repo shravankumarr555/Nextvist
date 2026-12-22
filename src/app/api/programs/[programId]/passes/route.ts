@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { evaluateCooldown, type CooldownCheckResult } from "@/lib/cooldown";
+import { parseUserMetadata } from "@/lib/merchant-data";
 
 export async function GET(
   _request: Request,
@@ -53,13 +55,28 @@ export async function GET(
       );
     }
 
-    const passRedemptions =
-      (user.user_metadata?.pass_redemptions as Record<string, number> | undefined) ??
-      {};
+    const parsedMeta = parseUserMetadata(
+      (user.user_metadata ?? {}) as Record<string, unknown>
+    );
+    const passRedemptions = parsedMeta.passRedemptions;
+    const cooldowns: Record<string, CooldownCheckResult> = {};
+    const nowMs = Date.now();
+    for (const p of passes ?? []) {
+      const check = evaluateCooldown(
+        parsedMeta.kioskLastStamps[p.id],
+        parsedMeta.cooldownValue,
+        parsedMeta.cooldownUnit,
+        nowMs
+      );
+      if (check.active) {
+        cooldowns[p.id] = check;
+      }
+    }
 
     return NextResponse.json({
       passes: passes ?? [],
       passRedemptions,
+      cooldowns,
     });
   } catch (err) {
     return NextResponse.json(

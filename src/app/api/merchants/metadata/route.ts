@@ -5,6 +5,11 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
+import {
+  normalizeCooldownUnit,
+  normalizeCooldownValue,
+  type CooldownUnit,
+} from "@/lib/cooldown";
 import type {
   BillingState,
   MessageCampaign,
@@ -41,6 +46,8 @@ export async function PATCH(request: Request) {
       ownerName?: string;
       kioskPin?: string;
       kioskCooldownMinutes?: number;
+      cooldownValue?: number;
+      cooldownUnit?: CooldownUnit;
       kioskProgramId?: string;
       messagingSettings?: Partial<MessagingSettings>;
       campaigns?: MessageCampaign[];
@@ -86,6 +93,17 @@ export async function PATCH(request: Request) {
         ? body.kioskPin.replace(/\D/g, "").slice(0, 4)
         : "";
 
+    const hasCooldownValue =
+      typeof body.cooldownValue === "number" ||
+      (typeof body.cooldownValue === "string" && body.cooldownValue !== "");
+    const nextCooldownValue = hasCooldownValue
+      ? normalizeCooldownValue(body.cooldownValue, 30)
+      : undefined;
+    const nextCooldownUnit =
+      typeof body.cooldownUnit === "string"
+        ? normalizeCooldownUnit(body.cooldownUnit, "minutes")
+        : undefined;
+
     const nextMetadata = {
       ...existingUm,
       ...(typeof body.address === "string"
@@ -115,6 +133,10 @@ export async function PATCH(request: Request) {
       body.kioskCooldownMinutes === 60
         ? { kiosk_cooldown_minutes: body.kioskCooldownMinutes }
         : {}),
+      ...(typeof nextCooldownValue === "number"
+        ? { cooldown_value: nextCooldownValue }
+        : {}),
+      ...(nextCooldownUnit ? { cooldown_unit: nextCooldownUnit } : {}),
       ...(typeof body.kioskProgramId === "string"
         ? { kiosk_program_id: body.kioskProgramId.trim() }
         : {}),

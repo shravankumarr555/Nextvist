@@ -7,7 +7,11 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { verifyKioskStampToken } from "@/lib/kiosk-token";
-import { parseUserMetadata } from "@/lib/merchant-data";
+import {
+  buildUpdatedStampAuditMetadata,
+  parseUserMetadata,
+} from "@/lib/merchant-data";
+import { evaluateCooldown } from "@/lib/cooldown";
 import { getMemberCode } from "@/lib/colors";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { createWalletPass, updateWalletPass } from "@/lib/wallet-api";
@@ -230,20 +234,27 @@ export async function POST(request: Request) {
       );
     }
 
-    // Cooldown enforcement (skip only on brand-new enrollment)
-    const cooldownMs = merchantMeta.kioskCooldownMinutes * 60 * 1000;
+    // Strict cooldown enforcement for customer rotating-QR scans (never bypassable)
     const nowMs = Date.now();
     const lastStampedAt = merchantMeta.kioskLastStamps[targetPass.id];
-    if (!isNewPass && lastStampedAt && nowMs - lastStampedAt < cooldownMs) {
-      const remainingMinutes = Math.max(
-        1,
-        Math.ceil((cooldownMs - (nowMs - lastStampedAt)) / 60000)
-      );
+    const cooldownCheck = !isNewPass
+      ? evaluateCooldown(
+          lastStampedAt,
+          merchantMeta.cooldownValue,
+          merchantMeta.cooldownUnit,
+          nowMs
+        )
+      : null;
+
+    if (cooldownCheck?.active) {
       return NextResponse.json(
         {
-          error: `Already stamped recently — please wait ${remainingMinutes} min before stamping again.`,
+          error: cooldownCheck.kioskMessage,
           code: "COOLDOWN_ACTIVE",
-          cooldownRemainingMinutes: remainingMinutes,
+          remainingMs: cooldownCheck.remainingMs,
+          humanDuration: cooldownCheck.humanDuration,
+          availableAtLabel: cooldownCheck.availableAtLabel,
+          nextAllowedAt: cooldownCheck.nextAllowedAt,
           pass: targetPass,
         },
         { status: 429 }
@@ -265,23 +276,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // Record cooldown timestamp in merchant metadata (prune entries > 24h old)
+    // Record cooldown timestamp + stamp log in merchant metadata
     if (isSupabaseAdminConfigured()) {
       try {
-        const cutoff = nowMs - 24 * 60 * 60 * 1000;
-        const pruned: Record<string, number> = {};
-        for (const [id, ts] of Object.entries(merchantMeta.kioskLastStamps)) {
-          if (typeof ts === "number" && ts > cutoff) {
-            pruned[id] = ts;
-          }
-        }
-        pruned[updatedPass.id] = nowMs;
+        const nextUm = buildUpdatedStampAuditMetadata(rawMerchantUm, {
+          passId: updatedPass.id,
+          programId: program.id,
+          customerName: updatedPass.customer_name,
+          source: "kiosk",
+          isManualOverride: false,
+          note: isNewPass ? "New enrollment + first kiosk stamp" : "Kiosk rotating QR scan",
+          nowMs,
+        });
 
         await createAdminClient().auth.admin.updateUserById(merchantId, {
-          user_metadata: {
-            ...rawMerchantUm,
-            kiosk_last_stamps: pruned,
-          },
+          user_metadata: nextUm,
         });
       } catch {
         // Non-fatal cooldown persistence failure

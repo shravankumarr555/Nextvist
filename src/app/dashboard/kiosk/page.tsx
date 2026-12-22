@@ -43,7 +43,8 @@ export default async function KioskPage({
           programs={ctx.programs}
           initialPin={ctx.metadata.kioskPin}
           initialPinConfigured={ctx.metadata.kioskPinConfigured}
-          initialCooldownMinutes={ctx.metadata.kioskCooldownMinutes}
+          initialCooldownValue={ctx.metadata.cooldownValue}
+          initialCooldownUnit={ctx.metadata.cooldownUnit}
           initialAutoLaunch={autoLaunch}
           userEmail={ctx.userEmail}
           lanOrigin={ctx.lanOrigin}

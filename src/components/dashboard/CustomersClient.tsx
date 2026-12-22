@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Gift, Plus, QrCode, RefreshCw, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  Gift,
+  Plus,
+  QrCode,
+  RefreshCw,
+  Search,
+} from "lucide-react";
+import type { CooldownCheckResult } from "@/lib/cooldown";
 import type { CustomerPass, LoyaltyProgram } from "@/types/loyalty";
 import { getMemberCode } from "@/lib/colors";
 
@@ -24,6 +32,10 @@ export function CustomersClient({
   const [query, setQuery] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
+  const [cooldownWarnings, setCooldownWarnings] = useState<Record<string, string>>(
+    {}
+  );
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,11 +46,21 @@ export function CustomersClient({
           data: {
             passes?: CustomerPass[];
             passRedemptions?: Record<string, number>;
+            cooldowns?: Record<string, CooldownCheckResult>;
           } | null
         ) => {
           if (cancelled || !data) return;
           if (data.passes) setPasses(data.passes);
           if (data.passRedemptions) setPassRedemptions(data.passRedemptions);
+          if (data.cooldowns) {
+            const nextWarnings: Record<string, string> = {};
+            for (const [id, c] of Object.entries(data.cooldowns)) {
+              if (c.active && c.ownerWarning) {
+                nextWarnings[id] = c.ownerWarning;
+              }
+            }
+            setCooldownWarnings(nextWarnings);
+          }
         }
       )
       .catch(() => {});
@@ -57,28 +79,73 @@ export function CustomersClient({
         const data = (await res.json()) as {
           passes?: CustomerPass[];
           passRedemptions?: Record<string, number>;
+          cooldowns?: Record<string, CooldownCheckResult>;
         };
         if (data.passes) setPasses(data.passes);
         if (data.passRedemptions) setPassRedemptions(data.passRedemptions);
+        if (data.cooldowns) {
+          const nextWarnings: Record<string, string> = {};
+          for (const [id, c] of Object.entries(data.cooldowns)) {
+            if (c.active && c.ownerWarning) {
+              nextWarnings[id] = c.ownerWarning;
+            }
+          }
+          setCooldownWarnings(nextWarnings);
+        }
       }
     } finally {
       setIsRefreshing(false);
     }
   }
 
-  async function handleAction(passId: string, action: "stamp" | "redeem") {
+  async function handleAction(
+    passId: string,
+    action: "stamp" | "redeem",
+    overrideCooldown = false
+  ) {
     setMutatingId(passId);
     try {
       const res = await fetch(`/api/passes/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passId }),
+        body: JSON.stringify(
+          action === "stamp"
+            ? { passId, source: "staff", overrideCooldown }
+            : { passId }
+        ),
       });
-      if (!res.ok) return;
       const data = (await res.json()) as {
         pass?: CustomerPass;
         redeemedCount?: number;
+        error?: string;
+        code?: string;
+        isManualOverride?: boolean;
       };
+
+      if (res.status === 429 || data.code === "COOLDOWN_ACTIVE") {
+        setCooldownWarnings((prev) => ({
+          ...prev,
+          [passId]:
+            data.error ||
+            "Cooldown active: Customer stamped recently.",
+        }));
+        return;
+      }
+
+      if (!res.ok) {
+        setToast(data.error || "Action failed.");
+        setTimeout(() => setToast(null), 2600);
+        return;
+      }
+
+      if (action === "stamp") {
+        setCooldownWarnings((prev) => {
+          const copy = { ...prev };
+          delete copy[passId];
+          return copy;
+        });
+      }
+
       if (data.pass) {
         setPasses((prev) =>
           prev.map((p) => (p.id === passId ? data.pass! : p))
@@ -89,6 +156,11 @@ export function CustomersClient({
           ...prev,
           [passId]: data.redeemedCount!,
         }));
+      }
+
+      if (data.isManualOverride && data.pass) {
+        setToast(`Manual override by owner: +1 stamp added for ${data.pass.customer_name}`);
+        setTimeout(() => setToast(null), 3000);
       }
     } finally {
       setMutatingId(null);
@@ -110,6 +182,12 @@ export function CustomersClient({
 
   return (
     <div className="space-y-5">
+      {toast && (
+        <div className="fixed right-4 top-20 z-50 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
@@ -167,72 +245,89 @@ export function CustomersClient({
               const ready = pass.current_stamps >= program.stamps_required;
               const redeemed = passRedemptions[pass.id] ?? 0;
               const busy = mutatingId === pass.id;
+              const cooldownWarning = cooldownWarnings[pass.id];
 
               return (
-                <div
-                  key={pass.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-4"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-bold text-zinc-950">
-                        {pass.customer_name}
+                <div key={pass.id} className="py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-zinc-950">
+                          {pass.customer_name}
+                        </p>
+                        <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                          {code}
+                        </span>
+                        {ready && (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            Reward ready
+                          </span>
+                        )}
+                        {redeemed > 0 && (
+                          <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                            {redeemed} redeemed ·{" "}
+                            {redeemed * program.stamps_required} stamps
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {pass.customer_phone}
                       </p>
-                      <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
-                        {code}
-                      </span>
-                      {ready && (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                          Reward ready
-                        </span>
-                      )}
-                      {redeemed > 0 && (
-                        <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
-                          {redeemed} redeemed ·{" "}
-                          {redeemed * program.stamps_required} stamps
-                        </span>
-                      )}
                     </div>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      {pass.customer_phone}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
-                      {pass.current_stamps} / {program.stamps_required}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
+                        {pass.current_stamps} / {program.stamps_required}
+                      </span>
 
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleAction(pass.id, "stamp")}
-                      className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      +1 Stamp
-                    </button>
-
-                    {ready && (
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void handleAction(pass.id, "redeem")}
-                        className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        onClick={() => void handleAction(pass.id, "stamp")}
+                        className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
                       >
-                        <Gift className="h-3.5 w-3.5" />
-                        Redeem
+                        <Plus className="h-3.5 w-3.5" />
+                        +1 Stamp
                       </button>
-                    )}
 
-                    <Link
-                      href={`/scan?q=${encodeURIComponent(pass.id)}`}
-                      aria-label={`Open ${pass.customer_name} in scanner`}
-                      className="rounded-full border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100"
-                    >
-                      <QrCode className="h-4 w-4" />
-                    </Link>
+                      {ready && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleAction(pass.id, "redeem")}
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <Gift className="h-3.5 w-3.5" />
+                          Redeem
+                        </button>
+                      )}
+
+                      <Link
+                        href={`/scan?q=${encodeURIComponent(pass.id)}`}
+                        aria-label={`Open ${pass.customer_name} in scanner`}
+                        className="rounded-full border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100"
+                      >
+                        <QrCode className="h-4 w-4" />
+                      </Link>
+                    </div>
                   </div>
+
+                  {cooldownWarning && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                        {cooldownWarning}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleAction(pass.id, "stamp", true)}
+                        className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
+                      >
+                        Stamp Anyway (Owner Override)
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}

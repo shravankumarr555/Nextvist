@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { getMemberCode } from "@/lib/colors";
+import { evaluateCooldown } from "@/lib/cooldown";
+import { parseUserMetadata } from "@/lib/merchant-data";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,15 +109,22 @@ export async function GET(request: Request) {
       ? program.merchants[0]
       : program.merchants;
 
-    const passRedemptions =
-      (user.user_metadata?.pass_redemptions as Record<string, number> | undefined) ??
-      {};
+    const parsedMeta = parseUserMetadata(
+      (user.user_metadata ?? {}) as Record<string, unknown>
+    );
+    const passRedemptions = parsedMeta.passRedemptions;
+    const cooldown = evaluateCooldown(
+      parsedMeta.kioskLastStamps[matchedPass.id],
+      parsedMeta.cooldownValue,
+      parsedMeta.cooldownUnit
+    );
 
     return NextResponse.json({
       pass: matchedPass,
       program,
       merchant,
       redeemedCount: passRedemptions[matchedPass.id] ?? 0,
+      cooldown,
     });
   } catch (err) {
     return NextResponse.json(

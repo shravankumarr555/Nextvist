@@ -38,6 +38,14 @@ import {
 } from "lucide-react";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
+import {
+  COOLDOWN_PRESETS,
+  COOLDOWN_UNITS,
+  formatCooldownSummary,
+  normalizeCooldownUnit,
+  normalizeCooldownValue,
+  type CooldownUnit,
+} from "@/lib/cooldown";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 
 interface KioskClientProps {
@@ -46,7 +54,8 @@ interface KioskClientProps {
   programs: LoyaltyProgram[];
   initialPin: string;
   initialPinConfigured: boolean;
-  initialCooldownMinutes: number;
+  initialCooldownValue: number;
+  initialCooldownUnit: CooldownUnit;
   initialAutoLaunch?: boolean;
   userEmail: string;
   lanOrigin: string | null;
@@ -61,7 +70,6 @@ interface WakeLockSentinelLike {
 }
 
 const KIOSK_QR_ELEMENT_ID = "nextvisit-kiosk-qr-reader";
-const COOLDOWN_OPTIONS = [15, 30, 60] as const;
 const ROTATION_SECONDS = 45;
 
 function playGentleChime() {
@@ -99,7 +107,8 @@ export function KioskClient({
   programs,
   initialPin,
   initialPinConfigured,
-  initialCooldownMinutes,
+  initialCooldownValue,
+  initialCooldownUnit,
   initialAutoLaunch = false,
   userEmail,
   lanOrigin,
@@ -121,12 +130,11 @@ export function KioskClient({
   const [draftPin, setDraftPin] = useState(initialPin);
   const [showPinResetForm, setShowPinResetForm] = useState(!initialPinConfigured);
   const [selectedProgramId, setSelectedProgramId] = useState(program.id);
-  const [cooldownMinutes, setCooldownMinutes] = useState(
-    initialCooldownMinutes === 15 ||
-      initialCooldownMinutes === 30 ||
-      initialCooldownMinutes === 60
-      ? initialCooldownMinutes
-      : 30
+  const [cooldownValue, setCooldownValue] = useState<number>(
+    normalizeCooldownValue(initialCooldownValue, 30)
+  );
+  const [cooldownUnit, setCooldownUnit] = useState<CooldownUnit>(
+    normalizeCooldownUnit(initialCooldownUnit, "minutes")
   );
   const [isSavingSetup, setIsSavingSetup] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -146,9 +154,16 @@ export function KioskClient({
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cooldownMsg, setCooldownMsg] = useState<string | null>(null);
+  const [cooldownPassId, setCooldownPassId] = useState<string | null>(null);
   const [stampedPass, setStampedPass] = useState<CustomerPass | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [wakeLockActive, setWakeLockActive] = useState(false);
+
+  // Optional Owner PIN Override Modal (triggered only from cooldown screen with 4-digit PIN)
+  const [showOverridePinModal, setShowOverridePinModal] = useState(false);
+  const [overridePinEntry, setOverridePinEntry] = useState("");
+  const [overridePinError, setOverridePinError] = useState<string | null>(null);
+  const [isSubmittingOverride, setIsSubmittingOverride] = useState(false);
 
   // Rotating QR state (Option A)
   const [rotatingToken, setRotatingToken] = useState<string>("");
@@ -331,20 +346,22 @@ export function KioskClient({
   // Auto-reset confirmation & cooldown screens back to idle
   useEffect(() => {
     if (mode !== "success" && mode !== "cooldown") return;
+    if (showOverridePinModal) return;
 
     const delayMs =
-      mode === "cooldown" ? 3500 : showKioskReviewPrompt ? 7500 : 3500;
+      mode === "cooldown" ? 3800 : showKioskReviewPrompt ? 7500 : 3500;
 
     const timer = setTimeout(() => {
       setMode("idle");
       setStampedPass(null);
       setCooldownMsg(null);
+      setCooldownPassId(null);
       setQuery("");
       setErrorMsg(null);
     }, delayMs);
 
     return () => clearTimeout(timer);
-  }, [mode, showKioskReviewPrompt]);
+  }, [mode, showKioskReviewPrompt, showOverridePinModal]);
 
   async function saveSetup(launchAfterSave: boolean) {
     setSetupError(null);
@@ -360,10 +377,13 @@ export function KioskClient({
       return;
     }
 
+    const cleanCooldownValue = normalizeCooldownValue(cooldownValue, 30);
+
     setIsSavingSetup(true);
     try {
       const payload: Record<string, unknown> = {
-        kioskCooldownMinutes: cooldownMinutes,
+        cooldownValue: cleanCooldownValue,
+        cooldownUnit,
         kioskProgramId: activeProgram.id,
       };
       if (cleanPin.length === 4) {
@@ -459,6 +479,7 @@ export function KioskClient({
             stampData.error ||
               "Already stamped recently — please wait before stamping again."
           );
+          setCooldownPassId(lookupData.pass.id);
           setMode("cooldown");
           setQuery("");
           return;
@@ -546,6 +567,56 @@ export function KioskClient({
       } else {
         setPinError("Incorrect 4-digit shop PIN. Kiosk stays locked.");
         setTimeout(() => setPinEntry(""), 350);
+      }
+    }
+  }
+
+  async function handleOverridePinDigit(digit: string) {
+    if (!cooldownPassId || isSubmittingOverride) return;
+    setOverridePinError(null);
+    const next = (overridePinEntry + digit).slice(0, 4);
+    setOverridePinEntry(next);
+
+    if (next.length === 4) {
+      setIsSubmittingOverride(true);
+      try {
+        const res = await fetch("/api/passes/stamp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            passId: cooldownPassId,
+            source: "kiosk",
+            programId: activeProgram.id,
+            overrideCooldown: true,
+            kioskPin: next,
+          }),
+        });
+        const data = (await res.json()) as {
+          pass?: CustomerPass;
+          error?: string;
+        };
+        if (!res.ok || !data.pass) {
+          setOverridePinError(
+            data.error || "Incorrect 4-digit shop PIN."
+          );
+          setTimeout(() => setOverridePinEntry(""), 300);
+          return;
+        }
+
+        setShowOverridePinModal(false);
+        setOverridePinEntry("");
+        setCooldownPassId(null);
+        setCooldownMsg(null);
+        setStampedPass(data.pass);
+        setMode("success");
+        if (soundEnabled) {
+          playGentleChime();
+        }
+      } catch {
+        setOverridePinError("Network error — could not verify PIN.");
+        setTimeout(() => setOverridePinEntry(""), 300);
+      } finally {
+        setIsSubmittingOverride(false);
       }
     }
   }
@@ -688,33 +759,82 @@ export function KioskClient({
               )}
             </div>
 
-            {/* Step B: Duplicate Self-Stamp Cooldown */}
+            {/* Step B: Flexible Cooldown Between Scans */}
             <div className="rounded-2xl border border-black/10 bg-white p-5">
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
-                Duplicate Scan Cooldown
-              </label>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {COOLDOWN_OPTIONS.map((mins) => {
-                  const selected = cooldownMinutes === mins;
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  Cooldown Between Scans
+                </label>
+                <span className="rounded-full bg-[#EFECE6] px-2.5 py-0.5 text-[11px] font-bold text-zinc-800">
+                  {formatCooldownSummary(cooldownValue, cooldownUnit)}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-5 gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  max={3650}
+                  step={1}
+                  value={cooldownValue}
+                  onChange={(e) =>
+                    setCooldownValue(
+                      normalizeCooldownValue(e.target.value || 0, 0)
+                    )
+                  }
+                  aria-label="Cooldown numeric value"
+                  className="col-span-2 rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 font-mono text-base font-bold text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                />
+                <select
+                  value={cooldownUnit}
+                  onChange={(e) =>
+                    setCooldownUnit(
+                      normalizeCooldownUnit(e.target.value, "minutes")
+                    )
+                  }
+                  aria-label="Cooldown time unit"
+                  className="col-span-3 rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3 py-2.5 text-sm font-bold text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                >
+                  {COOLDOWN_UNITS.map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {u.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {COOLDOWN_PRESETS.map((preset) => {
+                  const active =
+                    cooldownValue === preset.value &&
+                    cooldownUnit === preset.unit;
                   return (
                     <button
-                      key={mins}
+                      key={preset.label}
                       type="button"
-                      onClick={() => setCooldownMinutes(mins)}
-                      className={`rounded-xl border py-2.5 text-xs font-bold transition-colors ${
-                        selected
+                      onClick={() => {
+                        setCooldownValue(preset.value);
+                        setCooldownUnit(preset.unit);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
+                        active
                           ? "border-[#1C1917] bg-[#1C1917] text-[#A3E635]"
-                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-700 hover:bg-zinc-100"
+                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-700 hover:bg-zinc-200"
                       }`}
                     >
-                      {mins} min
+                      {preset.label}
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-[11px] text-zinc-500">
-                Prevents the same customer from self-stamping twice within{" "}
-                {cooldownMinutes} minutes.
+
+              <p className="mt-2.5 text-[11px] text-zinc-500">
+                {cooldownValue === 0
+                  ? "Cooldown disabled — customers can scan unlimited times."
+                  : `Same customer must wait ${formatCooldownSummary(
+                      cooldownValue,
+                      cooldownUnit
+                    )} between self-stamps.`}
               </p>
             </div>
           </div>
@@ -1101,11 +1221,27 @@ export function KioskClient({
                 onClick={() => {
                   setMode("idle");
                   setCooldownMsg(null);
+                  setCooldownPassId(null);
                 }}
                 className="mt-6 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
               >
                 Returning to counter screen...
               </button>
+
+              {cooldownPassId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOverridePinEntry("");
+                    setOverridePinError(null);
+                    setShowOverridePinModal(true);
+                  }}
+                  className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400 hover:text-zinc-700"
+                >
+                  <Lock className="h-3 w-3" />
+                  Owner PIN Override
+                </button>
+              )}
             </div>
           )}
 
@@ -1343,6 +1479,89 @@ export function KioskClient({
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Owner PIN Override Modal (for stamping during cooldown directly on Kiosk) */}
+      {showOverridePinModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <Lock className="h-3.5 w-3.5" />
+                Owner Override
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowOverridePinModal(false)}
+                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <h3 className="mt-2 text-base font-bold text-zinc-950">
+              Enter 4-digit PIN to override cooldown
+            </h3>
+
+            <div className="mt-4 flex justify-center gap-3">
+              {[0, 1, 2, 3].map((idx) => (
+                <span
+                  key={idx}
+                  className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-lg font-bold ${
+                    overridePinEntry.length > idx
+                      ? "border-zinc-950 bg-zinc-950 text-white"
+                      : "border-zinc-200 bg-[#F7F6F2] text-zinc-400"
+                  }`}
+                >
+                  {overridePinEntry.length > idx ? "•" : ""}
+                </span>
+              ))}
+            </div>
+
+            {overridePinError && (
+              <p className="mt-2.5 text-xs font-semibold text-red-600">
+                {overridePinError}
+              </p>
+            )}
+
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  disabled={isSubmittingOverride}
+                  onClick={() => void handleOverridePinDigit(d)}
+                  className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95 disabled:opacity-60"
+                >
+                  {d}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setOverridePinEntry("")}
+                className="rounded-2xl bg-zinc-100 py-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                disabled={isSubmittingOverride}
+                onClick={() => void handleOverridePinDigit("0")}
+                className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95 disabled:opacity-60"
+              >
+                0
+              </button>
+              <button
+                type="button"
+                aria-label="Backspace"
+                onClick={() => setOverridePinEntry((p) => p.slice(0, -1))}
+                className="flex items-center justify-center rounded-2xl bg-zinc-100 py-3 text-zinc-700 hover:bg-zinc-200"
+              >
+                <Delete className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}
