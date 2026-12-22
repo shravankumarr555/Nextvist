@@ -34,6 +34,7 @@ export interface MessagingSettings {
 
 export interface ReviewSettings {
   googleReviewUrl: string;
+  shopLocationQuery?: string;
   askAfterEnabled: boolean;
   askAfterVisit: number;
 }
@@ -162,6 +163,10 @@ export function parseUserMetadata(
     reviewSettings: {
       googleReviewUrl:
         typeof rawRev.googleReviewUrl === "string" ? rawRev.googleReviewUrl : "",
+      shopLocationQuery:
+        typeof rawRev.shopLocationQuery === "string"
+          ? rawRev.shopLocationQuery
+          : "",
       askAfterEnabled:
         typeof rawRev.askAfterEnabled === "boolean"
           ? rawRev.askAfterEnabled

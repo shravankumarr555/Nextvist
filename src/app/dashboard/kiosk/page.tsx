@@ -27,6 +27,9 @@ export default async function KioskPage() {
           program={ctx.program}
           kioskPin={ctx.metadata.kioskPin}
           lanOrigin={ctx.lanOrigin}
+          googleReviewUrl={ctx.metadata.reviewSettings.googleReviewUrl}
+          askAfterEnabled={ctx.metadata.reviewSettings.askAfterEnabled}
+          askAfterVisit={ctx.metadata.reviewSettings.askAfterVisit}
         />
       )}
     </DashboardShell>

@@ -151,6 +151,9 @@ export default async function JoinProgramPage({
       referrerName={referrerName}
       referralEnabled={merchantMeta.referralEnabled}
       referralBonusStamps={merchantMeta.referralBonusStamps}
+      googleReviewUrl={merchantMeta.reviewSettings.googleReviewUrl}
+      askAfterEnabled={merchantMeta.reviewSettings.askAfterEnabled}
+      askAfterVisit={merchantMeta.reviewSettings.askAfterVisit}
     />
   );
 }

@@ -16,11 +16,13 @@ import {
   CameraOff,
   CheckCircle2,
   Delete,
+  ExternalLink,
   Loader2,
   Lock,
   Plus,
   Sparkles,
   Stamp,
+  Star,
   X,
 } from "lucide-react";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
@@ -31,6 +33,9 @@ interface KioskClientProps {
   program: LoyaltyProgram;
   kioskPin: string;
   lanOrigin: string | null;
+  googleReviewUrl?: string;
+  askAfterEnabled?: boolean;
+  askAfterVisit?: number;
 }
 
 const KIOSK_QR_ELEMENT_ID = "nextvisit-kiosk-qr-reader";
@@ -40,6 +45,9 @@ export function KioskClient({
   program,
   kioskPin,
   lanOrigin,
+  googleReviewUrl = "",
+  askAfterEnabled = true,
+  askAfterVisit = 2,
 }: KioskClientProps) {
   const router = useRouter();
   const scannerRef = useRef<{
@@ -98,17 +106,28 @@ export function KioskClient({
     };
   }, [stopCamera]);
 
-  // Auto-reset celebration screen back to idle after 6 seconds
+  const reviewUrl = `${baseUrl}/review/${program.id}`;
+
+  const showKioskReviewPrompt = Boolean(
+    stampedPass &&
+      (stampedPass.current_stamps >= program.stamps_required ||
+        (askAfterEnabled && stampedPass.current_stamps === askAfterVisit))
+  );
+
+  // Auto-reset celebration screen back to idle (longer delay if review prompt shown)
   useEffect(() => {
     if (mode !== "success") return;
-    const timer = setTimeout(() => {
-      setMode("idle");
-      setStampedPass(null);
-      setQuery("");
-      setErrorMsg(null);
-    }, 6000);
+    const timer = setTimeout(
+      () => {
+        setMode("idle");
+        setStampedPass(null);
+        setQuery("");
+        setErrorMsg(null);
+      },
+      showKioskReviewPrompt ? 11000 : 6000
+    );
     return () => clearTimeout(timer);
-  }, [mode]);
+  }, [mode, showKioskReviewPrompt]);
 
   const executeStamp = useCallback(async (lookupValue: string) => {
     const trimmed = lookupValue.trim();
@@ -455,6 +474,36 @@ export function KioskClient({
                 })}
               </div>
 
+              {showKioskReviewPrompt && (
+                <div className="mt-6 w-full rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="flex items-center gap-1.5 text-sm font-extrabold text-zinc-950">
+                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                        {stampedPass.current_stamps >= program.stamps_required
+                          ? "Card Complete! Leave a Google Review"
+                          : `Enjoyed visit #${stampedPass.current_stamps}?`}
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-600">
+                        Scan on your phone or tap below to rate your visit.
+                      </p>
+                      <a
+                        href={googleReviewUrl.trim() || reviewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800"
+                      >
+                        Leave a Google Review
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                    <div className="shrink-0 rounded-xl bg-white p-2 shadow-2xs">
+                      <QRCodeSVG value={reviewUrl} size={68} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -463,7 +512,7 @@ export function KioskClient({
                 }}
                 className="mt-7 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
               >
-                Done (auto-resets in 6s)
+                Done (auto-resets in {showKioskReviewPrompt ? "11s" : "6s"})
               </button>
             </div>
           )}

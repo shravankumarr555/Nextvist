@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
   Gift,
   Loader2,
   RefreshCw,
   Share2,
   Smartphone,
   Sparkles,
+  Star,
   UserPlus,
   Wallet,
 } from "lucide-react";
@@ -33,6 +37,9 @@ interface JoinPassClientProps {
   referrerName?: string | null;
   referralEnabled?: boolean;
   referralBonusStamps?: number;
+  googleReviewUrl?: string;
+  askAfterEnabled?: boolean;
+  askAfterVisit?: number;
 }
 
 function downloadBase64Pkpass(base64Data: string, fileName: string) {
@@ -66,7 +73,11 @@ export function JoinPassClient({
   referrerName = null,
   referralEnabled = true,
   referralBonusStamps = 1,
+  googleReviewUrl = "",
+  askAfterEnabled = true,
+  askAfterVisit = 2,
 }: JoinPassClientProps) {
+  const router = useRouter();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [pass, setPass] = useState<CustomerPass | null>(initialPass);
@@ -97,12 +108,53 @@ export function JoinPassClient({
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
   const [referralBanner, setReferralBanner] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [autoRedirectCancelled, setAutoRedirectCancelled] = useState(false);
 
   const clientOrigin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
     () => ""
   );
+
+  const isCardCompleted = Boolean(
+    pass && pass.current_stamps >= program.stamps_required
+  );
+  const isVisitMilestoneHit = Boolean(
+    pass && askAfterEnabled && pass.current_stamps >= askAfterVisit
+  );
+  const shouldPromptReview = Boolean(
+    pass && (isCardCompleted || isVisitMilestoneHit)
+  );
+  const gateReviewPath = `/review/${program.id}`;
+  const directGoogleHref = googleReviewUrl.trim() || gateReviewPath;
+
+  // Automatically navigate to the review gate 2 seconds after card completion (or visit milestone)
+  useEffect(() => {
+    if (!pass || !shouldPromptReview || autoRedirectCancelled) return;
+    const seenKey = `nextvisit_review_auto_${pass.id}_${
+      isCardCompleted ? "complete" : `v${askAfterVisit}`
+    }`;
+    try {
+      if (sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, "1");
+    } catch {
+      // Continue even if sessionStorage is unavailable
+    }
+
+    const timer = setTimeout(() => {
+      router.push(gateReviewPath);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [
+    pass,
+    shouldPromptReview,
+    autoRedirectCancelled,
+    isCardCompleted,
+    askAfterVisit,
+    gateReviewPath,
+    router,
+  ]);
 
   const brandBg = normalizeHex(merchant.brand_color);
   const brandFg = getContrastTextColor(brandBg);
@@ -545,6 +597,50 @@ export function JoinPassClient({
                 Show this QR code to staff at checkout to earn stamps.
               </p>
             </div>
+
+            {/* Automatic Card Complete / Milestone Review Banner */}
+            {shouldPromptReview && (
+              <div className="rounded-3xl border border-amber-300 bg-amber-50 p-5 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-zinc-950">
+                    <Star className="h-5 w-5 fill-zinc-950" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-extrabold text-zinc-950">
+                      {isCardCompleted
+                        ? "Card Complete! Opening Google Review..."
+                        : `Enjoyed visit #${pass.current_stamps}? Rate your visit`}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-amber-950/80">
+                      {isCardCompleted
+                        ? `You unlocked ${program.reward_title} at ${merchant.shop_name}. Share a quick rating!`
+                        : `Tell ${merchant.shop_name} how your visit went—4 & 5 stars go straight to Google Reviews.`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <a
+                    href={directGoogleHref}
+                    target={googleReviewUrl.trim() ? "_blank" : undefined}
+                    rel={googleReviewUrl.trim() ? "noopener noreferrer" : undefined}
+                    onClick={() => setAutoRedirectCancelled(true)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800"
+                  >
+                    Leave a Google Review
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+
+                  <Link
+                    href={gateReviewPath}
+                    onClick={() => setAutoRedirectCancelled(true)}
+                    className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 hover:bg-zinc-100"
+                  >
+                    1–5 Star Rating
+                  </Link>
+                </div>
+              </div>
+            )}
 
             {/* Apple & Google Wallet Actions */}
             <div className="grid gap-3 sm:grid-cols-2">

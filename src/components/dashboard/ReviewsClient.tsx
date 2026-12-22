@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -11,11 +11,17 @@ import {
   ExternalLink,
   Inbox,
   Loader2,
+  MapPin,
   MessageSquareHeart,
   QrCode,
+  Search,
   Star,
 } from "lucide-react";
 import type { PrivateReviewFeedback, ReviewSettings } from "@/lib/merchant-data";
+import {
+  getGoogleMapsEmbedUrl,
+  resolveReviewAndLocationInput,
+} from "@/lib/reviews";
 import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 interface ReviewsClientProps {
@@ -24,15 +30,28 @@ interface ReviewsClientProps {
   initialSettings: ReviewSettings;
   initialPrivateReviews: PrivateReviewFeedback[];
   lanOrigin: string | null;
+  googleMapsApiKey?: string;
 }
 
 export function ReviewsClient({
+  merchant,
   program,
   initialSettings,
   initialPrivateReviews,
   lanOrigin,
+  googleMapsApiKey = "",
 }: ReviewsClientProps) {
   const [settings, setSettings] = useState<ReviewSettings>(initialSettings);
+  const [locationInput, setLocationInput] = useState<string>(
+    initialSettings.shopLocationQuery?.trim() ||
+      initialSettings.googleReviewUrl?.trim() ||
+      ""
+  );
+  const [previewQuery, setPreviewQuery] = useState<string>(
+    initialSettings.shopLocationQuery?.trim() ||
+      initialSettings.googleReviewUrl?.trim() ||
+      ""
+  );
   const [reviews, setReviews] = useState<PrivateReviewFeedback[]>(
     initialPrivateReviews
   );
@@ -40,6 +59,7 @@ export function ReviewsClient({
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const storageKey = `nextvisit_reviews_${program.id}`;
 
@@ -55,12 +75,27 @@ export function ReviewsClient({
   );
   const reviewUrl = `${baseUrl}/review/${program.id}`;
 
+  const resolvedPreview = useMemo(
+    () =>
+      resolveReviewAndLocationInput(
+        locationInput,
+        settings.shopLocationQuery || ""
+      ),
+    [locationInput, settings.shopLocationQuery]
+  );
+
+  const mapEmbedUrl = useMemo(
+    () => getGoogleMapsEmbedUrl(previewQuery, googleMapsApiKey),
+    [previewQuery, googleMapsApiKey]
+  );
+
   function flash(msg: string) {
     setToast(msg);
-    setTimeout(() => setToast(null), 2500);
+    setTimeout(() => setToast(null), 2600);
   }
 
   async function persistSettings(next: ReviewSettings) {
+    setErrorMsg(null);
     setSettings(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -75,17 +110,43 @@ export function ReviewsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviewSettings: next }),
       });
-      if (res.ok) {
-        flash("Review settings saved");
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(errData.error || "Could not save review settings.");
       }
+      flash("Review settings saved");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to save.");
     } finally {
       setIsSaving(false);
     }
   }
 
+  function handlePreviewOnMap() {
+    const query = locationInput.trim() || merchant.shop_name;
+    setPreviewQuery(query);
+  }
+
   async function handleSaveForm(e: FormEvent) {
     e.preventDefault();
-    await persistSettings(settings);
+    const resolved = resolveReviewAndLocationInput(
+      locationInput,
+      settings.shopLocationQuery || ""
+    );
+
+    if (locationInput.trim()) {
+      setPreviewQuery(
+        resolved.shopLocationQuery || resolved.googleReviewUrl || locationInput.trim()
+      );
+    }
+
+    await persistSettings({
+      ...settings,
+      googleReviewUrl: resolved.googleReviewUrl,
+      shopLocationQuery: resolved.shopLocationQuery,
+    });
   }
 
   async function handleToggleResolved(id: string) {
@@ -150,22 +211,90 @@ export function ReviewsClient({
             htmlFor="google-review-url"
             className="block text-xs font-semibold uppercase tracking-wider text-zinc-600"
           >
-            Google Business Review Link
+            Google Business Review Link or Shop Location
           </label>
-          <input
-            id="google-review-url"
-            type="url"
-            value={settings.googleReviewUrl}
-            onChange={(e) =>
-              setSettings((s) => ({ ...s, googleReviewUrl: e.target.value }))
-            }
-            placeholder="https://g.page/r/your-shop-id/review"
-            className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-4 py-3 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
-          />
+          <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
+              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                id="google-review-url"
+                type="text"
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
+                placeholder="7GWQ+HFR Gagan enterprises, Doddaballapura or https://g.page/r/.../review"
+                className="w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] py-3 pl-10 pr-4 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handlePreviewOnMap}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-black/15 bg-white px-4 py-3 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-100"
+            >
+              <Search className="h-3.5 w-3.5" />
+              Find / Preview on Map
+            </button>
+          </div>
           <p className="mt-1.5 text-xs text-zinc-500">
-            Find this in Google Business Profile → Ask for reviews.
+            Paste a Google Review / Maps link (<code>g.page/r/...</code>,{" "}
+            <code>writereview?placeid=...</code>, <code>maps.app.goo.gl/...</code>)
+            or type your shop name, Plus Code, or address.
           </p>
+
+          {resolvedPreview.googleReviewUrl && (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-white/80 px-3 py-2 text-[11px] text-zinc-600">
+              <span className="min-w-0 truncate">
+                <strong className="text-zinc-900">Resolved link:</strong>{" "}
+                <span className="font-mono">{resolvedPreview.googleReviewUrl}</span>
+              </span>
+              <a
+                href={resolvedPreview.googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 underline"
+              >
+                Test link
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          )}
         </div>
+
+        {/* Live Interactive Google Maps Embed Preview */}
+        {mapEmbedUrl && (
+          <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-black/5 bg-[#EFECE6] px-4 py-2 text-[11px] font-semibold text-zinc-700">
+              <span className="flex items-center gap-1.5 truncate">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                Map Preview: {previewQuery}
+              </span>
+              {resolvedPreview.googleReviewUrl && (
+                <a
+                  href={resolvedPreview.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 text-zinc-900 underline"
+                >
+                  Open Maps
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+            <iframe
+              title={`Map preview for ${merchant.shop_name}`}
+              src={mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-56 w-full border-0"
+            />
+          </div>
+        )}
+
+        {errorMsg && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+            {errorMsg}
+          </div>
+        )}
 
         {/* Ask after visit # toggle + count */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200/80 bg-[#F7F6F2] p-4">
@@ -192,7 +321,7 @@ export function ReviewsClient({
             <div>
               <p className="text-sm font-bold text-zinc-950">Ask after visit #</p>
               <p className="text-xs text-zinc-500">
-                Lock-screen prompt triggers automatically once a customer hits
+                Opens automatically when a customer completes their card or hits
                 this visit count.
               </p>
             </div>
