@@ -112,12 +112,24 @@ export function TeamClient({
       const data = (await res.json()) as {
         error?: string;
         message?: string;
+        inviteSent?: boolean;
         alreadyRegistered?: boolean;
+        authUserExists?: boolean;
+        inviteStatus?: number | null;
+        inviteCode?: string | null;
+        inviteError?: string | null;
+        keySource?: string;
         member?: StoreMember;
       };
       if (!res.ok || !data.member) {
-        console.error("[TeamClient] Invite API error:", data);
-        throw new Error(data.error || "Could not invite team member.");
+        console.error("[TeamClient] Invite API error:", {
+          httpStatus: res.status,
+          ...data,
+        });
+        const statusPart = data.inviteStatus ?? res.status;
+        const codePart = data.inviteCode ? ` [${data.inviteCode}]` : "";
+        const rawErr = data.error || "Could not invite team member.";
+        throw new Error(`Invite failed (HTTP ${statusPart}${codePart}): ${rawErr}`);
       }
 
       setMembers((prev) => [
@@ -132,7 +144,7 @@ export function TeamClient({
       setNoticeMsg(feedback);
       flash(
         data.alreadyRegistered
-          ? `Added ${data.member.email} (${data.member.role})`
+          ? `Added ${data.member.email} (existing auth user)`
           : `Invite email sent to ${data.member.email}`
       );
       router.refresh();

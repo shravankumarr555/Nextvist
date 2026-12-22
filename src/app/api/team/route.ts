@@ -1,8 +1,11 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { createClient as createSupabaseAdminClient } from "@supabase/supabase-js";
 import { createSafeClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  getRuntimeEnvVar,
+  getSupabaseEnv,
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
@@ -83,10 +86,16 @@ function isAlreadyRegisteredAuthError(err: {
   );
 }
 
-async function findAuthUserIdByEmail(
+interface AuthUserSummary {
+  id: string;
+  email: string;
+  confirmed: boolean;
+}
+
+async function findAuthUserByEmail(
   supabaseAdmin: ReturnType<typeof createAdminClient>,
   email: string
-): Promise<string | null> {
+): Promise<AuthUserSummary | null> {
   const target = email.trim().toLowerCase();
   try {
     for (let page = 1; page <= 10; page += 1) {
@@ -99,7 +108,13 @@ async function findAuthUserIdByEmail(
       const found = usersPage.users.find(
         (u) => u.email?.toLowerCase() === target
       );
-      if (found) return found.id;
+      if (found) {
+        return {
+          id: found.id,
+          email: found.email ?? target,
+          confirmed: Boolean(found.email_confirmed_at || found.confirmed_at),
+        };
+      }
       if (usersPage.users.length < 200) break;
     }
   } catch (err) {
@@ -143,21 +158,57 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isSupabaseAdminConfigured()) {
-      console.error(
-        "[POST /api/team] SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY is not configured."
-      );
+    // Explicitly resolve SUPABASE_SERVICE_ROLE_KEY (Cloudflare env or process.env),
+    // falling back to SUPABASE_SECRET_KEY — never NEXT_PUBLIC_SUPABASE_ANON_KEY.
+    const {
+      url: supabaseUrl,
+      publishableKey,
+      anonKey,
+      secretKey,
+      secretKeySource,
+    } = getSupabaseEnv();
+
+    const explicitServiceRoleKey = getRuntimeEnvVar(
+      "SUPABASE_SERVICE_ROLE_KEY",
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+    const adminApiKey =
+      explicitServiceRoleKey &&
+      explicitServiceRoleKey !== publishableKey &&
+      explicitServiceRoleKey !== anonKey
+        ? explicitServiceRoleKey
+        : secretKey;
+
+    if (
+      !supabaseUrl ||
+      !adminApiKey ||
+      adminApiKey === publishableKey ||
+      adminApiKey === anonKey ||
+      !isSupabaseAdminConfigured()
+    ) {
+      console.error("[POST /api/team] Missing or invalid admin key:", {
+        hasUrl: Boolean(supabaseUrl),
+        hasServiceRoleKey: Boolean(explicitServiceRoleKey),
+        secretKeySource,
+      });
       return NextResponse.json(
         {
           error:
-            "SUPABASE_SERVICE_ROLE_KEY is not configured on the server — cannot send invite email.",
+            "SUPABASE_SERVICE_ROLE_KEY is missing or invalid in the server environment (must not be the anon/publishable key). Cannot send invite email.",
+          inviteStatus: 500,
+          keySource: secretKeySource,
         },
         { status: 500 }
       );
     }
 
     const merchantId = membership?.merchantId ?? user.id;
-    const supabaseAdmin = createAdminClient();
+    const supabaseAdmin = createSupabaseAdminClient(supabaseUrl, adminApiKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
 
     const { data: merchantRow } = await supabaseAdmin
       .from("merchants")
@@ -202,39 +253,55 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check whether this email already exists in auth.users before calling inviteUserByEmail
+    const existingAuthUser = await findAuthUserByEmail(supabaseAdmin, email);
+
     // Trigger Supabase Auth invite email via configured Custom SMTP (Resend)
     const { data: inviteData, error: inviteError } =
       await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
         redirectTo: INVITE_REDIRECT_URL,
       });
 
-    let alreadyRegistered = false;
-    let invitedUserId: string | null = inviteData?.user?.id ?? null;
+    let alreadyRegistered = Boolean(existingAuthUser?.confirmed);
+    const invitedUserId: string | null =
+      inviteData?.user?.id ?? existingAuthUser?.id ?? null;
+    let inviteStatus = 200;
+    let inviteCode: string | null = null;
+    let inviteErrorMessage: string | null = null;
 
     if (inviteError) {
+      inviteStatus =
+        typeof inviteError.status === "number" &&
+        inviteError.status >= 400 &&
+        inviteError.status < 600
+          ? inviteError.status
+          : 500;
+      inviteCode = inviteError.code ?? null;
+      inviteErrorMessage =
+        inviteError.message || "Failed to send invite email via Supabase Auth.";
+
+      console.error("[POST /api/team] inviteUserByEmail failed:", {
+        email,
+        keySource: secretKeySource,
+        authUserExists: Boolean(existingAuthUser),
+        authUserConfirmed: Boolean(existingAuthUser?.confirmed),
+        status: inviteStatus,
+        code: inviteCode,
+        message: inviteErrorMessage,
+      });
+
       if (isAlreadyRegisteredAuthError(inviteError)) {
         alreadyRegistered = true;
-        invitedUserId = await findAuthUserIdByEmail(supabaseAdmin, email);
       } else {
-        console.error("[POST /api/team] inviteUserByEmail failed:", {
-          email,
-          code: inviteError.code,
-          status: inviteError.status,
-          message: inviteError.message,
-        });
-        const statusCode =
-          typeof inviteError.status === "number" &&
-          inviteError.status >= 400 &&
-          inviteError.status < 600
-            ? inviteError.status
-            : 500;
         return NextResponse.json(
           {
-            error:
-              inviteError.message ||
-              "Failed to send invite email via Supabase Auth.",
+            error: inviteErrorMessage,
+            inviteStatus,
+            inviteCode,
+            authUserExists: Boolean(existingAuthUser),
+            keySource: secretKeySource,
           },
-          { status: statusCode }
+          { status: inviteStatus }
         );
       }
     }
@@ -263,8 +330,8 @@ export async function POST(request: Request) {
     };
 
     const successMessage = alreadyRegistered
-      ? "User already has a NextVisit account — they can sign in at /login to access this branch."
-      : `Invite email sent to ${email}. They can accept it from their inbox or sign in at /login.`;
+      ? `User already exists in auth.users (${inviteErrorMessage ?? "already registered"}) — Supabase inviteUserByEmail does not send a new email to existing accounts. Branch access saved; they can sign in at /login.`
+      : `Invite email sent to ${email} via Supabase Auth.`;
 
     const { data: inserted, error: insertErr } = await supabaseAdmin
       .from("store_members")
@@ -286,7 +353,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: true,
+          inviteSent: !alreadyRegistered,
           alreadyRegistered,
+          authUserExists: Boolean(existingAuthUser || alreadyRegistered),
+          inviteStatus,
+          inviteCode,
+          inviteError: inviteErrorMessage,
+          keySource: secretKeySource,
           message: successMessage,
           member: inserted,
         },
@@ -327,7 +400,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: true,
+          inviteSent: !alreadyRegistered,
           alreadyRegistered,
+          authUserExists: Boolean(existingAuthUser || alreadyRegistered),
+          inviteStatus,
+          inviteCode,
+          inviteError: inviteErrorMessage,
+          keySource: secretKeySource,
           message: successMessage,
           member: fallbackMember,
         },
