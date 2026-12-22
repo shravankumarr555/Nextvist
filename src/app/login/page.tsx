@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { LoginClient } from "@/components/LoginClient";
 import { getSiteUrl } from "@/lib/site";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSafeClient } from "@/lib/supabase/server";
 
@@ -36,6 +37,7 @@ export default async function LoginPage({
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
+        await resolveUserMerchantMembership(user.id, user.email ?? "");
         redirect(nextPath);
       }
     }

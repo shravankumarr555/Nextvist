@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSafeClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/site";
+import { resolveUserMerchantMembership } from "@/lib/multistore";
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
@@ -33,6 +34,12 @@ export async function GET(request: Request) {
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          await resolveUserMerchantMembership(user.id, user.email ?? "");
+        }
         return NextResponse.redirect(`${origin}${nextPath}`);
       }
     }
@@ -43,6 +50,12 @@ export async function GET(request: Request) {
         token_hash: tokenHash,
       });
       if (!error) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          await resolveUserMerchantMembership(user.id, user.email ?? "");
+        }
         return NextResponse.redirect(`${origin}${nextPath}`);
       }
     }

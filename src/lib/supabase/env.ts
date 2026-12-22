@@ -30,6 +30,12 @@ export function getRuntimeEnvVar(
   return buildTimeValue?.trim() ?? "";
 }
 
+function isValidAdminKey(value: string): boolean {
+  return (
+    Boolean(value) && (value.startsWith("sb_secret_") || value.startsWith("eyJ"))
+  );
+}
+
 export function getSupabaseEnv() {
   const url = getRuntimeEnvVar(
     "NEXT_PUBLIC_SUPABASE_URL",
@@ -39,10 +45,19 @@ export function getSupabaseEnv() {
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   );
-  const secretKey = getRuntimeEnvVar(
+  const serviceRoleKey = getRuntimeEnvVar(
+    "SUPABASE_SERVICE_ROLE_KEY",
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+  const legacySecretKey = getRuntimeEnvVar(
     "SUPABASE_SECRET_KEY",
     process.env.SUPABASE_SECRET_KEY
   );
+  const secretKey = isValidAdminKey(serviceRoleKey)
+    ? serviceRoleKey
+    : isValidAdminKey(legacySecretKey)
+    ? legacySecretKey
+    : serviceRoleKey || legacySecretKey;
 
   return {
     url,
@@ -65,9 +80,5 @@ export function isSupabaseConfigured(): boolean {
 
 export function isSupabaseAdminConfigured(): boolean {
   const { secretKey } = getSupabaseEnv();
-  return (
-    isSupabaseConfigured() &&
-    Boolean(secretKey) &&
-    (secretKey.startsWith("sb_secret_") || secretKey.startsWith("eyJ"))
-  );
+  return isSupabaseConfigured() && isValidAdminKey(secretKey);
 }

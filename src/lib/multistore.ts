@@ -312,6 +312,12 @@ export async function resolveUserMerchantMembership(
     .maybeSingle<StoreMember>();
 
   if (!tableErr && byUserId) {
+    if (byUserId.status !== "active" || byUserId.user_id !== userId) {
+      await dbClient
+        .from("store_members")
+        .update({ user_id: userId, status: "active" })
+        .eq("id", byUserId.id);
+    }
     return {
       merchantId: byUserId.merchant_id,
       role: byUserId.role,
@@ -328,12 +334,12 @@ export async function resolveUserMerchantMembership(
       .maybeSingle<StoreMember>();
 
     if (byEmail) {
-      // Activate invited staff member on first sign-in
+      // Activate invited staff member on sign-in (and any other invited rows for this email)
       if (byEmail.status !== "active" || byEmail.user_id !== userId) {
         await dbClient
           .from("store_members")
           .update({ user_id: userId, status: "active" })
-          .eq("id", byEmail.id);
+          .ilike("email", cleanEmail);
       }
       return {
         merchantId: byEmail.merchant_id,

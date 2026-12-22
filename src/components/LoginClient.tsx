@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 interface LoginClientProps {
@@ -15,6 +15,40 @@ interface LoginClientProps {
   supabasePublishableKey?: string;
 }
 
+interface MembershipResult {
+  merchantId: string;
+  role: "owner" | "manager" | "staff";
+  assignedLocationId: string | null;
+}
+
+async function activateMembershipRequest(): Promise<MembershipResult | null> {
+  try {
+    const res = await fetch("/api/auth/activate-membership", {
+      method: "POST",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      membership?: MembershipResult | null;
+    };
+    return data.membership ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function resolvePostLoginDestination(
+  membership: MembershipResult | null,
+  nextPath: string
+): string {
+  if (nextPath && nextPath !== "/dashboard") {
+    return nextPath;
+  }
+  if (membership?.role === "staff") {
+    return "/scan";
+  }
+  return nextPath || "/dashboard";
+}
+
 export function LoginClient({
   nextPath,
   initialMode = "login",
@@ -24,12 +58,68 @@ export function LoginClient({
   supabasePublishableKey,
 }: LoginClientProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "signup" | "forgot">(initialMode);
+  const [mode, setMode] = useState<
+    "login" | "signup" | "forgot" | "invite_setup"
+  >(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteDestination, setInviteDestination] = useState<string>(
+    nextPath || "/dashboard"
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabaseConfigured && (!supabaseUrl || !supabasePublishableKey)) {
+      return;
+    }
+
+    let active = true;
+    const hash =
+      typeof window !== "undefined" ? window.location.hash.toLowerCase() : "";
+    const isInviteHash =
+      hash.includes("type=invite") ||
+      (hash.includes("access_token=") && !hash.includes("type=recovery"));
+
+    if (!isInviteHash) return;
+
+    const supabase = createClient(supabaseUrl, supabasePublishableKey);
+
+    async function handleInviteSession(userEmail?: string) {
+      const membership = await activateMembershipRequest();
+      if (!active) return;
+      setInviteDestination(resolvePostLoginDestination(membership, nextPath));
+      if (userEmail) setEmail(userEmail);
+      setMode("invite_setup");
+      setNoticeMsg(
+        "Your team invite is now active! Set a password below for future logins, or continue straight to your dashboard."
+      );
+    }
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active && data?.session) {
+          void handleInviteSession(data.session.user?.email ?? undefined);
+        }
+      })
+      .catch(() => {});
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || !session) return;
+      if (event === "SIGNED_IN") {
+        void handleInviteSession(session.user?.email ?? undefined);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [nextPath, supabaseConfigured, supabaseUrl, supabasePublishableKey]);
 
   async function maybeLaunchSavedDraft() {
     try {
@@ -77,6 +167,22 @@ export function LoginClient({
     setIsLoading(true);
     try {
       const supabase = createClient(supabaseUrl, supabasePublishableKey);
+
+      if (mode === "invite_setup") {
+        if (password.length < 6) {
+          throw new Error("Password must be at least 6 characters.");
+        }
+        const { error: updateErr } = await supabase.auth.updateUser({
+          password,
+        });
+        if (updateErr) throw updateErr;
+
+        const membership = await activateMembershipRequest();
+        const dest = resolvePostLoginDestination(membership, nextPath);
+        router.push(dest);
+        router.refresh();
+        return;
+      }
 
       if (mode === "forgot") {
         const cleanEmail = email.trim();
@@ -130,8 +236,11 @@ export function LoginClient({
         if (error) throw error;
       }
 
-      await maybeLaunchSavedDraft();
-      router.push(nextPath || "/dashboard");
+      const membership = await activateMembershipRequest();
+      if (!membership) {
+        await maybeLaunchSavedDraft();
+      }
+      router.push(resolvePostLoginDestination(membership, nextPath));
       router.refresh();
     } catch (err) {
       setErrorMsg(
@@ -146,17 +255,27 @@ export function LoginClient({
     <div className="mx-auto w-full max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-xs sm:p-8">
       <div className="text-center">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1C1917] text-sm font-extrabold text-[#A3E635]">
-          {mode === "forgot" ? <Mail className="h-5 w-5" /> : "NV"}
+          {mode === "forgot" ? (
+            <Mail className="h-5 w-5" />
+          ) : mode === "invite_setup" ? (
+            <KeyRound className="h-5 w-5" />
+          ) : (
+            "NV"
+          )}
         </span>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B]">
-          {mode === "forgot"
+          {mode === "invite_setup"
+            ? "Accept team invite"
+            : mode === "forgot"
             ? "Reset your password"
             : mode === "login"
             ? "Welcome back"
             : "Create NextVisit account"}
         </h1>
         <p className="mt-1.5 text-sm text-[#52525B]">
-          {mode === "forgot"
+          {mode === "invite_setup"
+            ? "Set a password for future sign-ins or continue straight to your branch."
+            : mode === "forgot"
             ? "Enter your account email and we'll send you a reset link."
             : mode === "login"
             ? "Sign in to manage your NextVisit loyalty card and staff scanner."
@@ -164,7 +283,7 @@ export function LoginClient({
         </p>
       </div>
 
-      {mode !== "forgot" && (
+      {mode !== "forgot" && mode !== "invite_setup" && (
         <div className="mt-6 grid grid-cols-2 rounded-full border border-black/10 bg-[#EFECE6] p-1 text-xs font-bold">
           <button
             type="button"
@@ -212,23 +331,25 @@ export function LoginClient({
       )}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <div>
-          <label
-            htmlFor="auth-email"
-            className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
-          >
-            Email
-          </label>
-          <input
-            id="auth-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="owner@coffeeshop.com"
-            className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
-          />
-        </div>
+        {mode !== "invite_setup" && (
+          <div>
+            <label
+              htmlFor="auth-email"
+              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+            >
+              Email
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="owner@coffeeshop.com"
+              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+            />
+          </div>
+        )}
 
         {mode !== "forgot" && (
           <div>
@@ -237,7 +358,7 @@ export function LoginClient({
                 htmlFor="auth-password"
                 className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
               >
-                Password
+                {mode === "invite_setup" ? "Create Password" : "Password"}
               </label>
               {mode === "login" && (
                 <button
@@ -278,7 +399,9 @@ export function LoginClient({
             </>
           ) : (
             <>
-              {mode === "forgot"
+              {mode === "invite_setup"
+                ? "Save password & continue"
+                : mode === "forgot"
                 ? "Send reset link"
                 : mode === "login"
                 ? "Sign in"
@@ -287,6 +410,20 @@ export function LoginClient({
             </>
           )}
         </button>
+
+        {mode === "invite_setup" && (
+          <button
+            type="button"
+            onClick={() => {
+              router.push(inviteDestination);
+              router.refresh();
+            }}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-black/10 bg-[#EFECE6] px-4 py-2.5 text-xs font-bold text-[#18181B] hover:bg-white"
+          >
+            Skip for now &amp; continue
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
 
         {mode === "forgot" && (
           <button

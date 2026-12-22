@@ -48,6 +48,7 @@ export function TeamClient({
   const [locationId, setLocationId] = useState<string>("");
   const [isInviting, setIsInviting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   function flash(msg: string) {
@@ -95,6 +96,7 @@ export function TeamClient({
   async function handleInvite(e: FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
+    setNoticeMsg(null);
     setIsInviting(true);
 
     try {
@@ -109,9 +111,12 @@ export function TeamClient({
       });
       const data = (await res.json()) as {
         error?: string;
+        message?: string;
+        alreadyRegistered?: boolean;
         member?: StoreMember;
       };
       if (!res.ok || !data.member) {
+        console.error("[TeamClient] Invite API error:", data);
         throw new Error(data.error || "Could not invite team member.");
       }
 
@@ -122,9 +127,17 @@ export function TeamClient({
         data.member!,
       ]);
       setEmail("");
-      flash(`Invited ${data.member.email} as ${data.member.role}`);
+      const feedback =
+        data.message || `Invite email sent to ${data.member.email}.`;
+      setNoticeMsg(feedback);
+      flash(
+        data.alreadyRegistered
+          ? `Added ${data.member.email} (${data.member.role})`
+          : `Invite email sent to ${data.member.email}`
+      );
       router.refresh();
     } catch (err) {
+      console.error("[TeamClient] Send Invite failed:", err);
       setErrorMsg(err instanceof Error ? err.message : "Invite failed.");
     } finally {
       setIsInviting(false);
@@ -195,6 +208,12 @@ export function TeamClient({
         {errorMsg && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
             {errorMsg}
+          </div>
+        )}
+
+        {noticeMsg && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+            {noticeMsg}
           </div>
         )}
 
