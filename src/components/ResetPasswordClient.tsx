@@ -3,7 +3,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 interface ResetPasswordClientProps {
@@ -11,6 +17,9 @@ interface ResetPasswordClientProps {
   supabaseUrl?: string;
   supabasePublishableKey?: string;
   initialError?: string | null;
+  initialHasSession?: boolean | null;
+  initialIsInvite?: boolean;
+  initialUserEmail?: string | null;
 }
 
 export function ResetPasswordClient({
@@ -18,20 +27,26 @@ export function ResetPasswordClient({
   supabaseUrl,
   supabasePublishableKey,
   initialError,
+  initialHasSession = null,
+  initialIsInvite = false,
+  initialUserEmail = null,
 }: ResetPasswordClientProps) {
   const router = useRouter();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const isMissingConfig =
     !supabaseConfigured && (!supabaseUrl || !supabasePublishableKey);
-  const [hasSession, setHasSession] = useState<boolean | null>(() =>
-    isMissingConfig ? false : null
-  );
+  const [hasSession, setHasSession] = useState<boolean | null>(() => {
+    if (isMissingConfig) return false;
+    return initialHasSession;
+  });
+  const [isInvite, setIsInvite] = useState<boolean>(initialIsInvite);
+  const [userEmail, setUserEmail] = useState<string | null>(initialUserEmail);
   const [isLoading, setIsLoading] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(
     initialError === "expired"
-      ? "This password reset link is invalid or has expired. Request a new one from the login page."
+      ? "This password link is invalid or has expired. Request a new one from the login page or ask your shop owner to re-send the invite."
       : initialError === "config"
       ? "Supabase credentials are missing."
       : null
@@ -43,16 +58,91 @@ export function ResetPasswordClient({
     let active = true;
     const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    async function initSessionFromUrl() {
+      const rawHash =
+        typeof window !== "undefined"
+          ? window.location.hash.replace(/^#/, "")
+          : "";
+      const hashParams = new URLSearchParams(rawHash);
+      const searchParams =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search)
+          : new URLSearchParams();
+
+      const hashType = hashParams.get("type");
+      const queryType = searchParams.get("type");
+      if (hashType === "invite" || queryType === "invite") {
+        setIsInvite(true);
+      }
+
+      const hashErrDesc = hashParams.get("error_description");
+      const hashErr = hashParams.get("error");
+      if (hashErrDesc || hashErr) {
         if (active) {
-          setHasSession(Boolean(data?.session));
+          setErrorMsg(hashErrDesc || hashErr);
+          setHasSession(false);
         }
-      })
-      .catch(() => {
-        if (active) setHasSession(false);
-      });
+        return;
+      }
+
+      const accessToken = hashParams.get("access_token");
+      const refreshToken = hashParams.get("refresh_token");
+
+      const { data: currentData } = await supabase.auth.getSession();
+      if (!active) return;
+
+      if (currentData?.session) {
+        setHasSession(true);
+        if (currentData.session.user?.email) {
+          setUserEmail(currentData.session.user.email);
+        }
+        if (accessToken && typeof window !== "undefined") {
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search
+          );
+        }
+        return;
+      }
+
+      // Implicit invite/recovery tokens in URL hash (#access_token=...&refresh_token=...&type=invite)
+      if (accessToken && refreshToken) {
+        const { data: setData, error: setErr } = await supabase.auth.setSession(
+          {
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          }
+        );
+        if (!active) return;
+
+        if (setErr) {
+          setErrorMsg(setErr.message);
+          setHasSession(false);
+        } else if (setData?.session) {
+          setHasSession(true);
+          if (setData.session.user?.email) {
+            setUserEmail(setData.session.user.email);
+          }
+          if (typeof window !== "undefined") {
+            window.history.replaceState(
+              null,
+              "",
+              window.location.pathname + window.location.search
+            );
+          }
+        } else {
+          setHasSession(false);
+        }
+        return;
+      }
+
+      setHasSession(Boolean(initialHasSession));
+    }
+
+    initSessionFromUrl().catch(() => {
+      if (active) setHasSession(Boolean(initialHasSession));
+    });
 
     const {
       data: { subscription },
@@ -60,6 +150,9 @@ export function ResetPasswordClient({
       if (!active) return;
       if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || session) {
         setHasSession(true);
+        if (session?.user?.email) {
+          setUserEmail(session.user.email);
+        }
         setErrorMsg(null);
       }
     });
@@ -68,7 +161,12 @@ export function ResetPasswordClient({
       active = false;
       subscription.unsubscribe();
     };
-  }, [isMissingConfig, supabaseUrl, supabasePublishableKey]);
+  }, [
+    initialHasSession,
+    isMissingConfig,
+    supabaseUrl,
+    supabasePublishableKey,
+  ]);
 
   async function handleUpdatePassword(e: FormEvent) {
     e.preventDefault();
@@ -94,16 +192,23 @@ export function ResetPasswordClient({
         throw error;
       }
 
+      // Activate invited store_members row (sets status = 'active' and user_id)
+      try {
+        await fetch("/api/auth/activate-membership", { method: "POST" });
+      } catch {
+        // Fallback: /dashboard SSR also calls resolveUserMerchantMembership
+      }
+
       setIsDone(true);
       setTimeout(() => {
         router.push("/dashboard");
         router.refresh();
-      }, 1500);
+      }, 1200);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Could not update your password. Request a new reset link."
+          : "Could not save your password. Request a new link."
       );
     } finally {
       setIsLoading(false);
@@ -117,12 +222,18 @@ export function ResetPasswordClient({
           <KeyRound className="h-5 w-5" />
         </span>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B]">
-          Set a new password
+          {isInvite ? "Create Your Password" : "Set a new password"}
         </h1>
         <p className="mt-1.5 text-sm text-[#52525B]">
-          Choose a strong password (at least 8 characters) for your NextVisit
-          merchant account.
+          {isInvite
+            ? "Finish accepting your NextVisit team invite by choosing a password (at least 8 characters)."
+            : "Choose a strong password (at least 8 characters) for your NextVisit account."}
         </p>
+        {userEmail && (
+          <p className="mt-2 inline-block rounded-full border border-black/10 bg-[#EFECE6] px-3 py-1 text-xs font-semibold text-[#18181B]">
+            {userEmail}
+          </p>
+        )}
       </div>
 
       {errorMsg && (
@@ -135,7 +246,9 @@ export function ResetPasswordClient({
         <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
           <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
           <p className="mt-2 text-sm font-bold text-emerald-950">
-            Password updated successfully!
+            {isInvite
+              ? "Password created & team access activated!"
+              : "Password updated successfully!"}
           </p>
           <p className="mt-1 text-xs text-emerald-800">
             Redirecting you to your dashboard…
@@ -144,11 +257,11 @@ export function ResetPasswordClient({
       ) : hasSession === false && !initialError ? (
         <div className="mt-6 space-y-4 rounded-2xl border border-black/10 bg-[#EFECE6] p-5 text-center">
           <p className="text-sm font-semibold text-[#18181B]">
-            Open the reset link from your email first
+            Open the invite or reset link from your email first
           </p>
           <p className="text-xs leading-relaxed text-[#52525B]">
-            To reset your password, click the recovery link sent to your email
-            or request a fresh reset link on the login screen.
+            To set your password, click the link sent to your email or request a
+            fresh reset link on the login screen.
           </p>
           <Link
             href="/login?mode=forgot"
@@ -184,7 +297,7 @@ export function ResetPasswordClient({
               htmlFor="confirm-password"
               className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
             >
-              Confirm new password
+              Confirm password
             </label>
             <input
               id="confirm-password"
@@ -206,11 +319,11 @@ export function ResetPasswordClient({
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Updating password...
+                Saving password...
               </>
             ) : (
               <>
-                Save new password
+                {isInvite ? "Create Password & Continue" : "Save new password"}
                 <ArrowRight className="h-4 w-4" />
               </>
             )}

@@ -68,7 +68,7 @@ export async function GET() {
   }
 }
 
-const INVITE_REDIRECT_URL = "https://nextvisit.co.in/login";
+const INVITE_REDIRECT_URL = "https://nextvisit.co.in/reset-password";
 
 function isAlreadyRegisteredAuthError(err: {
   message?: string;
