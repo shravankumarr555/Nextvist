@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSafeClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -82,6 +83,8 @@ export interface MerchantContext {
   userEmail: string;
   merchant: Merchant | null;
   program: LoyaltyProgram | null;
+  programs: LoyaltyProgram[];
+  programPassCounts: Record<string, number>;
   passes: CustomerPass[];
   metadata: MerchantMetadata;
   lanOrigin: string | null;
@@ -238,6 +241,8 @@ export async function getAuthenticatedMerchantContext(
       userEmail: "",
       merchant: null,
       program: null,
+      programs: [],
+      programPassCounts: {},
       passes: [],
       metadata: parseUserMetadata(null),
       lanOrigin: getLanOrigin(3000),
@@ -252,6 +257,8 @@ export async function getAuthenticatedMerchantContext(
       userEmail: "",
       merchant: null,
       program: null,
+      programs: [],
+      programPassCounts: {},
       passes: [],
       metadata: parseUserMetadata(null),
       lanOrigin: getLanOrigin(3000),
@@ -274,13 +281,45 @@ export async function getAuthenticatedMerchantContext(
     .eq("id", user.id)
     .maybeSingle<Merchant>();
 
-  const { data: program } = await dbClient
+  const { data: programRows } = await dbClient
     .from("loyalty_programs")
     .select("*")
     .eq("merchant_id", user.id)
     .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<LoyaltyProgram>();
+    .limit(50);
+
+  const programs = (programRows as LoyaltyProgram[]) ?? [];
+
+  let activeProgramIdFromCookie = "";
+  try {
+    const cookieStore = await cookies();
+    activeProgramIdFromCookie =
+      cookieStore.get("nextvisit_active_program")?.value ?? "";
+  } catch {
+    activeProgramIdFromCookie = "";
+  }
+
+  const program =
+    (activeProgramIdFromCookie
+      ? programs.find((p) => p.id === activeProgramIdFromCookie)
+      : undefined) ??
+    programs[0] ??
+    null;
+
+  const programPassCounts: Record<string, number> = {};
+  if (programs.length > 0) {
+    const { data: countRows } = await dbClient
+      .from("customer_passes")
+      .select("program_id")
+      .in(
+        "program_id",
+        programs.map((p) => p.id)
+      );
+    for (const row of (countRows as Array<{ program_id: string }> | null) ?? []) {
+      programPassCounts[row.program_id] =
+        (programPassCounts[row.program_id] ?? 0) + 1;
+    }
+  }
 
   let passes: CustomerPass[] = [];
   if (program) {
@@ -300,7 +339,9 @@ export async function getAuthenticatedMerchantContext(
     userId: user.id,
     userEmail: user.email ?? "",
     merchant: merchant ?? null,
-    program: program ?? null,
+    program,
+    programs,
+    programPassCounts,
     passes,
     metadata: parseUserMetadata(um),
     lanOrigin: getLanOrigin(3000),

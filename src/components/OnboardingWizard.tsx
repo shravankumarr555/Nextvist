@@ -31,6 +31,14 @@ import {
 interface OnboardingWizardProps {
   initialLoggedIn: boolean;
   initialEmail: string | null;
+  initialMerchant?: {
+    shopName: string;
+    brandColor: string;
+    logoUrl: string | null;
+    category: string;
+  } | null;
+  existingCardsCount?: number;
+  isNewCardMode?: boolean;
 }
 
 type WalkByPresetId = "dynamic" | "invitation" | "reminder" | "custom";
@@ -38,26 +46,44 @@ type WalkByPresetId = "dynamic" | "invitation" | "reminder" | "custom";
 export function OnboardingWizard({
   initialLoggedIn,
   initialEmail,
+  initialMerchant = null,
+  existingCardsCount = 0,
+  isNewCardMode = false,
 }: OnboardingWizardProps) {
   const router = useRouter();
 
-  const [step, setStep] = useState(1);
+  const initialMatchedCategory =
+    (initialMerchant?.category
+      ? CATEGORY_PRESETS.find(
+          (c) => c.label.toLowerCase() === initialMerchant.category.toLowerCase()
+        )
+      : undefined) ??
+    CATEGORY_PRESETS.find((c) => c.id === "hair_salon") ??
+    CATEGORY_PRESETS[0];
+
+  const [step, setStep] = useState(initialLoggedIn && isNewCardMode && initialMerchant ? 4 : 1);
 
   // Step 1: Category
-  const [categoryId, setCategoryId] = useState<CategoryId>("hair_salon");
+  const [categoryId, setCategoryId] = useState<CategoryId>(initialMatchedCategory.id);
   const activeCategory = useMemo(
     () => CATEGORY_PRESETS.find((c) => c.id === categoryId) ?? CATEGORY_PRESETS[0],
     [categoryId]
   );
 
   // Step 2: Business Name, PIN, optional Logo & Brand Color
-  const [shopName, setShopName] = useState("Atelier Studio");
-  const [shopNameEdited, setShopNameEdited] = useState(false);
+  const [shopName, setShopName] = useState(
+    initialMerchant?.shopName || "Atelier Studio"
+  );
+  const [shopNameEdited, setShopNameEdited] = useState(Boolean(initialMerchant?.shopName));
   const [pinCode, setPinCode] = useState("");
-  const [brandColor, setBrandColor] = useState("#4A044E");
-  const [accentColor, setAccentColor] = useState("#F472B6");
+  const [brandColor, setBrandColor] = useState(
+    initialMerchant?.brandColor || "#4A044E"
+  );
+  const [accentColor, setAccentColor] = useState(initialMatchedCategory.accentColor);
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(
+    initialMerchant?.logoUrl ?? null
+  );
 
   // Step 3: Goal
   const [goal, setGoal] = useState<string>(ONBOARDING_GOALS[0]);
@@ -66,7 +92,7 @@ export function OnboardingWizard({
   const [stampsRequired, setStampsRequired] = useState(8);
 
   // Step 5: Reward
-  const [rewardTitle, setRewardTitle] = useState("A free blow-dry");
+  const [rewardTitle, setRewardTitle] = useState(initialMatchedCategory.rewardPresets[0]);
 
   // Step 6: Address
   const [address, setAddress] = useState("");
@@ -178,8 +204,7 @@ export function OnboardingWizard({
     setStep((prev) => Math.max(1, prev - 1));
   }
 
-  async function handleSaveCard(e: FormEvent) {
-    e.preventDefault();
+  async function submitCardToAccount() {
     setErrorMsg(null);
 
     if (!useExistingSession) {
@@ -192,6 +217,9 @@ export function OnboardingWizard({
         return;
       }
     }
+
+    const addingAdditionalCard =
+      useExistingSession && (existingCardsCount > 0 || isNewCardMode) && Boolean(initialMerchant);
 
     setIsSubmitting(true);
     try {
@@ -220,6 +248,7 @@ export function OnboardingWizard({
       formData.append("rewardTitle", rewardTitle.trim() || activeCategory.rewardPresets[0]);
       formData.append("category", activeCategory.label);
       formData.append("goal", goal);
+      if (addingAdditionalCard) formData.append("keepExistingShop", "true");
       if (pinCode.trim()) formData.append("pinCode", pinCode.trim());
       if (address.trim()) formData.append("address", address.trim());
       formData.append("walkByMessage", activeWalkByMessage);
@@ -245,7 +274,7 @@ export function OnboardingWizard({
         throw new Error(data.error || "Could not save your card.");
       }
 
-      router.push("/dashboard");
+      router.push(addingAdditionalCard ? "/dashboard/card" : "/dashboard");
       router.refresh();
     } catch (err) {
       setErrorMsg(
@@ -256,10 +285,39 @@ export function OnboardingWizard({
     }
   }
 
+  async function handleSaveCard(e: FormEvent) {
+    e.preventDefault();
+    await submitCardToAccount();
+  }
+
   const isStorefrontPreview = step >= 6 && step <= 8;
+
+  const isAdditionalCardSession =
+    initialLoggedIn && (existingCardsCount > 0 || isNewCardMode) && Boolean(initialMerchant);
 
   return (
     <div className="mx-auto w-full max-w-2xl pb-12">
+      {isAdditionalCardSession && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#1C1917] px-4 py-3 text-xs text-[#F4F2ED] shadow-xs">
+          <span>
+            Adding a new card to{" "}
+            <strong className="font-bold text-[#A3E635]">
+              {initialMerchant?.shopName}
+            </strong>{" "}
+            · Your existing{" "}
+            {existingCardsCount === 1
+              ? "card stays active"
+              : `${existingCardsCount} cards stay active`}
+          </span>
+          <Link
+            href="/dashboard/card"
+            className="font-bold text-white underline underline-offset-2 hover:text-[#A3E635]"
+          >
+            Back to Cards
+          </Link>
+        </div>
+      )}
+
       {/* Top Progress Strip */}
       <div className="mb-5 flex items-center justify-between gap-4">
         <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#F4F2ED] px-3.5 py-1 text-xs font-extrabold text-[#18181B] shadow-2xs">
@@ -1012,6 +1070,24 @@ export function OnboardingWizard({
                   className="rounded-full border border-black/15 bg-[#EFECE6] px-4 py-3 text-sm font-bold text-[#52525B] transition-colors hover:bg-white hover:text-[#18181B]"
                 >
                   Skip this →
+                </button>
+              )}
+
+              {step === 5 && isAdditionalCardSession && useExistingSession && (
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => void submitCardToAccount()}
+                  className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-[#1C1917] px-5 py-3 text-sm font-extrabold text-[#A3E635] shadow-xs transition-all hover:bg-[#29211E] disabled:opacity-60"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>Save new card →</>
+                  )}
                 </button>
               )}
 

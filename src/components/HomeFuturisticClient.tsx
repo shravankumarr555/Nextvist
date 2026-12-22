@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -113,7 +113,30 @@ const DECK_CARDS = [
   },
 ];
 
-export function HomeFuturisticClient() {
+interface HomeFuturisticClientProps {
+  initialLoggedIn?: boolean;
+  shopName?: string;
+}
+
+export function HomeFuturisticClient({
+  initialLoggedIn = false,
+  shopName = "",
+}: HomeFuturisticClientProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState(initialLoggedIn);
+
+  useEffect(() => {
+    function handleAuthChanged(e: Event) {
+      const detail = (e as CustomEvent<{ authenticated?: boolean }>).detail;
+      if (typeof detail?.authenticated === "boolean") {
+        setIsLoggedIn(detail.authenticated);
+      }
+    }
+    window.addEventListener("nextvisit:auth-changed", handleAuthChanged);
+    return () => {
+      window.removeEventListener("nextvisit:auth-changed", handleAuthChanged);
+    };
+  }, []);
+
   const totalStamps = 8;
   const [heroStamps, setHeroStamps] = useState(5);
   const [lastAnimatedIdx, setLastAnimatedIdx] = useState<number | null>(null);
@@ -179,10 +202,14 @@ export function HomeFuturisticClient() {
             {/* Primary & Live Demo CTAs */}
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
               <Link
-                href="/start"
+                href={isLoggedIn ? "/dashboard" : "/start"}
                 className="group inline-flex items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-7 py-3.5 text-sm font-extrabold text-[#141413] shadow-sm transition-all hover:scale-[1.02] hover:bg-[#bef264] active:scale-[0.99]"
               >
-                Create your card
+                {isLoggedIn
+                  ? shopName
+                    ? `Go to ${shopName}`
+                    : "Go to My Shop"
+                  : "Create your card"}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
 
@@ -446,7 +473,7 @@ export function HomeFuturisticClient() {
                   </div>
 
                   <Link
-                    href="/start"
+                    href={isLoggedIn ? "/start?new=1" : "/start"}
                     className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-xs font-extrabold transition-all ${
                       card.live
                         ? "border-black/15 bg-[#A3E635] text-[#141413] hover:bg-[#bef264]"
@@ -489,10 +516,10 @@ export function HomeFuturisticClient() {
 
             <div className="relative mt-8 flex justify-center">
               <Link
-                href="/start"
+                href={isLoggedIn ? "/dashboard" : "/start"}
                 className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-8 py-4 text-sm font-extrabold text-[#141413] shadow-lg transition-all hover:scale-[1.03] hover:bg-[#bef264]"
               >
-                Launch Your Free Loyalty Card
+                {isLoggedIn ? "Go to My Shop" : "Launch Your Free Loyalty Card"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

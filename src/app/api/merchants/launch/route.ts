@@ -237,34 +237,45 @@ export async function POST(request: Request) {
 
     const { data: existingMerchant } = await dbClient
       .from("merchants")
-      .select("logo_url")
+      .select("id, shop_name, brand_color, logo_url")
       .eq("id", activeUser.id)
-      .maybeSingle();
+      .maybeSingle<{
+        id: string;
+        shop_name: string;
+        brand_color: string;
+        logo_url: string | null;
+      }>();
+
+    const keepExistingShop = formData.get("keepExistingShop") === "true";
 
     let logoUrl: string | null = existingMerchant?.logo_url ?? null;
     if (logoFile) {
       logoUrl = await uploadShopLogo(activeUser.id, logoFile);
     }
 
-    const { data: merchant, error: merchantError } = await dbClient
-      .from("merchants")
-      .upsert(
-        {
-          id: activeUser.id,
-          shop_name: shopName,
-          brand_color: brandColor,
-          logo_url: logoUrl,
-        },
-        { onConflict: "id" }
-      )
-      .select("*")
-      .single();
+    let merchant: Record<string, unknown> | null = existingMerchant;
+    if (!existingMerchant || !keepExistingShop) {
+      const { data: upsertedMerchant, error: merchantError } = await dbClient
+        .from("merchants")
+        .upsert(
+          {
+            id: activeUser.id,
+            shop_name: shopName,
+            brand_color: brandColor,
+            logo_url: logoUrl,
+          },
+          { onConflict: "id" }
+        )
+        .select("*")
+        .single();
 
-    if (merchantError || !merchant) {
-      return NextResponse.json(
-        { error: merchantError?.message || "Failed to save merchant profile." },
-        { status: 500 }
-      );
+      if (merchantError || !upsertedMerchant) {
+        return NextResponse.json(
+          { error: merchantError?.message || "Failed to save merchant profile." },
+          { status: 500 }
+        );
+      }
+      merchant = upsertedMerchant;
     }
 
     const { data: program, error: programError } = await dbClient
@@ -284,11 +295,17 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       merchant,
       program,
       programId: program.id,
     });
+    response.cookies.set("nextvisit_active_program", program.id, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
+    });
+    return response;
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Internal server error" },

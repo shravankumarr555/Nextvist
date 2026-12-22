@@ -51,29 +51,49 @@ export function DashboardShell({
       {/* Persistent Top Header */}
       <header className="no-print sticky top-0 z-40 border-b border-black/10 bg-[#EFECE6]/92 backdrop-blur-xl">
         <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link
-            href="/dashboard"
-            className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-80"
-          >
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={shopName}
-                className="h-8 w-8 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
-              />
-            ) : (
-              <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold tracking-tight shadow-xs"
-                style={{ backgroundColor: accentBg, color: accentFg }}
-              >
-                {initials}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/"
+              aria-label="NextVisit Home"
+              title="Back to NextVisit homepage"
+              className="flex shrink-0 items-center gap-2 rounded-xl transition-opacity hover:opacity-80"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1C1917] text-[11px] font-extrabold tracking-tight text-[#F4F2ED] shadow-xs">
+                NV
               </span>
-            )}
-            <span className="truncate text-base font-bold tracking-tight text-zinc-950">
-              {shopName || "NextVisit"}
+              <span className="hidden text-sm font-extrabold tracking-tight text-zinc-950 sm:inline">
+                NextVisit
+              </span>
+            </Link>
+
+            <span className="text-zinc-300" aria-hidden="true">
+              /
             </span>
-          </Link>
+
+            <Link
+              href="/dashboard"
+              className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
+            >
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoUrl}
+                  alt={shopName}
+                  className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-black/10"
+                />
+              ) : (
+                <span
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold tracking-tight shadow-xs"
+                  style={{ backgroundColor: accentBg, color: accentFg }}
+                >
+                  {initials}
+                </span>
+              )}
+              <span className="truncate text-sm font-bold tracking-tight text-zinc-950 sm:text-base">
+                {shopName || "My Shop"}
+              </span>
+            </Link>
+          </div>
 
           <Link
             href={isShopHub ? "/dashboard" : "/dashboard/shop"}

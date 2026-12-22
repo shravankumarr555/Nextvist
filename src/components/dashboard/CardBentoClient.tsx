@@ -13,6 +13,7 @@ import {
   Palette,
   PartyPopper,
   Pencil,
+  Plus,
   Upload,
   X,
 } from "lucide-react";
@@ -24,6 +25,8 @@ import { WalletWizardPreview } from "@/components/OnboardingPreviews";
 interface CardBentoClientProps {
   initialMerchant: Merchant;
   initialProgram: LoyaltyProgram;
+  programs?: LoyaltyProgram[];
+  programPassCounts?: Record<string, number>;
   memberCount: number;
   categoryLabel: string;
   initialCelebrationMessage: string;
@@ -33,6 +36,8 @@ interface CardBentoClientProps {
 export function CardBentoClient({
   initialMerchant,
   initialProgram,
+  programs = [],
+  programPassCounts = {},
   memberCount,
   categoryLabel,
   initialCelebrationMessage,
@@ -42,6 +47,32 @@ export function CardBentoClient({
 
   const [merchant, setMerchant] = useState<Merchant>(initialMerchant);
   const [program, setProgram] = useState<LoyaltyProgram>(initialProgram);
+  const [isSwitchingCard, setIsSwitchingCard] = useState(false);
+
+  const cardList = programs.length > 0 ? programs : [program];
+
+  async function handleSelectProgram(targetProgram: LoyaltyProgram) {
+    if (targetProgram.id === program.id || isSwitchingCard) return;
+    setIsSwitchingCard(true);
+    try {
+      const res = await fetch("/api/programs/active", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ programId: targetProgram.id }),
+      });
+      if (!res.ok) {
+        throw new Error("Could not switch card.");
+      }
+      setProgram(targetProgram);
+      setDraftStamps(targetProgram.stamps_required);
+      setDraftReward(targetProgram.reward_title);
+      router.refresh();
+    } catch (err) {
+      flash(err instanceof Error ? err.message : "Could not switch card.");
+    } finally {
+      setIsSwitchingCard(false);
+    }
+  }
   const [celebrationMessage, setCelebrationMessage] = useState(
     initialCelebrationMessage || "Lena, you did it!"
   );
@@ -207,6 +238,81 @@ export function CardBentoClient({
           {toast}
         </div>
       )}
+
+      {/* Multi-Card Header & Create New Card Bar */}
+      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Your loyalty cards
+            </p>
+            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-zinc-950">
+              {cardList.length === 1
+                ? "1 active card"
+                : `${cardList.length} active cards`}
+            </h1>
+          </div>
+
+          <Link
+            href="/start?new=1"
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#A3E635] px-4 py-2.5 text-xs font-extrabold text-[#141413] shadow-xs transition-all hover:bg-[#bef264] active:scale-[0.98]"
+          >
+            <Plus className="h-4 w-4 stroke-[2.6]" />
+            Create new card
+          </Link>
+        </div>
+
+        {cardList.length > 1 && (
+          <div className="mt-4 flex gap-2.5 overflow-x-auto pb-1">
+            {cardList.map((item, idx) => {
+              const isSelected = item.id === program.id;
+              const passCount = programPassCounts[item.id] ?? 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => void handleSelectProgram(item)}
+                  disabled={isSwitchingCard}
+                  className={`flex min-w-[180px] shrink-0 flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
+                    isSelected
+                      ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-xs"
+                      : "border-black/10 bg-white text-[#18181B] hover:border-black/25"
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                        isSelected ? "text-[#A3E635]" : "text-zinc-500"
+                      }`}
+                    >
+                      Card #{cardList.length - idx}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        isSelected
+                          ? "bg-white/15 text-white"
+                          : "bg-zinc-100 text-zinc-600"
+                      }`}
+                    >
+                      {passCount} {passCount === 1 ? "member" : "members"}
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-1 text-sm font-bold">
+                    {item.reward_title}
+                  </p>
+                  <p
+                    className={`text-xs ${
+                      isSelected ? "text-stone-300" : "text-zinc-500"
+                    }`}
+                  >
+                    {item.stamps_required} stamps required
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Hero Card Preview Panel */}
       <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 text-center shadow-2xs sm:p-8">
