@@ -6,6 +6,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { createWalletPass, updateWalletPass } from "@/lib/wallet-api";
 import type { CustomerPass } from "@/types/loyalty";
 
@@ -61,14 +62,19 @@ export async function POST(request: Request) {
       ? program.merchants[0]
       : program.merchants;
 
+    const merchantMeta = await getMerchantMetadataByUserId(program.merchant_id);
+    const resolvedReviewUrl = resolveReviewAndLocationInput(
+      merchantMeta.reviewSettings.googleReviewUrl ||
+        merchantMeta.reviewSettings.shopLocationQuery ||
+        "",
+      merchantMeta.reviewSettings.shopLocationQuery || ""
+    ).googleReviewUrl;
+
     // Validate referral if ?ref=[passId] was passed
     let referrerPass: CustomerPass | null = null;
     let bonusStamps = 0;
 
     if (refPassId && UUID_REGEX.test(refPassId)) {
-      const merchantMeta = await getMerchantMetadataByUserId(
-        program.merchant_id
-      );
       if (merchantMeta.referralEnabled) {
         const { data: foundRef } = await dbClient
           .from("customer_passes")
@@ -117,6 +123,7 @@ export async function POST(request: Request) {
         currentStamps: initialStamps,
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
+        googleReviewUrl: resolvedReviewUrl || null,
         action: "create",
       });
     } catch (walletErr) {
@@ -155,6 +162,7 @@ export async function POST(request: Request) {
             currentStamps: nextReferrerStamps,
             stampsRequired: program.stamps_required,
             rewardTitle: program.reward_title,
+            googleReviewUrl: resolvedReviewUrl || null,
             action: "stamp",
             customChangeMessage: `${customerName} joined using your invite link! +${bonusStamps} bonus stamp added at ${merchant.shop_name}.`,
           });

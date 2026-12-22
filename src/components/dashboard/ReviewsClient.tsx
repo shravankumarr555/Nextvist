@@ -236,9 +236,12 @@ export function ReviewsClient({
             </button>
           </div>
           <p className="mt-1.5 text-xs text-zinc-500">
-            Paste a Google Review / Maps link (<code>g.page/r/...</code>,{" "}
-            <code>writereview?placeid=...</code>, <code>maps.app.goo.gl/...</code>)
-            or type your shop name, Plus Code, or address.
+            Tip: Paste your Google Business{" "}
+            <strong className="font-semibold text-zinc-700">Ask for reviews</strong>{" "}
+            link or a{" "}
+            <code>https://search.google.com/local/writereview?placeid=...</code>{" "}
+            link to open the Google star-rating submission box directly. Plain-text
+            addresses, shop names, or Plus Codes open your Google Maps listing.
           </p>
 
           {resolvedPreview.googleReviewUrl && (

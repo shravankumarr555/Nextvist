@@ -1,5 +1,7 @@
 "use client";
 
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
+
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,7 @@ interface JoinPassClientProps {
   referralEnabled?: boolean;
   referralBonusStamps?: number;
   googleReviewUrl?: string;
+  shopLocationQuery?: string;
   askAfterEnabled?: boolean;
   askAfterVisit?: number;
 }
@@ -74,6 +77,7 @@ export function JoinPassClient({
   referralEnabled = true,
   referralBonusStamps = 1,
   googleReviewUrl = "",
+  shopLocationQuery = "",
   askAfterEnabled = true,
   askAfterVisit = 2,
 }: JoinPassClientProps) {
@@ -125,8 +129,12 @@ export function JoinPassClient({
   const shouldPromptReview = Boolean(
     pass && (isCardCompleted || isVisitMilestoneHit)
   );
+  const resolvedGoogleReviewUrl = resolveReviewAndLocationInput(
+    googleReviewUrl || shopLocationQuery || "",
+    shopLocationQuery || ""
+  ).googleReviewUrl;
   const gateReviewPath = `/review/${program.id}`;
-  const directGoogleHref = googleReviewUrl.trim() || gateReviewPath;
+  const directGoogleHref = resolvedGoogleReviewUrl || gateReviewPath;
 
   // Automatically navigate to the review gate 2 seconds after card completion (or visit milestone)
   useEffect(() => {
@@ -662,6 +670,28 @@ export function JoinPassClient({
                 Save to Google Wallet
               </button>
             </div>
+
+            {resolvedGoogleReviewUrl && (
+              <div className="flex flex-col gap-3 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-bold text-zinc-950">
+                    Enjoying {merchant.shop_name}?
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Tap anytime to share a Google review for {merchant.shop_name}.
+                  </p>
+                </div>
+                <a
+                  href={resolvedGoogleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-zinc-800"
+                >
+                  Leave a Google Review
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            )}
 
             {walletNotice && (
               <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-xs leading-relaxed text-zinc-600 shadow-xs">

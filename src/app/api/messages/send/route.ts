@@ -11,7 +11,12 @@ import {
   isMockWalletMode,
   updateWalletPass,
 } from "@/lib/wallet-api";
-import type { AudienceSegment, MessageCampaign } from "@/lib/merchant-data";
+import {
+  parseUserMetadata,
+  type AudienceSegment,
+  type MessageCampaign,
+} from "@/lib/merchant-data";
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 
 const TWENTY_ONE_DAYS_MS = 21 * 24 * 60 * 60 * 1000;
@@ -116,6 +121,14 @@ export async function POST(request: Request) {
     const deliveryErrors: WalletDeliveryDiagnostic[] = [];
     let deliveredCount = 0;
 
+    const parsedMeta = parseUserMetadata(user.user_metadata);
+    const resolvedReviewUrl = resolveReviewAndLocationInput(
+      parsedMeta.reviewSettings.googleReviewUrl ||
+        parsedMeta.reviewSettings.shopLocationQuery ||
+        "",
+      parsedMeta.reviewSettings.shopLocationQuery || ""
+    ).googleReviewUrl;
+
     if (status === "sent") {
       const changeMessage = bonusStampAdded
         ? `${message} (+1 bonus stamp added at ${merchant.shop_name})`
@@ -157,6 +170,7 @@ export async function POST(request: Request) {
             currentStamps: nextStamps,
             stampsRequired: program.stamps_required,
             rewardTitle: program.reward_title,
+            googleReviewUrl: resolvedReviewUrl || null,
             action: "broadcast",
             customChangeMessage: changeMessage,
           });

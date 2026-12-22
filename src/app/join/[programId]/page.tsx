@@ -152,6 +152,7 @@ export default async function JoinProgramPage({
       referralEnabled={merchantMeta.referralEnabled}
       referralBonusStamps={merchantMeta.referralBonusStamps}
       googleReviewUrl={merchantMeta.reviewSettings.googleReviewUrl}
+      shopLocationQuery={merchantMeta.reviewSettings.shopLocationQuery ?? ""}
       askAfterEnabled={merchantMeta.reviewSettings.askAfterEnabled}
       askAfterVisit={merchantMeta.reviewSettings.askAfterVisit}
     />

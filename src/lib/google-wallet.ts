@@ -284,6 +284,7 @@ export async function patchGoogleWalletObject(params: {
   currentStamps: number;
   stampsRequired: number;
   rewardTitle: string;
+  googleReviewUrl?: string | null;
   objectType?: GoogleWalletObjectType;
 }): Promise<GoogleWalletApiResult> {
   const creds = getGoogleWalletConfig();
@@ -306,6 +307,20 @@ export async function patchGoogleWalletObject(params: {
   try {
     const accessToken = await getGoogleAccessToken(creds);
     const stampLabel = `${params.currentStamps} / ${params.stampsRequired}`;
+    const cleanReviewUrl = params.googleReviewUrl?.trim() || "";
+    const linksModuleData = cleanReviewUrl
+      ? {
+          linksModuleData: {
+            uris: [
+              {
+                uri: cleanReviewUrl,
+                description: "Review us on Google",
+                id: "google_review_link",
+              },
+            ],
+          },
+        }
+      : {};
 
     const patchBody =
       objectType === "genericObject"
@@ -318,6 +333,7 @@ export async function patchGoogleWalletObject(params: {
                 body: `${stampLabel} (${params.rewardTitle})`,
               },
             ],
+            ...linksModuleData,
           }
         : {
             notifyPreference: "notifyOnUpdate",
@@ -334,6 +350,7 @@ export async function patchGoogleWalletObject(params: {
                 body: params.rewardTitle,
               },
             ],
+            ...linksModuleData,
           };
 
     const res = await fetch(endpoint, {

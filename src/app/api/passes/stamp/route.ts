@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { parseUserMetadata } from "@/lib/merchant-data";
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { updateWalletPass } from "@/lib/wallet-api";
 
 export async function POST(request: Request) {
@@ -79,6 +81,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const parsedMeta = parseUserMetadata(user.user_metadata);
+    const resolvedReviewUrl = resolveReviewAndLocationInput(
+      parsedMeta.reviewSettings.googleReviewUrl ||
+        parsedMeta.reviewSettings.shopLocationQuery ||
+        "",
+      parsedMeta.reviewSettings.shopLocationQuery || ""
+    ).googleReviewUrl;
+
     let wallet;
     try {
       wallet = await updateWalletPass(updatedPass.wallet_pass_id, {
@@ -92,6 +102,7 @@ export async function POST(request: Request) {
         currentStamps: updatedPass.current_stamps,
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
+        googleReviewUrl: resolvedReviewUrl || null,
         action: "stamp",
       });
 

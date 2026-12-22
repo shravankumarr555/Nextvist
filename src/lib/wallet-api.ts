@@ -20,6 +20,7 @@ export interface WalletPassPayload {
   currentStamps: number;
   stampsRequired: number;
   rewardTitle: string;
+  googleReviewUrl?: string | null;
   action?: "create" | "stamp" | "redeem" | "broadcast";
   customChangeMessage?: string;
 }
@@ -126,6 +127,28 @@ function buildWalletWalletPassBody(
       : []),
   ];
 
+  const reviewUrl = payload.googleReviewUrl?.trim() || "";
+  const backFields = reviewUrl
+    ? [
+        {
+          label: "Review us on Google",
+          value: reviewUrl,
+        },
+      ]
+    : [];
+
+  const linksModuleData = reviewUrl
+    ? {
+        uris: [
+          {
+            uri: reviewUrl,
+            description: "Review us on Google",
+            id: "google_review_link",
+          },
+        ],
+      }
+    : undefined;
+
   return {
     barcodeValue: payload.passId,
     barcodeFormat: "QR",
@@ -136,6 +159,8 @@ function buildWalletWalletPassBody(
     credentials: "platform",
     primaryFields,
     secondaryFields,
+    ...(backFields.length > 0 ? { backFields } : {}),
+    ...(linksModuleData ? { linksModuleData } : {}),
     ...(changeMessage ? { changeMessage } : {}),
   };
 }
@@ -396,6 +421,7 @@ export async function updateWalletPass(
         currentStamps: payload.currentStamps,
         stampsRequired: payload.stampsRequired,
         rewardTitle: payload.rewardTitle,
+        googleReviewUrl: payload.googleReviewUrl,
       });
     }
 
