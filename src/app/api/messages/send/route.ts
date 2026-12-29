@@ -325,7 +325,7 @@ export async function POST(request: Request) {
       }
 
       try {
-        const { iconUrl } = resolveMerchantPushAssets({
+        const { iconUrl, badgeUrl } = resolveMerchantPushAssets({
           shopName: merchant.shop_name,
           brandColor: merchant.brand_color,
           logoUrl: merchant.logo_url,
@@ -338,6 +338,7 @@ export async function POST(request: Request) {
           title: merchant.shop_name,
           body: message,
           icon: iconUrl,
+          badge: badgeUrl,
           urlForCustomer: (cid, pid) =>
             `/join/${pid}?passId=${encodeURIComponent(cid)}`,
         });

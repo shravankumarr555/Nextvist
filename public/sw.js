@@ -1,5 +1,6 @@
-// NextVisit Service Worker — Web Push notification display & card navigation
-const DEFAULT_ICON = "/icon-192.png";
+// NextVisit Service Worker v4 — shop logo/monogram icon & monochrome transparent NV badge
+const DEFAULT_ICON = "https://nextvisit.co.in/icon-192.png";
+const DEFAULT_BADGE = "https://nextvisit.co.in/badge-96x96.png";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -15,7 +16,7 @@ self.addEventListener("push", (event) => {
     body: "You have a new update on your loyalty card.",
     url: "/",
     icon: DEFAULT_ICON,
-    badge: "",
+    badge: DEFAULT_BADGE,
   };
 
   if (event.data) {
@@ -26,7 +27,7 @@ self.addEventListener("push", (event) => {
         body: parsed.body || payload.body,
         url: parsed.url || payload.url,
         icon: parsed.icon || DEFAULT_ICON,
-        badge: parsed.badge || "",
+        badge: parsed.badge || DEFAULT_BADGE,
       };
     } catch {
       const rawText = event.data.text();
@@ -36,17 +37,13 @@ self.addEventListener("push", (event) => {
     }
   }
 
-  const notificationOptions = {
-    body: payload.body,
-    icon: payload.icon,
-    data: { url: payload.url },
-  };
-  if (payload.badge) {
-    notificationOptions.badge = payload.badge;
-  }
-
   event.waitUntil(
-    self.registration.showNotification(payload.title, notificationOptions)
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+      badge: payload.badge,
+      data: { url: payload.url },
+    })
   );
 });
 
