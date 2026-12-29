@@ -675,32 +675,32 @@ export function KioskClient({
   if (!isKioskLaunched) {
     return (
       <div className="space-y-5">
-        <div className="rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-6 text-[#F8F7FA] shadow-xl sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#14213D] text-[#FF6B5B] shadow-xs">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#6B587C] text-[#F3BF4C] shadow-xs">
                 <Tablet className="h-6 w-6" />
               </span>
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4EDED] px-3 py-0.5 text-[11px] font-bold text-[#14213D] ring-1 ring-[#14213D]/10">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-3 py-0.5 text-[11px] font-bold text-[#F8F7FA]">
                   {pinConfigured ? (
                     <>
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#F3BF4C]" />
                       Counter Tablet Ready
                     </>
                   ) : (
                     <>
-                      <KeyRound className="h-3.5 w-3.5 text-[#FF6B5B]" />
+                      <KeyRound className="h-3.5 w-3.5 text-[#F3BF4C]" />
                       First-Time Setup
                     </>
                   )}
                 </span>
-                <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#14213D]">
+                <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
                   {pinConfigured
                     ? "Counter Tablet (Kiosk Mode)"
                     : "Set Up Counter Tablet"}
                 </h1>
-                <p className="mt-1 text-sm text-[#6C7A89]">
+                <p className="mt-1 text-sm text-[#C5BCD0]">
                   {pinConfigured
                     ? "Run a full-screen self-serve stamp display at checkout with rotating anti-fraud QR codes and PIN-protected exit."
                     : "Create your 4-digit shop PIN first so customers cannot exit Counter Tablet mode without your permission."}
@@ -710,22 +710,22 @@ export function KioskClient({
           </div>
 
           {setupError && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+            <div className="mt-5 rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs font-semibold text-red-200">
               {setupError}
             </div>
           )}
 
           {setupNotice && (
-            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+            <div className="mt-5 rounded-2xl border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 px-4 py-3 text-xs font-semibold text-[#F8F7FA]">
               {setupNotice}
             </div>
           )}
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {/* Step A: 4-Digit Kiosk PIN */}
-            <div className="rounded-2xl border border-black/10 bg-white p-5">
+            <div className="rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] p-5">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
                   4-Digit Kiosk Exit PIN
                 </label>
                 {pinConfigured && !showPinResetForm && (
@@ -735,7 +735,7 @@ export function KioskClient({
                       setDraftPin("");
                       setShowPinResetForm(true);
                     }}
-                    className="text-xs font-bold text-zinc-900 underline hover:text-zinc-600"
+                    className="text-xs font-bold text-[#F3BF4C] underline hover:text-[#F7CC68]"
                   >
                     Reset / Change PIN
                   </button>
@@ -743,8 +743,8 @@ export function KioskClient({
               </div>
 
               {pinConfigured && !showPinResetForm ? (
-                <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-900">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-3.5 py-3 text-xs font-semibold text-[#F8F7FA]">
+                  <ShieldCheck className="h-4 w-4 text-[#F3BF4C]" />
                   <span>4-digit PIN configured (required to exit Kiosk)</span>
                 </div>
               ) : (
@@ -758,9 +758,9 @@ export function KioskClient({
                       setDraftPin(e.target.value.replace(/\D/g, "").slice(0, 4))
                     }
                     placeholder="Enter 4 digits (e.g. 4820)"
-                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F6F2] px-4 py-3 font-mono text-lg font-bold tracking-[0.35em] text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                    className="w-full rounded-xl border border-[#6B587C]/60 bg-[#362F3D] px-4 py-3 font-mono text-lg font-bold tracking-[0.35em] text-[#F8F7FA] placeholder:text-[#C5BCD0]/50 outline-none focus:border-[#F3BF4C]"
                   />
-                  <p className="mt-1.5 text-[11px] text-zinc-500">
+                  <p className="mt-1.5 text-[11px] text-[#C5BCD0]">
                     Stored securely in your merchant account. Keep it private
                     from customers.
                   </p>
@@ -769,12 +769,12 @@ export function KioskClient({
             </div>
 
             {/* Step B: Flexible Cooldown Between Scans */}
-            <div className="rounded-2xl border border-black/10 bg-white p-5">
+            <div className="rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] p-5">
               <div className="flex items-center justify-between gap-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
                   Cooldown Between Scans
                 </label>
-                <span className="rounded-full bg-[#EFECE6] px-2.5 py-0.5 text-[11px] font-bold text-zinc-800">
+                <span className="rounded-full bg-[#6B587C]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#F3BF4C]">
                   {formatCooldownSummary(cooldownValue, cooldownUnit)}
                 </span>
               </div>
@@ -792,7 +792,7 @@ export function KioskClient({
                     )
                   }
                   aria-label="Cooldown numeric value"
-                  className="col-span-2 rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 font-mono text-base font-bold text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                  className="col-span-2 rounded-xl border border-[#6B587C]/60 bg-[#362F3D] px-3.5 py-2.5 font-mono text-base font-bold text-[#F8F7FA] outline-none focus:border-[#F3BF4C]"
                 />
                 <select
                   value={cooldownUnit}
@@ -802,7 +802,7 @@ export function KioskClient({
                     )
                   }
                   aria-label="Cooldown time unit"
-                  className="col-span-3 rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3 py-2.5 text-sm font-bold text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                  className="col-span-3 rounded-xl border border-[#6B587C]/60 bg-[#362F3D] px-3 py-2.5 text-sm font-bold text-[#F8F7FA] outline-none focus:border-[#F3BF4C]"
                 >
                   {COOLDOWN_UNITS.map((u) => (
                     <option key={u.value} value={u.value}>
@@ -827,8 +827,8 @@ export function KioskClient({
                       }}
                       className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
                         active
-                          ? "border-[#14213D] bg-[#14213D] text-[#FF6B5B]"
-                          : "border-[#14213D]/15 bg-[#F4EDED] text-[#14213D] hover:bg-white"
+                          ? "border-[#F3BF4C] bg-[#F3BF4C] text-[#2C2830]"
+                          : "border-[#6B587C]/60 bg-[#362F3D] text-[#C5BCD0] hover:bg-[#6B587C] hover:text-[#F8F7FA]"
                       }`}
                     >
                       {preset.label}
@@ -837,7 +837,7 @@ export function KioskClient({
                 })}
               </div>
 
-              <p className="mt-2.5 text-[11px] text-[#6C7A89]">
+              <p className="mt-2.5 text-[11px] text-[#C5BCD0]">
                 {cooldownValue === 0
                   ? "Cooldown disabled — customers can scan unlimited times."
                   : `Same customer must wait ${formatCooldownSummary(
@@ -850,8 +850,8 @@ export function KioskClient({
 
           {/* Step C: Card Selector (if multiple active cards) */}
           {programs.length > 1 && (
-            <div className="mt-5 rounded-2xl border border-[#14213D]/10 bg-[#F4EDED]/50 p-5">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#6C7A89]">
+            <div className="mt-5 rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] p-5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
                 Which loyalty card should this tablet stamp?
               </label>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -864,16 +864,12 @@ export function KioskClient({
                       onClick={() => setSelectedProgramId(card.id)}
                       className={`rounded-2xl border p-3.5 text-left transition-all ${
                         selected
-                          ? "border-[#14213D] bg-[#14213D] text-white"
-                          : "border-[#14213D]/10 bg-white text-[#14213D] hover:border-[#14213D]/30"
+                          ? "border-[#F3BF4C] bg-[#6B587C] text-[#F8F7FA]"
+                          : "border-[#6B587C]/50 bg-[#362F3D] text-[#F8F7FA] hover:border-[#6B587C]"
                       }`}
                     >
                       <p className="text-sm font-bold">{card.reward_title}</p>
-                      <p
-                        className={`mt-0.5 text-xs ${
-                          selected ? "text-white/70" : "text-[#6C7A89]"
-                        }`}
-                      >
+                      <p className="mt-0.5 text-xs text-[#C5BCD0]">
                         {card.stamps_required} stamps required
                       </p>
                     </button>
@@ -884,19 +880,19 @@ export function KioskClient({
           )}
 
           {/* Copyable Kiosk URL for spare tablet/phone */}
-          <div className="mt-5 rounded-2xl border border-[#14213D]/10 bg-[#F4EDED]/50 p-4">
+          <div className="mt-5 rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6C7A89]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
                 Counter Tablet Direct URL (open on a spare phone or iPad)
               </span>
               <button
                 type="button"
                 onClick={() => void handleCopyKioskUrl()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#14213D]/15 bg-white px-3 py-1 text-xs font-bold text-[#14213D] hover:bg-[#F4EDED]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-3 py-1 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
               >
                 {copiedKioskUrl ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-[#F3BF4C]" />
                     Copied URL
                   </>
                 ) : (
@@ -907,7 +903,7 @@ export function KioskClient({
                 )}
               </button>
             </div>
-            <p className="mt-2 break-all rounded-xl bg-white px-3 py-2 font-mono text-xs text-[#14213D]">
+            <p className="mt-2 break-all rounded-xl bg-[#362F3D] px-3 py-2 font-mono text-xs text-[#F8F7FA]">
               {kioskLaunchUrl}
             </p>
           </div>
@@ -918,12 +914,12 @@ export function KioskClient({
               type="button"
               disabled={isSavingSetup}
               onClick={() => void saveSetup(false)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#14213D]/15 bg-white px-5 py-3 text-xs font-bold text-[#14213D] hover:bg-[#F4EDED] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-[#6B587C] bg-[#2C2830] px-5 py-3 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C] disabled:opacity-60"
             >
               {isSavingSetup ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Check className="h-4 w-4" />
+                <Check className="h-4 w-4 text-[#F3BF4C]" />
               )}
               Save Settings
             </button>
@@ -932,7 +928,7 @@ export function KioskClient({
               type="button"
               disabled={isSavingSetup}
               onClick={() => void saveSetup(true)}
-              className="btn-3d-coral inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-extrabold active:scale-[0.99] disabled:opacity-60 sm:flex-none"
+              className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-extrabold active:scale-[0.99] disabled:opacity-60 sm:flex-none"
             >
               {isSavingSetup ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -951,28 +947,28 @@ export function KioskClient({
 
   // 2. LIVE CUSTOMER-FACING FULL-SCREEN KIOSK MODE
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#F4EDED] text-[#14213D]">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#2C2830] text-[#F8F7FA]">
       {/* Offline / Network Drop Banner */}
       {isOffline && (
-        <div className="flex items-center justify-center gap-2 bg-[#FF6B5B] px-4 py-2 text-xs font-extrabold text-white shadow-xs">
+        <div className="flex items-center justify-center gap-2 bg-[#F3BF4C] px-4 py-2 text-xs font-extrabold text-[#2C2830] shadow-xs">
           <WifiOff className="h-4 w-4 animate-pulse" />
           <span>Reconnecting to Wi-Fi...</span>
         </div>
       )}
 
-      {/* Minimal Distraction-Free Navy Kiosk Header */}
-      <header className="flex items-center justify-between border-b border-white/10 bg-[#14213D] px-5 py-3.5 text-white sm:px-8">
+      {/* Minimal Distraction-Free Charcoal Kiosk Header */}
+      <header className="flex items-center justify-between border-b border-[#6B587C]/45 bg-[#231F27] px-5 py-3.5 text-[#F8F7FA] sm:px-8">
         <div className="flex items-center gap-3">
           {merchant.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={merchant.logo_url}
               alt={merchant.shop_name}
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-white/20"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#F3BF4C]/50"
             />
           ) : (
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold ring-2 ring-white/20"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold ring-2 ring-[#F3BF4C]/50"
               style={{ backgroundColor: bg, color: fg }}
             >
               {initials}
@@ -980,16 +976,16 @@ export function KioskClient({
           )}
           <div>
             <div className="flex items-center gap-2">
-              <p className="text-base font-bold tracking-tight text-white">
+              <p className="text-base font-bold tracking-tight text-[#F8F7FA]">
                 {merchant.shop_name}
               </p>
               {storeCode && (
-                <span className="rounded-full bg-[#FF6B5B] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-white">
+                <span className="rounded-full bg-[#F3BF4C] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#2C2830]">
                   {locationName ? `${locationName} · ${storeCode}` : storeCode}
                 </span>
               )}
             </div>
-            <p className="text-[11px] font-medium text-white/70">
+            <p className="text-[11px] font-medium text-[#C5BCD0]">
               {activeProgram.stamps_required} stamps →{" "}
               {activeProgram.reward_title}
             </p>
@@ -998,8 +994,8 @@ export function KioskClient({
 
         <div className="flex items-center gap-2">
           {wakeLockActive && (
-            <span className="hidden items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/90 sm:inline-flex">
-              <Wifi className="h-3 w-3 text-[#FF6B5B]" />
+            <span className="hidden items-center gap-1 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-2.5 py-1 text-[11px] font-semibold text-[#F8F7FA] sm:inline-flex">
+              <Wifi className="h-3 w-3 text-[#F3BF4C]" />
               Screen Awake
             </span>
           )}
@@ -1009,12 +1005,12 @@ export function KioskClient({
             onClick={() => setSoundEnabled((v) => !v)}
             aria-label={soundEnabled ? "Mute chime" : "Enable chime"}
             title={soundEnabled ? "Sound chime on" : "Sound chime muted"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#6B587C]/60 bg-[#362F3D] text-[#F8F7FA] hover:bg-[#6B587C]"
           >
             {soundEnabled ? (
-              <Volume2 className="h-4 w-4" />
+              <Volume2 className="h-4 w-4 text-[#F3BF4C]" />
             ) : (
-              <VolumeX className="h-4 w-4" />
+              <VolumeX className="h-4 w-4 text-[#C5BCD0]" />
             )}
           </button>
 
@@ -1028,9 +1024,9 @@ export function KioskClient({
               setShowExitModal(true);
             }}
             aria-label="Exit Kiosk Mode"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-3.5 py-2 text-xs font-bold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]"
           >
-            <Lock className="h-3.5 w-3.5" />
+            <Lock className="h-3.5 w-3.5 text-[#F3BF4C]" />
             Exit
           </button>
         </div>
@@ -1038,28 +1034,28 @@ export function KioskClient({
 
       {/* Main Split Display */}
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-stretch gap-6 p-5 sm:p-8 lg:grid-cols-12">
-        {/* Option A — Rotating Anti-Fraud QR Code (Deep Navy Panel) */}
-        <section className="flex flex-col items-center justify-center rounded-3xl bg-[#14213D] p-7 text-center text-white shadow-xl shadow-[#14213D]/15 lg:col-span-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FF6B5B]">
+        {/* Option A — Rotating Anti-Fraud QR Code (Dusty Purple Panel) */}
+        <section className="flex flex-col items-center justify-center rounded-3xl border border-[#F3BF4C]/25 bg-gradient-to-br from-[#6B587C] to-[#4A3C57] p-7 text-center text-[#F8F7FA] shadow-2xl lg:col-span-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2C2830]/60 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F3BF4C]">
             <Sparkles className="h-3.5 w-3.5" />
             Scan on Your Phone
           </span>
 
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-3xl">
             Scan to collect +1 stamp
           </h1>
-          <p className="mt-1.5 text-sm text-white/75">
+          <p className="mt-1.5 text-sm text-[#C5BCD0]">
             New &amp; returning customers · No app download
           </p>
 
-          <div className="mt-6 inline-block rounded-3xl bg-white p-5 text-[#14213D] shadow-2xl">
-            <QRCodeSVG value={rotatingStampUrl} size={200} fgColor="#14213D" />
+          <div className="mt-6 inline-block rounded-3xl bg-[#F8F7FA] p-5 text-[#2C2830] shadow-2xl">
+            <QRCodeSVG value={rotatingStampUrl} size={200} bgColor="#F8F7FA" fgColor="#2C2830" />
 
             {/* Live Rotation Countdown */}
             <div className="mt-3">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F4EDED]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2C2830]/15">
                 <div
-                  className="h-full rounded-full bg-[#FF6B5B] transition-all duration-1000"
+                  className="h-full rounded-full bg-[#F3BF4C] transition-all duration-1000"
                   style={{
                     width: `${Math.max(
                       5,
@@ -1068,8 +1064,8 @@ export function KioskClient({
                   }}
                 />
               </div>
-              <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6C7A89]">
-                <RefreshCw className="h-3 w-3 text-[#FF6B5B]" />
+              <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#6B587C]">
+                <RefreshCw className="h-3 w-3 text-[#2C2830]" />
                 {rotatingToken
                   ? `Live QR refreshes in ${secondsToRefresh}s`
                   : "Generating live counter QR..."}
@@ -1079,18 +1075,18 @@ export function KioskClient({
         </section>
 
         {/* Option B — Tablet Camera Scanner & Phone/Code Check-In */}
-        <section className="flex flex-col justify-center rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm sm:p-10 lg:col-span-7">
+        <section className="flex flex-col justify-center rounded-3xl border border-[#6B587C]/60 bg-[#362F3D] p-6 shadow-xl sm:p-10 lg:col-span-7">
           {mode === "idle" && (
             <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-[#F4EDED] text-[#FF6B5B]">
+              <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-[#6B587C]/50 text-[#F3BF4C]">
                 <Stamp className="h-7 w-7" />
               </span>
-              <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
+              <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-3xl">
                 Hold pass to camera or check in
               </h2>
-              <p className="mt-2 text-sm text-[#6C7A89]">
+              <p className="mt-2 text-sm text-[#C5BCD0]">
                 Collect today&apos;s stamp toward{" "}
-                <strong className="text-[#14213D]">
+                <strong className="text-[#F3BF4C]">
                   {activeProgram.reward_title}
                 </strong>
                 .
@@ -1103,13 +1099,13 @@ export function KioskClient({
                   setCooldownMsg(null);
                   setMode("checkin");
                 }}
-                className="btn-3d-coral mt-8 flex w-full items-center justify-center gap-3 rounded-3xl px-8 py-6 text-xl font-extrabold"
+                className="btn-3d-gold mt-8 flex w-full items-center justify-center gap-3 rounded-3xl px-8 py-6 text-xl font-extrabold"
               >
                 <Plus className="h-6 w-6" />
                 Tap to Stamp Your Card
               </button>
 
-              <p className="mt-4 text-xs text-[#6C7A89]">
+              <p className="mt-4 text-xs text-[#C5BCD0]">
                 Scan Apple/Google Wallet QR with tablet camera or enter phone
                 number
               </p>
@@ -1127,34 +1123,34 @@ export function KioskClient({
                     setErrorMsg(null);
                     setCameraError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F8F7FA]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back
                 </button>
-                <span className="text-xs font-semibold text-zinc-400">
+                <span className="text-xs font-semibold text-[#F3BF4C]">
                   Counter Check-In
                 </span>
               </div>
 
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-zinc-950">
+                <h2 className="text-xl font-bold tracking-tight text-[#F8F7FA]">
                   Scan Wallet QR or enter phone
                 </h2>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[#C5BCD0]">
                   Hold your Google Wallet or Apple Wallet QR up to the camera,
                   or type your phone number.
                 </p>
               </div>
 
               {errorMsg && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                <div className="rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs font-medium text-red-200">
                   {errorMsg}
                 </div>
               )}
 
               {cameraError && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+                <div className="rounded-2xl border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 px-4 py-3 text-xs text-[#F8F7FA]">
                   {cameraError}
                 </div>
               )}
@@ -1162,7 +1158,7 @@ export function KioskClient({
               {/* Camera QR Reader Slot */}
               <div
                 id={KIOSK_QR_ELEMENT_ID}
-                className={`overflow-hidden rounded-2xl bg-zinc-950 ${
+                className={`overflow-hidden rounded-2xl bg-[#231F27] ${
                   isCameraActive ? "block min-h-[240px]" : "hidden"
                 }`}
               />
@@ -1174,14 +1170,14 @@ export function KioskClient({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Phone number or 6-character code"
-                  className="w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-4 py-4 text-base font-semibold text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                  className="w-full rounded-2xl border border-[#6B587C]/60 bg-[#2C2830] px-4 py-4 text-base font-semibold text-[#F8F7FA] placeholder:text-[#C5BCD0]/55 outline-none focus:border-[#F3BF4C]"
                 />
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
                     type="submit"
                     disabled={isLoading || !query.trim()}
-                    className="btn-3d-coral inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-4 text-base font-extrabold disabled:opacity-50"
+                    className="btn-3d-gold inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-4 text-base font-extrabold disabled:opacity-50"
                   >
                     {isLoading ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
@@ -1196,16 +1192,16 @@ export function KioskClient({
                     onClick={() =>
                       isCameraActive ? void stopCamera() : void startCamera()
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-5 py-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-100"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#6B587C] bg-[#2C2830] px-5 py-4 text-sm font-semibold text-[#F8F7FA] hover:bg-[#6B587C]"
                   >
                     {isCameraActive ? (
                       <>
-                        <CameraOff className="h-4 w-4" />
+                        <CameraOff className="h-4 w-4 text-[#F3BF4C]" />
                         Stop Camera
                       </>
                     ) : (
                       <>
-                        <Camera className="h-4 w-4" />
+                        <Camera className="h-4 w-4 text-[#F3BF4C]" />
                         Scan Wallet QR
                       </>
                     )}
@@ -1217,13 +1213,13 @@ export function KioskClient({
 
           {mode === "cooldown" && (
             <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F3BF4C]/20 text-[#F3BF4C]">
                 <Clock className="h-8 w-8" />
               </span>
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-950">
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
                 Already stamped recently
               </h2>
-              <p className="mt-2 text-sm text-zinc-600">
+              <p className="mt-2 text-sm text-[#C5BCD0]">
                 {cooldownMsg ||
                   "Already stamped recently — please wait before stamping again."}
               </p>
@@ -1234,7 +1230,7 @@ export function KioskClient({
                   setCooldownMsg(null);
                   setCooldownPassId(null);
                 }}
-                className="mt-6 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+                className="mt-6 rounded-full border border-[#6B587C] bg-[#2C2830] px-6 py-2.5 text-xs font-semibold text-[#F8F7FA] hover:bg-[#6B587C]"
               >
                 Returning to counter screen...
               </button>
@@ -1247,7 +1243,7 @@ export function KioskClient({
                     setOverridePinError(null);
                     setShowOverridePinModal(true);
                   }}
-                  className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400 hover:text-zinc-700"
+                  className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
                 >
                   <Lock className="h-3 w-3" />
                   Owner PIN Override
@@ -1258,15 +1254,15 @@ export function KioskClient({
 
           {mode === "success" && stampedPass && (
             <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830]">
                 <CheckCircle2 className="h-9 w-9" />
               </span>
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-950">
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
                 Stamp Collected! (+1)
               </h2>
-              <p className="mt-1.5 text-sm text-zinc-600">
+              <p className="mt-1.5 text-sm text-[#C5BCD0]">
                 {stampedPass.customer_name} now has{" "}
-                <strong className="text-zinc-950">
+                <strong className="text-[#F3BF4C]">
                   {stampedPass.current_stamps} / {activeProgram.stamps_required}
                 </strong>{" "}
                 stamps toward {activeProgram.reward_title}.
@@ -1282,8 +1278,8 @@ export function KioskClient({
                         key={i}
                         className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                           filled
-                            ? "bg-[#FF6B5B] text-white shadow-xs"
-                            : "border border-[#14213D]/15 bg-[#F4EDED] text-[#6C7A89]"
+                            ? "bg-[#F3BF4C] text-[#2C2830] shadow-xs"
+                            : "border border-[#6B587C]/60 bg-[#2C2830] text-[#C5BCD0]"
                         }`}
                       >
                         {filled ? "✓" : i + 1}
@@ -1294,33 +1290,35 @@ export function KioskClient({
               </div>
 
               {showKioskReviewPrompt && (
-                <div className="mt-6 w-full rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left">
+                <div className="mt-6 w-full rounded-2xl border border-[#F3BF4C]/40 bg-[#6B587C]/45 p-4 text-left">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="flex items-center gap-1.5 text-sm font-extrabold text-zinc-950">
-                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                      <p className="flex items-center gap-1.5 text-sm font-extrabold text-[#F8F7FA]">
+                        <Star className="h-4 w-4 fill-[#F3BF4C] text-[#F3BF4C]" />
                         {stampedPass.current_stamps >=
                         activeProgram.stamps_required
                           ? "Card Complete! Leave a Google Review"
                           : `Enjoyed visit #${stampedPass.current_stamps}?`}
                       </p>
-                      <p className="mt-0.5 text-xs text-zinc-600">
+                      <p className="mt-0.5 text-xs text-[#C5BCD0]">
                         Scan on your phone or tap below to rate your visit.
                       </p>
                       <a
                         href={resolvedGoogleReviewUrl || reviewUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800"
+                        className="btn-3d-gold mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
                       >
                         Leave a Google Review
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
-                    <div className="shrink-0 rounded-xl bg-white p-2 shadow-2xs">
+                    <div className="shrink-0 rounded-xl bg-[#F8F7FA] p-2 shadow-2xs">
                       <QRCodeSVG
                         value={resolvedGoogleReviewUrl || reviewUrl}
                         size={68}
+                        bgColor="#F8F7FA"
+                        fgColor="#2C2830"
                       />
                     </div>
                   </div>
@@ -1333,7 +1331,7 @@ export function KioskClient({
                   setMode("idle");
                   setStampedPass(null);
                 }}
-                className="mt-7 rounded-full border border-zinc-200 px-6 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+                className="mt-7 rounded-full border border-[#6B587C] bg-[#2C2830] px-6 py-2.5 text-xs font-semibold text-[#F8F7FA] hover:bg-[#6B587C]"
               >
                 Done (auto-resets in {showKioskReviewPrompt ? "8s" : "3.5s"})
               </button>
@@ -1344,17 +1342,17 @@ export function KioskClient({
 
       {/* 4-Digit Shop PIN Modal to Exit Kiosk */}
       {showExitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-xs rounded-3xl border border-[#6B587C]/65 bg-[#362F3D] p-6 text-center text-[#F8F7FA] shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F3BF4C]">
                 <Lock className="h-3.5 w-3.5" />
                 Staff Exit Lock
               </span>
               <button
                 type="button"
                 onClick={() => setShowExitModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+                className="rounded-full p-1 text-[#C5BCD0] hover:bg-[#6B587C]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1362,7 +1360,7 @@ export function KioskClient({
 
             {exitView === "pin" ? (
               <>
-                <h3 className="mt-2 text-lg font-bold text-zinc-950">
+                <h3 className="mt-2 text-lg font-bold text-[#F8F7FA]">
                   Enter 4-digit shop PIN
                 </h3>
 
@@ -1373,8 +1371,8 @@ export function KioskClient({
                       key={idx}
                       className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-lg font-bold ${
                         pinEntry.length > idx
-                          ? "border-zinc-950 bg-zinc-950 text-white"
-                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-400"
+                          ? "border-[#F3BF4C] bg-[#F3BF4C] text-[#2C2830]"
+                          : "border-[#6B587C]/60 bg-[#2C2830] text-[#C5BCD0]"
                       }`}
                     >
                       {pinEntry.length > idx ? "•" : ""}
@@ -1383,7 +1381,7 @@ export function KioskClient({
                 </div>
 
                 {pinError && (
-                  <p className="mt-2.5 text-xs font-semibold text-red-600">
+                  <p className="mt-2.5 text-xs font-semibold text-red-300">
                     {pinError}
                   </p>
                 )}
@@ -1395,7 +1393,7 @@ export function KioskClient({
                       key={d}
                       type="button"
                       onClick={() => handlePinDigit(d)}
-                      className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
+                      className="rounded-2xl bg-[#2C2830] py-3 text-base font-bold text-[#F8F7FA] hover:bg-[#6B587C] active:scale-95"
                     >
                       {d}
                     </button>
@@ -1403,14 +1401,14 @@ export function KioskClient({
                   <button
                     type="button"
                     onClick={() => setPinEntry("")}
-                    className="rounded-2xl bg-zinc-100 py-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
+                    className="rounded-2xl bg-[#6B587C]/35 py-3 text-xs font-semibold text-[#C5BCD0] hover:bg-[#6B587C]"
                   >
                     Clear
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePinDigit("0")}
-                    className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95"
+                    className="rounded-2xl bg-[#2C2830] py-3 text-base font-bold text-[#F8F7FA] hover:bg-[#6B587C] active:scale-95"
                   >
                     0
                   </button>
@@ -1418,7 +1416,7 @@ export function KioskClient({
                     type="button"
                     aria-label="Backspace"
                     onClick={() => setPinEntry((p) => p.slice(0, -1))}
-                    className="flex items-center justify-center rounded-2xl bg-zinc-100 py-3 text-zinc-700 hover:bg-zinc-200"
+                    className="flex items-center justify-center rounded-2xl bg-[#6B587C]/35 py-3 text-[#C5BCD0] hover:bg-[#6B587C]"
                   >
                     <Delete className="h-4 w-4" />
                   </button>
@@ -1431,7 +1429,7 @@ export function KioskClient({
                     setOwnerError(null);
                     setExitView("forgot");
                   }}
-                  className="mt-4 text-xs font-semibold text-zinc-500 underline hover:text-zinc-950"
+                  className="mt-4 text-xs font-semibold text-[#C5BCD0] underline hover:text-[#F3BF4C]"
                 >
                   Forgot PIN? Reset in Dashboard
                 </button>
@@ -1442,17 +1440,17 @@ export function KioskClient({
                 className="mt-3 space-y-3 text-left"
               >
                 <div className="text-center">
-                  <h3 className="text-base font-bold text-zinc-950">
+                  <h3 className="text-base font-bold text-[#F8F7FA]">
                     Confirm owner password
                   </h3>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-[#C5BCD0]">
                     Verify login for <strong>{userEmail || "your account"}</strong>{" "}
                     to unlock and reset your PIN in Shop Settings.
                   </p>
                 </div>
 
                 {ownerError && (
-                  <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                  <p className="rounded-xl border border-red-400/40 bg-red-950/50 px-3 py-2 text-xs font-semibold text-red-200">
                     {ownerError}
                   </p>
                 )}
@@ -1463,21 +1461,21 @@ export function KioskClient({
                   value={ownerPassword}
                   onChange={(e) => setOwnerPassword(e.target.value)}
                   placeholder="Account password"
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                  className="w-full rounded-xl border border-[#6B587C]/60 bg-[#2C2830] px-3.5 py-2.5 text-sm text-[#F8F7FA] placeholder:text-[#C5BCD0]/50 outline-none focus:border-[#F3BF4C]"
                 />
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setExitView("pin")}
-                    className="rounded-full border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-full border border-[#6B587C] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
                   >
                     Back
                   </button>
                   <button
                     type="submit"
                     disabled={verifyingOwner}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-60"
+                    className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold disabled:opacity-60"
                   >
                     {verifyingOwner && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1493,23 +1491,23 @@ export function KioskClient({
 
       {/* Owner PIN Override Modal (for stamping during cooldown directly on Kiosk) */}
       {showOverridePinModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-xs rounded-3xl border border-[#6B587C]/65 bg-[#362F3D] p-6 text-center text-[#F8F7FA] shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F3BF4C]">
                 <Lock className="h-3.5 w-3.5" />
                 Owner Override
               </span>
               <button
                 type="button"
                 onClick={() => setShowOverridePinModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+                className="rounded-full p-1 text-[#C5BCD0] hover:bg-[#6B587C]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <h3 className="mt-2 text-base font-bold text-zinc-950">
+            <h3 className="mt-2 text-base font-bold text-[#F8F7FA]">
               Enter 4-digit PIN to override cooldown
             </h3>
 
@@ -1519,8 +1517,8 @@ export function KioskClient({
                   key={idx}
                   className={`flex h-11 w-11 items-center justify-center rounded-2xl border text-lg font-bold ${
                     overridePinEntry.length > idx
-                      ? "border-zinc-950 bg-zinc-950 text-white"
-                      : "border-zinc-200 bg-[#F7F6F2] text-zinc-400"
+                      ? "border-[#F3BF4C] bg-[#F3BF4C] text-[#2C2830]"
+                      : "border-[#6B587C]/60 bg-[#2C2830] text-[#C5BCD0]"
                   }`}
                 >
                   {overridePinEntry.length > idx ? "•" : ""}
@@ -1529,7 +1527,7 @@ export function KioskClient({
             </div>
 
             {overridePinError && (
-              <p className="mt-2.5 text-xs font-semibold text-red-600">
+              <p className="mt-2.5 text-xs font-semibold text-red-300">
                 {overridePinError}
               </p>
             )}
@@ -1541,7 +1539,7 @@ export function KioskClient({
                   type="button"
                   disabled={isSubmittingOverride}
                   onClick={() => void handleOverridePinDigit(d)}
-                  className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95 disabled:opacity-60"
+                  className="rounded-2xl bg-[#2C2830] py-3 text-base font-bold text-[#F8F7FA] hover:bg-[#6B587C] active:scale-95 disabled:opacity-60"
                 >
                   {d}
                 </button>
@@ -1549,7 +1547,7 @@ export function KioskClient({
               <button
                 type="button"
                 onClick={() => setOverridePinEntry("")}
-                className="rounded-2xl bg-zinc-100 py-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
+                className="rounded-2xl bg-[#6B587C]/35 py-3 text-xs font-semibold text-[#C5BCD0] hover:bg-[#6B587C]"
               >
                 Clear
               </button>
@@ -1557,7 +1555,7 @@ export function KioskClient({
                 type="button"
                 disabled={isSubmittingOverride}
                 onClick={() => void handleOverridePinDigit("0")}
-                className="rounded-2xl bg-[#F7F6F2] py-3 text-base font-bold text-zinc-950 hover:bg-zinc-200 active:scale-95 disabled:opacity-60"
+                className="rounded-2xl bg-[#2C2830] py-3 text-base font-bold text-[#F8F7FA] hover:bg-[#6B587C] active:scale-95 disabled:opacity-60"
               >
                 0
               </button>
@@ -1565,7 +1563,7 @@ export function KioskClient({
                 type="button"
                 aria-label="Backspace"
                 onClick={() => setOverridePinEntry((p) => p.slice(0, -1))}
-                className="flex items-center justify-center rounded-2xl bg-zinc-100 py-3 text-zinc-700 hover:bg-zinc-200"
+                className="flex items-center justify-center rounded-2xl bg-[#6B587C]/35 py-3 text-[#C5BCD0] hover:bg-[#6B587C]"
               >
                 <Delete className="h-4 w-4" />
               </button>

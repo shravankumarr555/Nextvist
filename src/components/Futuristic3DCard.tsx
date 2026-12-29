@@ -43,7 +43,7 @@ interface Futuristic3DCardProps {
 
 export function Futuristic3DCard({
   shopName = "NextVisit",
-  brandColor = "#14213D",
+  brandColor = "#6B587C",
   textColorMode = "auto",
   logoUrl = null,
   stampsRequired = 8,
@@ -75,7 +75,7 @@ export function Futuristic3DCard({
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
 
-  const glareBackground = useMotionTemplate`radial-gradient(circle 280px at ${smoothGlareX}% ${smoothGlareY}%, rgba(255, 255, 255, 0.24), rgba(255, 107, 91, 0.14) 40%, transparent 74%)`;
+  const glareBackground = useMotionTemplate`radial-gradient(circle 280px at ${smoothGlareX}% ${smoothGlareY}%, rgba(248, 247, 250, 0.22), rgba(243, 191, 76, 0.16) 38%, rgba(107, 88, 124, 0.16) 62%, transparent 76%)`;
 
   function updateTiltFromPoint(clientX: number, clientY: number) {
     const el = containerRef.current;
@@ -114,22 +114,22 @@ export function Futuristic3DCard({
   );
   const rewardReady = clampedCurrent >= clampedTotal;
 
-  const isNavyHero = theme === "obsidian";
-  const normalizedBg = normalizeHex(brandColor, "#14213D");
-  const fg = isNavyHero
-    ? "#FFFFFF"
+  const isLuxuryTheme = theme === "obsidian";
+  const normalizedBg = normalizeHex(brandColor, "#6B587C");
+  const fg = isLuxuryTheme
+    ? "#F8F7FA"
     : getContrastTextColor(normalizedBg, textColorMode);
-  const isDarkText = !isNavyHero && fg === "#111827";
+  const isDarkText = !isLuxuryTheme && fg === "#111827";
 
   const mutedText = isDarkText
-    ? "rgba(20, 33, 61, 0.65)"
-    : "rgba(255, 255, 255, 0.72)";
+    ? "rgba(44, 40, 48, 0.68)"
+    : "#C5BCD0";
   const subtleBorder = isDarkText
-    ? "rgba(20, 33, 61, 0.16)"
-    : "rgba(255, 255, 255, 0.18)";
+    ? "rgba(44, 40, 48, 0.18)"
+    : "rgba(243, 191, 76, 0.26)";
   const subtleSurface = isDarkText
-    ? "rgba(20, 33, 61, 0.06)"
-    : "rgba(255, 255, 255, 0.08)";
+    ? "rgba(44, 40, 48, 0.08)"
+    : "rgba(44, 40, 48, 0.42)";
 
   const initials =
     (shopName || "NV")
@@ -153,8 +153,8 @@ export function Futuristic3DCard({
       className="relative mx-auto w-full max-w-[370px] select-none py-4"
       style={{ perspective: "1200px" }}
     >
-      {/* Subtle Cream & Coral Backdrop Glow */}
-      <div className="pointer-events-none absolute -inset-4 rounded-[3rem] bg-gradient-to-tr from-[#FF6B5B]/25 via-[#FFFFFF]/70 to-[#14213D]/15 blur-2xl" />
+      {/* Subtle Dusty Purple & Gold Backdrop Glow */}
+      <div className="pointer-events-none absolute -inset-4 rounded-[3rem] bg-gradient-to-tr from-[#F3BF4C]/22 via-[#6B587C]/35 to-[#2C2830]/40 blur-2xl" />
 
       <motion.div
         ref={containerRef}
@@ -179,16 +179,16 @@ export function Futuristic3DCard({
               exit={{ opacity: 0, y: -10, scale: 0.94 }}
               transition={{ type: "spring", stiffness: 320, damping: 24 }}
               style={{ transform: "translateZ(60px)" }}
-              className="pointer-events-none absolute -top-6 left-3 right-3 z-30 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#14213D]/95 px-3.5 py-2.5 text-left text-white shadow-[0_18px_40px_rgba(20,33,61,0.45)] backdrop-blur-xl sm:-left-6 sm:right-6"
+              className="pointer-events-none absolute -top-6 left-3 right-3 z-30 flex items-center gap-3 rounded-2xl border border-[#6B587C]/70 bg-[#2C2830]/95 px-3.5 py-2.5 text-left text-[#F8F7FA] shadow-[0_18px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:-left-6 sm:right-6"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FF6B5B] text-white shadow-xs">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3BF4C] text-[#2C2830] shadow-xs">
                 <Bell className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B5B]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#F3BF4C]">
                   Lock Screen Push
                 </p>
-                <p className="truncate text-xs font-medium text-white">
+                <p className="truncate text-xs font-medium text-[#F8F7FA]">
                   {notificationText}
                 </p>
               </div>
@@ -201,36 +201,36 @@ export function Futuristic3DCard({
           animate={{ y: [-5, 5, -5] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
           style={{ transform: "translateZ(30px)" }}
-          className="pointer-events-none absolute -right-3 top-14 z-20 hidden items-center gap-1.5 rounded-2xl border border-[#14213D]/15 bg-white/95 px-3 py-2 text-[11px] font-semibold text-[#14213D] shadow-lg backdrop-blur-xl sm:flex"
+          className="pointer-events-none absolute -right-3 top-14 z-20 hidden items-center gap-1.5 rounded-2xl border border-[#6B587C]/60 bg-[#2C2830]/95 px-3 py-2 text-[11px] font-semibold text-[#F8F7FA] shadow-lg backdrop-blur-xl sm:flex"
         >
-          <QrCode className="h-3.5 w-3.5 text-[#14213D]" />
-          <Smartphone className="h-3.5 w-3.5 text-[#6C7A89]" />
-          <Wallet className="h-3.5 w-3.5 text-[#FF6B5B]" />
+          <QrCode className="h-3.5 w-3.5 text-[#F8F7FA]" />
+          <Smartphone className="h-3.5 w-3.5 text-[#C5BCD0]" />
+          <Wallet className="h-3.5 w-3.5 text-[#F3BF4C]" />
         </motion.div>
 
-        {/* Base 3D Deep Navy / Brand Card Surface */}
+        {/* Base 3D Dusty Purple & Charcoal Card Surface */}
         <div
-          className="relative overflow-hidden rounded-3xl border border-white/15 p-6 shadow-[0_28px_72px_-18px_rgba(20,33,61,0.5)] transition-colors duration-300"
+          className="relative overflow-hidden rounded-3xl border border-[#F3BF4C]/25 p-6 shadow-[0_28px_72px_-18px_rgba(0,0,0,0.65)] transition-colors duration-300"
           style={{
-            background: isNavyHero
-              ? "linear-gradient(155deg, #1E325C 0%, #14213D 62%, #0D172B 100%)"
+            background: isLuxuryTheme
+              ? "linear-gradient(150deg, #7B668E 0%, #6B587C 46%, #2C2830 100%)"
               : normalizedBg,
             color: fg,
             transformStyle: "preserve-3d",
           }}
         >
-          {/* Subtle Gold / Coral Geometric Line Motifs */}
+          {/* Subtle Warm Gold Geometric Accents */}
           <svg
             aria-hidden="true"
             viewBox="0 0 360 440"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
           >
             <circle
               cx="315"
               cy="45"
               r="95"
               fill="none"
-              stroke="#FF6B5B"
+              stroke="#F3BF4C"
               strokeWidth="1.2"
             />
             <circle
@@ -238,14 +238,14 @@ export function Futuristic3DCard({
               cy="45"
               r="65"
               fill="none"
-              stroke="#F5C469"
-              strokeWidth="0.9"
+              stroke="#F8F7FA"
+              strokeWidth="0.7"
             />
             <path
               d="M-20 350 Q 150 280 380 385"
               fill="none"
-              stroke="#F5C469"
-              strokeWidth="1"
+              stroke="#F3BF4C"
+              strokeWidth="1.1"
             />
           </svg>
 
@@ -267,10 +267,10 @@ export function Futuristic3DCard({
                 <img
                   src={logoUrl}
                   alt={`${shopName} logo`}
-                  className="h-10 w-10 shrink-0 rounded-full bg-white object-cover shadow-md ring-2 ring-white/30"
+                  className="h-10 w-10 shrink-0 rounded-full bg-white object-cover shadow-md ring-2 ring-[#F3BF4C]/40"
                 />
               ) : (
-                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6B5B] text-white shadow-md ring-2 ring-white/20">
+                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830] shadow-md ring-2 ring-white/20">
                   <span className="text-[11px] font-extrabold tracking-tight">
                     {initials}
                   </span>
@@ -328,9 +328,9 @@ export function Futuristic3DCard({
                         ? {
                             scale: [0.65, 1.32, 1],
                             boxShadow: [
-                              "0 0 0px rgba(255,107,91,0)",
-                              "0 0 26px rgba(255,107,91,0.95)",
-                              "0 4px 14px rgba(255,107,91,0.5)",
+                              "0 0 0px rgba(243,191,76,0)",
+                              "0 0 26px rgba(243,191,76,0.95)",
+                              "0 4px 14px rgba(243,191,76,0.5)",
                             ],
                           }
                         : { scale: 1 }
@@ -340,10 +340,10 @@ export function Futuristic3DCard({
                     style={
                       isStamped
                         ? {
-                            backgroundColor: "#FF6B5B",
-                            color: "#FFFFFF",
+                            backgroundColor: "#F3BF4C",
+                            color: "#2C2830",
                             boxShadow:
-                              "0 3px 0 #C94638, 0 6px 14px rgba(255, 107, 91, 0.45)",
+                              "0 3px 0 #B68824, 0 6px 14px rgba(243, 191, 76, 0.45)",
                           }
                         : {
                             border: `1.5px dashed ${subtleBorder}`,
@@ -396,17 +396,17 @@ export function Futuristic3DCard({
 
           {/* Pass QR Pill */}
           <div
-            className="relative z-20 mt-5 flex flex-col items-center justify-center rounded-2xl bg-white px-4 py-3 text-[#14213D] shadow-lg"
+            className="relative z-20 mt-5 flex flex-col items-center justify-center rounded-2xl bg-[#F8F7FA] px-4 py-3 text-[#2C2830] shadow-lg"
             style={{ transform: "translateZ(32px)" }}
           >
             <QRCodeSVG
               value={qrValue || `nextvisit://pass/${memberCode}`}
               size={84}
               level="M"
-              bgColor="#FFFFFF"
-              fgColor="#14213D"
+              bgColor="#F8F7FA"
+              fgColor="#2C2830"
             />
-            <span className="mt-1.5 font-mono text-[11px] font-semibold tracking-[0.22em] text-[#6C7A89]">
+            <span className="mt-1.5 font-mono text-[11px] font-semibold tracking-[0.22em] text-[#6B587C]">
               {memberCode}
             </span>
           </div>
@@ -419,9 +419,9 @@ export function Futuristic3DCard({
           <button
             type="button"
             onClick={onSimulateScan}
-            className="inline-flex items-center gap-2 rounded-full border border-[#14213D]/15 bg-white px-4 py-2 text-xs font-extrabold text-[#14213D] shadow-xs transition-all hover:bg-[#F4EDED] active:scale-95"
+            className="inline-flex items-center gap-2 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-extrabold text-[#F8F7FA] shadow-xs transition-all hover:bg-[#6B587C] active:scale-95"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#FF6B5B]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#F3BF4C]" />
             Simulate Scan (+1 Stamp)
           </button>
         </div>

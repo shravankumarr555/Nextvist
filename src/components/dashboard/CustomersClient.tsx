@@ -210,10 +210,10 @@ export function CustomersClient({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h1 className="text-2xl font-bold tracking-tight text-[#F8F7FA]">
             Customers
           </h1>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[#C5BCD0]">
             {passes.length} enrolled wallet member{passes.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -222,10 +222,12 @@ export function CustomersClient({
           type="button"
           onClick={() => void handleRefresh()}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-3.5 py-2 text-xs font-semibold text-[#F8F7FA] hover:bg-[#6B587C]"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+            className={`h-3.5 w-3.5 text-[#F3BF4C] ${
+              isRefreshing ? "animate-spin" : ""
+            }`}
           />
           Refresh
         </button>
@@ -233,33 +235,33 @@ export function CustomersClient({
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C5BCD0]" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by customer name, phone, or member code..."
-          className="w-full rounded-2xl border border-black/10 bg-[#F4F2ED] py-3.5 pl-11 pr-4 text-sm text-[#18181B] shadow-2xs outline-none focus:border-[#1C1917] focus:bg-white"
+          className="w-full rounded-2xl border border-[#6B587C]/60 bg-[#362F3D] py-3.5 pl-11 pr-4 text-sm text-[#F8F7FA] placeholder:text-[#C5BCD0]/60 shadow-2xs outline-none focus:border-[#F3BF4C]"
         />
       </div>
 
       {/* Customer List */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-4 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-4 shadow-xl sm:p-6">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-200 bg-[#F7F6F2] p-8 text-center">
-            <p className="text-sm font-semibold text-zinc-800">
+          <div className="rounded-2xl border border-dashed border-[#6B587C]/60 bg-[#2C2830]/60 p-8 text-center">
+            <p className="text-sm font-semibold text-[#F8F7FA]">
               {passes.length === 0
                 ? "No customers enrolled yet"
                 : "No customers match your search"}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[#C5BCD0]">
               {passes.length === 0
                 ? "Share your counter QR code to enroll customers."
                 : "Try another name, phone number, or 6-character code."}
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-zinc-100">
+          <div className="divide-y divide-[#6B587C]/35">
             {filtered.map((pass) => {
               const code = getMemberCode(pass.id);
               const ready = pass.current_stamps >= program.stamps_required;
@@ -272,31 +274,31 @@ export function CustomersClient({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-zinc-950">
+                        <p className="text-sm font-bold text-[#F8F7FA]">
                           {pass.customer_name}
                         </p>
-                        <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                        <span className="rounded-md bg-[#2C2830] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#C5BCD0]">
                           {code}
                         </span>
                         {ready && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                          <span className="rounded-full bg-[#F3BF4C] px-2 py-0.5 text-[11px] font-bold text-[#2C2830]">
                             Reward ready
                           </span>
                         )}
                         {redeemed > 0 && (
-                          <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          <span className="rounded-full bg-[#6B587C] px-2 py-0.5 text-[11px] font-semibold text-[#F8F7FA]">
                             {redeemed} redeemed ·{" "}
                             {redeemed * program.stamps_required} stamps
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-zinc-500">
+                      <p className="mt-0.5 text-xs text-[#C5BCD0]">
                         {pass.customer_phone}
                       </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
+                      <span className="mr-1 font-mono text-sm font-bold text-[#F8F7FA]">
                         {pass.current_stamps} / {program.stamps_required}
                       </span>
 
@@ -304,7 +306,7 @@ export function CustomersClient({
                         type="button"
                         disabled={busy}
                         onClick={() => void handleAction(pass.id, "stamp")}
-                        className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                        className="btn-3d-gold inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-60"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         +1 Stamp
@@ -315,9 +317,9 @@ export function CustomersClient({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleAction(pass.id, "redeem")}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#6B587C] bg-[#6B587C] px-3.5 py-1.5 text-xs font-semibold text-[#F8F7FA] hover:bg-[#7A648D] disabled:opacity-60"
                         >
-                          <Gift className="h-3.5 w-3.5" />
+                          <Gift className="h-3.5 w-3.5 text-[#F3BF4C]" />
                           Redeem
                         </button>
                       )}
@@ -325,17 +327,17 @@ export function CustomersClient({
                       <Link
                         href={`/scan?q=${encodeURIComponent(pass.id)}`}
                         aria-label={`Open ${pass.customer_name} in scanner`}
-                        className="rounded-full border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100"
+                        className="rounded-full border border-[#6B587C]/60 bg-[#2C2830] p-1.5 text-[#F8F7FA] hover:bg-[#6B587C]"
                       >
-                        <QrCode className="h-4 w-4" />
+                        <QrCode className="h-4 w-4 text-[#F3BF4C]" />
                       </Link>
                     </div>
                   </div>
 
                   {cooldownWarning && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-3.5 py-2.5 text-xs text-[#F8F7FA]">
                       <span className="flex items-center gap-1.5 font-semibold">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F3BF4C]" />
                         {cooldownWarning}
                       </span>
                       {role !== "staff" ? (
@@ -343,12 +345,12 @@ export function CustomersClient({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleAction(pass.id, "stamp", true)}
-                          className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700 disabled:opacity-60"
+                          className="btn-3d-gold rounded-full px-3 py-1 text-[11px] font-extrabold disabled:opacity-60"
                         >
                           Stamp Anyway (Owner Override)
                         </button>
                       ) : (
-                        <span className="text-[11px] font-semibold text-amber-800">
+                        <span className="text-[11px] font-semibold text-[#F3BF4C]">
                           Owner/Manager required to override
                         </span>
                       )}

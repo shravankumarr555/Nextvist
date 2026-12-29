@@ -240,13 +240,13 @@ export function CardBentoClient({
       )}
 
       {/* Multi-Card Header & Create New Card Bar */}
-      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-xs">
+      <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-5 text-[#F8F7FA] shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#6C7A89]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
               Your loyalty cards
             </p>
-            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#14213D]">
+            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#F8F7FA]">
               {cardList.length === 1
                 ? "1 active card"
                 : `${cardList.length} active cards`}
@@ -255,7 +255,7 @@ export function CardBentoClient({
 
           <Link
             href="/start?new=1"
-            className="btn-3d-coral inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold"
+            className="btn-3d-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold"
           >
             <Plus className="h-4 w-4 stroke-[2.6]" />
             Create new card
@@ -275,14 +275,14 @@ export function CardBentoClient({
                   disabled={isSwitchingCard}
                   className={`flex min-w-[180px] shrink-0 flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                     isSelected
-                      ? "border-[#14213D] bg-[#14213D] text-white shadow-xs"
-                      : "border-[#14213D]/10 bg-[#F4EDED]/60 text-[#14213D] hover:border-[#14213D]/25 hover:bg-white"
+                      ? "border-[#F3BF4C] bg-[#6B587C] text-[#F8F7FA] shadow-xs"
+                      : "border-[#6B587C]/50 bg-[#2C2830] text-[#F8F7FA] hover:border-[#6B587C]"
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected ? "text-[#FF6B5B]" : "text-[#6C7A89]"
+                        isSelected ? "text-[#F3BF4C]" : "text-[#C5BCD0]"
                       }`}
                     >
                       Card #{cardList.length - idx}
@@ -290,21 +290,17 @@ export function CardBentoClient({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         isSelected
-                          ? "bg-white/15 text-white"
-                          : "bg-zinc-100 text-zinc-600"
+                          ? "bg-[#2C2830]/45 text-[#F8F7FA]"
+                          : "bg-[#362F3D] text-[#C5BCD0]"
                       }`}
                     >
                       {passCount} {passCount === 1 ? "member" : "members"}
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-1 text-sm font-bold">
+                  <p className="mt-1 line-clamp-1 text-sm font-bold text-[#F8F7FA]">
                     {item.reward_title}
                   </p>
-                  <p
-                    className={`text-xs ${
-                      isSelected ? "text-stone-300" : "text-zinc-500"
-                    }`}
-                  >
+                  <p className="text-xs text-[#C5BCD0]">
                     {item.stamps_required} stamps required
                   </p>
                 </button>
@@ -500,26 +496,26 @@ export function CardBentoClient({
       {/* 5. Full-Width Print the code Tile */}
       <Link
         href="/dashboard/posters"
-        className="flex items-center justify-between gap-4 rounded-3xl border border-[#14213D]/10 bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/10 transition-all hover:bg-[#1E3158]"
+        className="flex items-center justify-between gap-4 rounded-3xl border border-[#F3BF4C]/30 bg-gradient-to-br from-[#6B587C] via-[#564566] to-[#3B3046] p-5 text-[#F8F7FA] shadow-xl transition-all hover:brightness-105"
       >
         <div className="flex items-center gap-4">
-          <div className="rounded-2xl bg-white p-2.5 shadow-2xs">
-            <QRCodeSVG value={joinUrl} size={64} bgColor="#FFFFFF" fgColor="#14213D" />
+          <div className="rounded-2xl bg-[#F8F7FA] p-2.5 shadow-2xs">
+            <QRCodeSVG value={joinUrl} size={64} bgColor="#F8F7FA" fgColor="#2C2830" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white/60">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
               Print the code
             </p>
-            <h2 className="mt-0.5 text-base font-bold text-white">
+            <h2 className="mt-0.5 text-base font-bold text-[#F8F7FA]">
               Posters &amp; Instagram story kit
             </h2>
-            <p className="mt-0.5 text-xs text-white/75">
+            <p className="mt-0.5 text-xs text-[#C5BCD0]">
               Print A4, A5, or Table tent QR posters for your counter.
             </p>
           </div>
         </div>
 
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6B5B] text-white">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830]">
           <ArrowRight className="h-4 w-4" />
         </span>
       </Link>

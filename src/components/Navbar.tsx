@@ -134,11 +134,11 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
     }
   }
 
-  const isDark = variant === "dark";
+  const isDark = variant === "dark" || variant === "warm" || true;
   const isLoggedIn = session.authenticated;
   const displayTitle =
     session.shopName?.trim() || session.ownerName?.trim() || "My Shop";
-  const accentBg = normalizeHex(session.brandColor || "#14213D", "#14213D");
+  const accentBg = normalizeHex(session.brandColor || "#6B587C", "#6B587C");
   const accentFg = getContrastTextColor(accentBg);
   const initials = (session.shopName || session.ownerName || "")
     .trim()
@@ -151,24 +151,16 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
     <header
       className={`no-print sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
         isDark
-          ? "border-white/10 bg-[#14213D]/95 text-white"
-          : "border-[#14213D]/10 bg-[#F4EDED]/92 text-[#14213D]"
+          ? "border-[#6B587C]/40 bg-[#2C2830]/95 text-[#F8F7FA]"
+          : "border-[#6B587C]/40 bg-[#2C2830]/95 text-[#F8F7FA]"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className={`flex items-center gap-2.5 transition-opacity hover:opacity-85 ${
-            isDark ? "text-white" : "text-[#14213D]"
-          }`}
+          className="flex items-center gap-2.5 text-[#F8F7FA] transition-opacity hover:opacity-85"
         >
-          <span
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold tracking-tight shadow-xs ${
-              isDark
-                ? "bg-[#FF6B5B] text-white"
-                : "bg-[#14213D] text-white"
-            }`}
-          >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3BF4C] text-xs font-extrabold tracking-tight text-[#2C2830] shadow-xs">
             NV
           </span>
           <span className="text-base font-extrabold tracking-tight">
@@ -179,13 +171,9 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
         <nav className="flex items-center gap-2 sm:gap-3">
           <Link
             href={isLoggedIn ? "/start?new=1" : "/start"}
-            className={`hidden rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors sm:inline-flex sm:items-center sm:gap-1.5 ${
-              isDark
-                ? "text-white/80 hover:bg-white/10 hover:text-white"
-                : "text-[#6C7A89] hover:bg-[#14213D]/5 hover:text-[#14213D]"
-            }`}
+            className="hidden rounded-full px-3.5 py-1.5 text-sm font-semibold text-[#C5BCD0] transition-colors hover:bg-[#6B587C]/30 hover:text-[#F8F7FA] sm:inline-flex sm:items-center sm:gap-1.5"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 text-[#F3BF4C]" />
             Card builder
           </Link>
 
@@ -193,19 +181,15 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
             <>
               <Link
                 href="/scan"
-                className={`hidden items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors sm:inline-flex ${
-                  isDark
-                    ? "border-white/15 bg-white/10 text-white hover:bg-white/15"
-                    : "border-[#14213D]/15 bg-white text-[#14213D] hover:bg-[#F4EDED]"
-                }`}
+                className="hidden items-center gap-1.5 rounded-full border border-[#6B587C]/50 bg-[#6B587C]/30 px-3.5 py-1.5 text-sm font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/50 sm:inline-flex"
               >
-                <QrCode className="h-3.5 w-3.5" />
+                <QrCode className="h-3.5 w-3.5 text-[#F3BF4C]" />
                 <span>Scanner</span>
               </Link>
 
               <Link
                 href="/dashboard"
-                className="btn-3d-coral inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:text-sm"
+                className="btn-3d-gold inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:text-sm"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 <span>My Shop</span>
@@ -219,28 +203,24 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                   aria-label="Open shop profile menu"
-                  className={`flex items-center gap-1.5 rounded-full border p-1 pr-2.5 transition-colors ${
-                    isDark
-                      ? "border-white/15 bg-white/10 text-white hover:bg-white/15"
-                      : "border-[#14213D]/15 bg-white text-[#14213D] shadow-2xs hover:bg-[#F4EDED]"
-                  }`}
+                  className="flex items-center gap-1.5 rounded-full border border-[#6B587C]/55 bg-[#6B587C]/35 p-1 pr-2.5 text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/55"
                 >
                   {session.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={session.logoUrl}
                       alt={displayTitle}
-                      className="h-7 w-7 rounded-full object-cover ring-1 ring-black/10"
+                      className="h-7 w-7 rounded-full object-cover ring-1 ring-[#F3BF4C]/40"
                     />
                   ) : initials ? (
                     <span
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-extrabold tracking-tight"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-extrabold tracking-tight ring-1 ring-[#F3BF4C]/40"
                       style={{ backgroundColor: accentBg, color: accentFg }}
                     >
                       {initials}
                     </span>
                   ) : (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#14213D] text-white">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830]">
                       <User className="h-3.5 w-3.5" />
                     </span>
                   )}
@@ -254,14 +234,14 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-[#14213D]/15 bg-white p-2 text-[#14213D] shadow-xl ring-1 ring-black/5"
+                    className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-[#6B587C]/60 bg-[#362F3D] p-2 text-[#F8F7FA] shadow-2xl ring-1 ring-black/25"
                   >
-                    <div className="border-b border-[#14213D]/10 px-3 py-2.5">
-                      <p className="truncate text-sm font-extrabold text-[#14213D]">
+                    <div className="border-b border-[#6B587C]/40 px-3 py-2.5">
+                      <p className="truncate text-sm font-extrabold text-[#F8F7FA]">
                         {displayTitle}
                       </p>
                       {session.email && (
-                        <p className="truncate text-xs text-[#6C7A89]">
+                        <p className="truncate text-xs text-[#C5BCD0]">
                           {session.email}
                         </p>
                       )}
@@ -272,9 +252,9 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                         href="/dashboard"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-[#F4EDED]"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/45"
                       >
-                        <LayoutDashboard className="h-4 w-4 text-[#FF6B5B]" />
+                        <LayoutDashboard className="h-4 w-4 text-[#F3BF4C]" />
                         My Shop / Dashboard
                       </Link>
 
@@ -282,9 +262,9 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                         href="/start?new=1"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-[#F4EDED]"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/45"
                       >
-                        <PlusCircle className="h-4 w-4 text-[#FF6B5B]" />
+                        <PlusCircle className="h-4 w-4 text-[#F3BF4C]" />
                         Create New Card
                       </Link>
 
@@ -292,9 +272,9 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                         href="/dashboard/team"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-[#F4EDED]"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/45"
                       >
-                        <Users className="h-4 w-4 text-[#FF6B5B]" />
+                        <Users className="h-4 w-4 text-[#F3BF4C]" />
                         Team &amp; Multi-Store
                       </Link>
 
@@ -302,20 +282,20 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
                         href="/dashboard/shop"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-[#F4EDED]"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]/45"
                       >
-                        <Settings className="h-4 w-4 text-[#6C7A89]" />
+                        <Settings className="h-4 w-4 text-[#C5BCD0]" />
                         Account / Shop Settings
                       </Link>
                     </div>
 
-                    <div className="border-t border-[#14213D]/10 pt-1.5">
+                    <div className="border-t border-[#6B587C]/40 pt-1.5">
                       <button
                         type="button"
                         role="menuitem"
                         disabled={isLoggingOut}
                         onClick={() => void handleLogout()}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#F3BF4C] transition-colors hover:bg-[#6B587C]/35 disabled:opacity-60"
                       >
                         {isLoggingOut ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -333,17 +313,13 @@ export function Navbar({ variant = "warm", initialUser }: NavbarProps) {
             <>
               <Link
                 href="/login"
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                  isDark
-                    ? "text-white/80 hover:bg-white/10 hover:text-white"
-                    : "text-[#14213D] hover:bg-[#14213D]/5"
-                }`}
+                className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-[#C5BCD0] transition-colors hover:bg-[#6B587C]/30 hover:text-[#F8F7FA]"
               >
                 Log in
               </Link>
               <Link
                 href="/start"
-                className="btn-3d-coral rounded-full px-4 py-1.5 text-sm font-extrabold"
+                className="btn-3d-gold rounded-full px-4 py-1.5 text-sm font-extrabold"
               >
                 Start Free Trial
               </Link>

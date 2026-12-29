@@ -29,12 +29,12 @@ export default async function CustomerCardPage({
 
   if (!isSupabaseConfigured()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#14213D]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <h1 className="text-xl font-bold text-[#F8F7FA]">
             Supabase not configured
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">
             Configure `.env.local` to load this loyalty card.
           </p>
         </div>
@@ -48,12 +48,12 @@ export default async function CustomerCardPage({
 
   if (!dbClient) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#14213D]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <h1 className="text-xl font-bold text-[#F8F7FA]">
             Supabase not configured
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">
             Configure `.env.local` to load this loyalty card.
           </p>
         </div>
@@ -100,17 +100,17 @@ export default async function CustomerCardPage({
 
   if (!programRow || !programRow.merchants) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#14213D]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <h1 className="text-xl font-bold text-[#F8F7FA]">
             Loyalty card not found
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">
             This card link may be expired or removed.
           </p>
           <Link
             href="/"
-            className="btn-3d-coral mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-bold"
+            className="btn-3d-gold mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-extrabold"
           >
             Go home
           </Link>

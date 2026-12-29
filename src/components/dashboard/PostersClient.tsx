@@ -261,12 +261,12 @@ export function PostersClient({
         <div>
           <Link
             href="/dashboard/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Shop Hub
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F8F7FA]">
             Posters &amp; Stories
           </h1>
         </div>
@@ -274,7 +274,7 @@ export function PostersClient({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800"
+          className="btn-3d-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
         >
           <Printer className="h-4 w-4" />
           Print or save as PDF

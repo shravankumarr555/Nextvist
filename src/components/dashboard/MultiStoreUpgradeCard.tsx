@@ -212,7 +212,7 @@ export function MultiStoreUpgradeCard({
 
   return (
     <div
-      className={`rounded-3xl border border-black/10 bg-[#F4F2ED] shadow-2xs ${
+      className={`rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] text-[#F8F7FA] shadow-xl ${
         compact ? "p-5" : "p-6 sm:p-8"
       }`}
     >
@@ -224,18 +224,18 @@ export function MultiStoreUpgradeCard({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14213D] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FF6B5B]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6B587C] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F3BF4C]">
             <Building2 className="h-3.5 w-3.5" />
             {isAlreadyEnabled
               ? `Add Store Slots (${currentCount}/${currentMaxLocations} used)`
               : "Multi-Store & Team Access"}
           </span>
-          <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#14213D] sm:text-2xl">
+          <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-2xl">
             {isAlreadyEnabled
               ? "Add another store branch"
               : "Run multiple branches with one shared loyalty card"}
           </h2>
-          <p className="mt-1 text-sm text-[#6C7A89]">
+          <p className="mt-1 text-sm text-[#C5BCD0]">
             {isAlreadyEnabled
               ? "Unlock another branch slot to get a new Store ID, branch Google Review link, and dedicated Counter Tablet Kiosk."
               : "Single-store accounts stay ultra-simple. Upgrade only when you open another branch or add manager/staff logins."}
@@ -243,14 +243,14 @@ export function MultiStoreUpgradeCard({
         </div>
 
         {/* Monthly / Yearly Toggle */}
-        <div className="inline-flex rounded-full border border-[#14213D]/10 bg-[#F4EDED] p-1">
+        <div className="inline-flex rounded-full border border-[#6B587C]/50 bg-[#2C2830] p-1">
           <button
             type="button"
             onClick={() => setInterval("monthly")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
               interval === "monthly"
-                ? "bg-[#14213D] text-white"
-                : "text-[#6C7A89] hover:text-[#14213D]"
+                ? "bg-[#F3BF4C] text-[#2C2830]"
+                : "text-[#C5BCD0] hover:text-[#F8F7FA]"
             }`}
           >
             Monthly
@@ -260,8 +260,8 @@ export function MultiStoreUpgradeCard({
             onClick={() => setInterval("yearly")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
               interval === "yearly"
-                ? "bg-[#14213D] text-white"
-                : "text-[#6C7A89] hover:text-[#14213D]"
+                ? "bg-[#F3BF4C] text-[#2C2830]"
+                : "text-[#C5BCD0] hover:text-[#F8F7FA]"
             }`}
           >
             Yearly (2 mos free)
@@ -298,26 +298,22 @@ export function MultiStoreUpgradeCard({
           onClick={() => setPackageType("extra")}
           className={`rounded-2xl border p-4 text-left transition-all ${
             packageType === "extra"
-              ? "border-[#14213D] bg-[#14213D] text-white shadow-sm"
-              : "border-[#14213D]/10 bg-white text-[#14213D] hover:border-[#14213D]/25"
+              ? "border-[#F3BF4C] bg-[#6B587C] text-[#F8F7FA] shadow-sm"
+              : "border-[#6B587C]/50 bg-[#2C2830] text-[#F8F7FA] hover:border-[#6B587C]"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider opacity-80">
+            <span className="text-xs font-bold uppercase tracking-wider opacity-85">
               Per Additional Store
             </span>
             {packageType === "extra" && (
-              <Check className="h-4 w-4 text-[#FF6B5B]" />
+              <Check className="h-4 w-4 text-[#F3BF4C]" />
             )}
           </div>
           <p className="mt-1.5 text-xl font-extrabold">
             {interval === "yearly" ? "+₹1,999 / yr" : "+₹199 / mo"}
           </p>
-          <p
-            className={`mt-1 text-xs ${
-              packageType === "extra" ? "text-white/75" : "text-[#6C7A89]"
-            }`}
-          >
+          <p className="mt-1 text-xs text-[#C5BCD0]">
             Includes 1 extra branch slot + unlimited team logins
           </p>
         </button>
@@ -327,52 +323,48 @@ export function MultiStoreUpgradeCard({
           onClick={() => setPackageType("bundle5")}
           className={`rounded-2xl border p-4 text-left transition-all ${
             packageType === "bundle5"
-              ? "border-[#14213D] bg-[#14213D] text-white shadow-sm"
-              : "border-[#14213D]/10 bg-white text-[#14213D] hover:border-[#14213D]/25"
+              ? "border-[#F3BF4C] bg-[#6B587C] text-[#F8F7FA] shadow-sm"
+              : "border-[#6B587C]/50 bg-[#2C2830] text-[#F8F7FA] hover:border-[#6B587C]"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider opacity-80">
-              <Sparkles className="h-3.5 w-3.5 text-[#FF6B5B]" />
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider opacity-85">
+              <Sparkles className="h-3.5 w-3.5 text-[#F3BF4C]" />
               Up to 5 Stores Bundle
             </span>
             {packageType === "bundle5" && (
-              <Check className="h-4 w-4 text-[#FF6B5B]" />
+              <Check className="h-4 w-4 text-[#F3BF4C]" />
             )}
           </div>
           <p className="mt-1.5 text-xl font-extrabold">
             {interval === "yearly" ? "₹9,999 / yr" : "₹999 / mo"}
           </p>
-          <p
-            className={`mt-1 text-xs ${
-              packageType === "bundle5" ? "text-white/75" : "text-[#6C7A89]"
-            }`}
-          >
+          <p className="mt-1 text-xs text-[#C5BCD0]">
             Best for growing multi-branch brands (5 total branches)
           </p>
         </button>
       </div>
 
       {packageType === "extra" && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 py-3">
-          <span className="text-xs font-bold text-zinc-700">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] px-4 py-3">
+          <span className="text-xs font-bold text-[#F8F7FA]">
             How many extra store slots?
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-[#F7F6F2] text-sm font-bold"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#6B587C] bg-[#362F3D] text-sm font-bold text-[#F8F7FA]"
             >
               -
             </button>
-            <span className="w-8 text-center font-mono text-sm font-extrabold">
+            <span className="w-8 text-center font-mono text-sm font-extrabold text-[#F3BF4C]">
               {quantity}
             </span>
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-[#F7F6F2] text-sm font-bold"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#6B587C] bg-[#362F3D] text-sm font-bold text-[#F8F7FA]"
             >
               +
             </button>
@@ -381,20 +373,20 @@ export function MultiStoreUpgradeCard({
       )}
 
       {errorMsg && (
-        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+        <div className="mt-4 rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs font-semibold text-red-200">
           {errorMsg}
         </div>
       )}
 
       {successMsg && (
-        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+        <div className="mt-4 rounded-2xl border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 px-4 py-3 text-xs font-semibold text-[#F8F7FA]">
           {successMsg}
         </div>
       )}
 
       <div className="mt-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="flex items-center gap-1.5 text-xs text-zinc-500">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" />
+        <p className="flex items-center gap-1.5 text-xs text-[#C5BCD0]">
+          <ShieldCheck className="h-4 w-4 text-[#F3BF4C]" />
           Secured by Razorpay · UPI, Cards &amp; NetBanking
         </p>
 
@@ -402,7 +394,7 @@ export function MultiStoreUpgradeCard({
           type="button"
           disabled={isProcessing}
           onClick={() => void handleCheckout()}
-          className="btn-3d-coral inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:opacity-60"
+          className="btn-3d-gold inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:opacity-60"
         >
           {isProcessing ? (
             <>

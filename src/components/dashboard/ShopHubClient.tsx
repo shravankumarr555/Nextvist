@@ -473,7 +473,7 @@ export function ShopHubClient({
         <button
           type="button"
           onClick={() => void handleSignOut()}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-zinc-500 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900"
+          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#C5BCD0] transition-colors hover:bg-[#6B587C]/35 hover:text-[#F8F7FA]"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out ({program.stamps_required} stamps → {program.reward_title})

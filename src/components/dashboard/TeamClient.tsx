@@ -208,19 +208,19 @@ export function TeamClient({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
             Team &amp; Role Access
           </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-zinc-950">
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
             Team Members
           </h1>
         </div>
 
         <Link
           href="/dashboard/locations"
-          className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#F4F2ED] px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
         >
-          <MapPin className="h-3.5 w-3.5" />
+          <MapPin className="h-3.5 w-3.5 text-[#F3BF4C]" />
           Locations ({locations.length}/{multiStore.maxLocations})
         </Link>
       </div>
@@ -341,7 +341,7 @@ export function TeamClient({
                 Owner · Full access across all locations
               </p>
             </div>
-            <span className="rounded-full bg-[#14213D] px-3 py-1 text-[11px] font-bold text-[#FF6B5B]">
+            <span className="rounded-full bg-[#6B587C] px-3 py-1 text-[11px] font-bold text-[#F3BF4C]">
               Owner
             </span>
           </div>

@@ -291,14 +291,14 @@ export function MessagesClient({
       )}
 
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-200/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#6B587C]/35 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F3BF4C]">
           <Bell className="h-3 w-3" />
           Lock Screen Messages
         </span>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-950">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F8F7FA]">
           Say it on their lock screen
         </h1>
-        <p className="mt-1 text-sm text-zinc-600">
+        <p className="mt-1 text-sm text-[#C5BCD0]">
           Reach Apple Wallet &amp; Google Wallet holders without SMS fees or an
           app download.
         </p>
@@ -487,7 +487,7 @@ export function MessagesClient({
         </div>
 
         {/* Live Lock-Screen Preview Card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#14213D]/10 bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/15 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#F3BF4C]/25 bg-gradient-to-br from-[#6B587C] via-[#564566] to-[#2C2830] p-5 text-[#F8F7FA] shadow-xl lg:col-span-5">
           <div>
             <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400">
               <span>Live lock-screen preview</span>

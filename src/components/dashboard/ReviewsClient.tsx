@@ -181,21 +181,21 @@ export function ReviewsClient({
 
       <Link
         href="/dashboard/shop"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Shop Hub
       </Link>
 
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
-          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3BF4C]/35 bg-[#6B587C]/45 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F3BF4C]">
+          <Star className="h-3 w-3 fill-[#F3BF4C] text-[#F3BF4C]" />
           Smart Google Reviews Gate
         </span>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-950">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F8F7FA]">
           Reviews
         </h1>
-        <p className="mt-1 text-sm text-zinc-600">
+        <p className="mt-1 text-sm text-[#C5BCD0]">
           4 &amp; 5 stars go straight to Google Reviews. 1–3 stars come privately
           to your inbox first.
         </p>

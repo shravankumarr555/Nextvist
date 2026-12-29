@@ -87,24 +87,24 @@ export function FeatureShowcaseCarousel() {
   }
 
   return (
-    <section className="relative border-t border-[#14213D]/10 bg-[#F4EDED] py-20 sm:py-24">
+    <section className="relative border-t border-[#6B587C]/35 bg-[#2C2830] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Heading & Progress Controls */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#6C7A89]">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#C5BCD0]">
               Inside Every Pass
             </p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#14213D] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-4xl">
               A LOYALTY PASS THAT{" "}
-              <span className="inline-block rounded-xl bg-[#FF6B5B] px-2.5 py-0.5 text-white">
+              <span className="inline-block rounded-xl bg-[#F3BF4C] px-2.5 py-0.5 text-[#2C2830]">
                 BRINGS THEM BACK.
               </span>
             </h2>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-bold tracking-widest text-[#14213D]">
+            <span className="font-mono text-xs font-bold tracking-widest text-[#F3BF4C]">
               {activeSlide.counter}
             </span>
             <div className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export function FeatureShowcaseCarousel() {
                 onClick={() => goTo(activeIndex - 1)}
                 disabled={activeIndex === 0}
                 aria-label="Previous feature slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#14213D]/15 bg-white text-[#14213D] transition-all hover:bg-[#14213D] hover:text-white disabled:opacity-35"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#6B587C]/60 bg-[#362F3D] text-[#F8F7FA] transition-all hover:bg-[#6B587C] disabled:opacity-35"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -122,7 +122,7 @@ export function FeatureShowcaseCarousel() {
                 onClick={() => goTo(activeIndex + 1)}
                 disabled={activeIndex === SLIDES.length - 1}
                 aria-label="Next feature slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#14213D]/15 bg-white text-[#14213D] transition-all hover:bg-[#14213D] hover:text-white disabled:opacity-35"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#6B587C]/60 bg-[#362F3D] text-[#F8F7FA] transition-all hover:bg-[#6B587C] disabled:opacity-35"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -142,22 +142,22 @@ export function FeatureShowcaseCarousel() {
                 onClick={() => goTo(idx)}
                 className="group text-left"
               >
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#14213D]/10">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#6B587C]/35">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       active
-                        ? "w-full bg-[#14213D]"
+                        ? "w-full bg-[#F3BF4C]"
                         : completed
-                        ? "w-full bg-[#FF6B5B]"
-                        : "w-0 group-hover:w-1/2 group-hover:bg-[#14213D]/25"
+                        ? "w-full bg-[#6B587C]"
+                        : "w-0 group-hover:w-1/2 group-hover:bg-[#6B587C]/60"
                     }`}
                   />
                 </div>
                 <p
                   className={`mt-2 hidden truncate text-[10px] font-bold uppercase tracking-wider sm:block ${
                     active
-                      ? "text-[#14213D]"
-                      : "text-[#6C7A89] group-hover:text-[#14213D]"
+                      ? "text-[#F3BF4C]"
+                      : "text-[#C5BCD0] group-hover:text-[#F8F7FA]"
                   }`}
                 >
                   {slide.counter} · {slide.label}
@@ -180,39 +180,39 @@ export function FeatureShowcaseCarousel() {
           >
             {SLIDES.map((slide, idx) => (
               <div key={slide.id} className="w-full shrink-0 px-0.5">
-                <div className="grid items-center gap-8 rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm lg:grid-cols-12 lg:p-10">
+                <div className="grid items-center gap-8 rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-6 shadow-xl lg:grid-cols-12 lg:p-10">
                   {/* Left Phone / Card Mockup */}
                   <div className="flex justify-center lg:col-span-6">
                     {idx === 0 && (
-                      <div className="w-full max-w-[320px] rounded-3xl border border-white/15 bg-gradient-to-br from-[#1E325C] via-[#14213D] to-[#0D172B] p-5 text-white shadow-xl">
+                      <div className="w-full max-w-[320px] rounded-3xl border border-[#F3BF4C]/25 bg-gradient-to-br from-[#7B668E] via-[#6B587C] to-[#2C2830] p-5 text-[#F8F7FA] shadow-xl">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF6B5B] text-xs font-extrabold text-white ring-4 ring-[#FF6B5B]/25">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3BF4C] text-xs font-extrabold text-[#2C2830] ring-4 ring-[#F3BF4C]/25">
                               NV
                             </span>
                             <div>
-                              <p className="text-sm font-bold">NextVisit Brew</p>
-                              <p className="text-[10px] uppercase tracking-widest text-stone-400">
+                              <p className="text-sm font-bold text-[#F8F7FA]">NextVisit Brew</p>
+                              <p className="text-[10px] uppercase tracking-widest text-[#C5BCD0]">
                                 Apple &amp; Google Wallet
                               </p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="text-[10px] uppercase tracking-widest text-stone-400">
+                            <p className="text-[10px] uppercase tracking-widest text-[#C5BCD0]">
                               Stamps
                             </p>
                             <p className="font-mono text-sm font-bold">4/8</p>
                           </div>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-4 gap-2 rounded-2xl border border-white/10 bg-[#0D162B]/65 p-3">
+                        <div className="mt-4 grid grid-cols-4 gap-2 rounded-2xl border border-[#F3BF4C]/20 bg-[#2C2830]/60 p-3">
                           {Array.from({ length: 8 }).map((_, s) => (
                             <div
                               key={s}
                               className={`flex aspect-square items-center justify-center rounded-full ${
                                 s < 4
-                                  ? "bg-[#FF6B5B] text-white shadow-sm"
-                                  : "border border-dashed border-white/25 text-white/50"
+                                  ? "bg-[#F3BF4C] text-[#2C2830] shadow-sm"
+                                  : "border border-dashed border-[#C5BCD0]/35 text-[#C5BCD0]/60"
                               }`}
                             >
                               {s < 4 ? (
@@ -228,31 +228,31 @@ export function FeatureShowcaseCarousel() {
 
                         <div className="mt-4 grid grid-cols-3 gap-2 text-left text-xs">
                           <div>
-                            <p className="text-[9px] uppercase tracking-widest text-stone-400">
+                            <p className="text-[9px] uppercase tracking-widest text-[#C5BCD0]">
                               Reward
                             </p>
                             <p className="font-semibold">Flat White</p>
                           </div>
                           <div>
-                            <p className="text-[9px] uppercase tracking-widest text-stone-400">
+                            <p className="text-[9px] uppercase tracking-widest text-[#C5BCD0]">
                               To go
                             </p>
                             <p className="font-semibold">4 to go</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[9px] uppercase tracking-widest text-stone-400">
+                            <p className="text-[9px] uppercase tracking-widest text-[#C5BCD0]">
                               Member
                             </p>
                             <p className="font-semibold">Ana Silva</p>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex flex-col items-center rounded-2xl bg-white py-3 text-[#14213D]">
+                        <div className="mt-4 flex flex-col items-center rounded-2xl bg-[#F8F7FA] py-3 text-[#2C2830]">
                           <QRCodeSVG
                             value="nextvisit://demo/ana"
                             size={68}
-                            bgColor="#FFFFFF"
-                            fgColor="#14213D"
+                            bgColor="#F8F7FA"
+                            fgColor="#2C2830"
                           />
                           <span className="mt-1 font-mono text-[10px] font-bold tracking-[0.2em]">
                             NV48AS
@@ -262,35 +262,35 @@ export function FeatureShowcaseCarousel() {
                     )}
 
                     {idx === 1 && (
-                      <div className="w-full max-w-[310px] rounded-[2.4rem] border border-[#14213D]/20 bg-[#14213D] p-5 text-[#F4EDED] shadow-2xl">
+                      <div className="w-full max-w-[310px] rounded-[2.4rem] border border-[#6B587C]/70 bg-[#2C2830] p-5 text-[#F8F7FA] shadow-2xl">
                         <div className="mx-auto h-1.5 w-16 rounded-full bg-white/20" />
                         <div className="mt-6 text-center">
-                          <p className="text-xs font-medium text-white/60">
+                          <p className="text-xs font-medium text-[#C5BCD0]">
                             Monday, Today
                           </p>
-                          <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-white">
+                          <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#F8F7FA]">
                             09:41
                           </p>
                         </div>
 
-                        <div className="mt-7 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xl">
-                          <div className="flex items-center justify-between text-[11px] text-[#FF6B5B]">
+                        <div className="mt-7 rounded-2xl border border-[#F3BF4C]/35 bg-[#6B587C]/50 p-3.5 backdrop-blur-xl">
+                          <div className="flex items-center justify-between text-[11px] text-[#F3BF4C]">
                             <span className="flex items-center gap-1.5 font-semibold">
-                              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#FF6B5B] text-[9px] font-extrabold text-white">
+                              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#F3BF4C] text-[9px] font-extrabold text-[#2C2830]">
                                 NV
                               </span>
                               NextVisit
                             </span>
-                            <span className="text-white/60">now</span>
+                            <span className="text-[#C5BCD0]">now</span>
                           </div>
-                          <p className="mt-2 text-xs font-semibold leading-snug text-white">
+                          <p className="mt-2 text-xs font-semibold leading-snug text-[#F8F7FA]">
                             Happy birthday, Ana. Your next flat white is on us.
                           </p>
                         </div>
 
-                        <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-[11px] text-white/75">
+                        <div className="mt-3 rounded-2xl border border-[#6B587C]/45 bg-[#6B587C]/20 p-3 text-[11px] text-[#C5BCD0]">
                           <div className="flex items-center gap-2">
-                            <Bell className="h-3.5 w-3.5 text-[#FF6B5B]" />
+                            <Bell className="h-3.5 w-3.5 text-[#F3BF4C]" />
                             <span>Auto win-back trigger · 30d inactive</span>
                           </div>
                         </div>
@@ -301,37 +301,37 @@ export function FeatureShowcaseCarousel() {
                       <StorefrontWalkByScene
                         compact
                         shopName="NextVisit Brew"
-                        brandColor="#14213D"
-                        accentColor="#FF6B5B"
+                        brandColor="#6B587C"
+                        accentColor="#F3BF4C"
                         address="Indiranagar, Bengaluru"
                         walkByMessage="You're near NextVisit Brew. 2 stamps to go."
                       />
                     )}
 
                     {idx === 3 && (
-                      <div className="w-full max-w-[310px] rounded-[2.4rem] border border-[#14213D]/20 bg-[#14213D] p-5 text-[#F4EDED] shadow-2xl">
+                      <div className="w-full max-w-[310px] rounded-[2.4rem] border border-[#6B587C]/70 bg-[#2C2830] p-5 text-[#F8F7FA] shadow-2xl">
                         <div className="mx-auto h-1.5 w-16 rounded-full bg-white/20" />
-                        <div className="mt-5 rounded-2xl border border-[#FF6B5B]/35 bg-white/10 p-4 backdrop-blur-xl">
-                          <div className="flex items-center justify-between text-[11px] text-[#FF6B5B]">
+                        <div className="mt-5 rounded-2xl border border-[#F3BF4C]/40 bg-[#6B587C]/50 p-4 backdrop-blur-xl">
+                          <div className="flex items-center justify-between text-[11px] text-[#F3BF4C]">
                             <span className="font-semibold">NextVisit · Visit #2</span>
-                            <span className="text-white/60">2m ago</span>
+                            <span className="text-[#C5BCD0]">2m ago</span>
                           </div>
-                          <p className="mt-2 text-xs font-semibold leading-snug text-white">
+                          <p className="mt-2 text-xs font-semibold leading-snug text-[#F8F7FA]">
                             Thanks for coming in, Ana. Got a minute to review us on
                             Google?
                           </p>
-                          <div className="mt-3 flex items-center gap-1 text-[#FF6B5B]">
+                          <div className="mt-3 flex items-center gap-1 text-[#F3BF4C]">
                             {Array.from({ length: 5 }).map((_, s) => (
-                              <Star key={s} className="h-4 w-4 fill-[#FF6B5B]" />
+                              <Star key={s} className="h-4 w-4 fill-[#F3BF4C]" />
                             ))}
                           </div>
                         </div>
 
-                        <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 text-left">
-                          <p className="text-[11px] font-semibold text-white">
+                        <div className="mt-4 rounded-2xl border border-[#6B587C]/45 bg-[#6B587C]/20 p-3.5 text-left">
+                          <p className="text-[11px] font-semibold text-[#F8F7FA]">
                             Private feedback filter
                           </p>
-                          <p className="mt-1 text-[11px] text-white/75">
+                          <p className="mt-1 text-[11px] text-[#C5BCD0]">
                             4–5 stars go straight to Google Reviews. Lower ratings
                             open a private shop note first.
                           </p>
@@ -340,25 +340,25 @@ export function FeatureShowcaseCarousel() {
                     )}
 
                     {idx === 4 && (
-                      <div className="w-full max-w-[320px] rounded-3xl border border-[#14213D]/15 bg-[#14213D] p-5 text-[#F4EDED] shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B5B]">
+                      <div className="w-full max-w-[320px] rounded-3xl border border-[#6B587C]/70 bg-[#2C2830] p-5 text-[#F8F7FA] shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-[#6B587C]/40 pb-3">
+                          <span className="text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
                             Pass Back · Referral
                           </span>
-                          <UserPlus className="h-4 w-4 text-[#FF6B5B]" />
+                          <UserPlus className="h-4 w-4 text-[#F3BF4C]" />
                         </div>
 
-                        <div className="mt-4 rounded-2xl border border-white/15 bg-white/5 p-4">
-                          <p className="text-xs font-semibold text-white">
+                        <div className="mt-4 rounded-2xl border border-[#6B587C]/45 bg-[#6B587C]/25 p-4">
+                          <p className="text-xs font-semibold text-[#F8F7FA]">
                             Share your invite link
                           </p>
-                          <p className="mt-1 text-[11px] text-white/75">
+                          <p className="mt-1 text-[11px] text-[#C5BCD0]">
                             Give a friend their first bonus stamp—you get +1 stamp
                             too when they visit.
                           </p>
 
-                          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0D162B]/65 px-3 py-2">
-                            <span className="truncate font-mono text-[11px] text-white/85">
+                          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#6B587C]/50 bg-[#2C2830] px-3 py-2">
+                            <span className="truncate font-mono text-[11px] text-[#F8F7FA]">
                               nextvisit.co.in/r/ana-q7k2
                             </span>
                             <button
@@ -367,7 +367,7 @@ export function FeatureShowcaseCarousel() {
                                 setCopiedInvite(true);
                                 setTimeout(() => setCopiedInvite(false), 1800);
                               }}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FF6B5B] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F3BF4C] px-2.5 py-1 text-[10px] font-extrabold text-[#2C2830]"
                             >
                               <Share2 className="h-3 w-3" />
                               {copiedInvite ? "Copied" : "Share"}
@@ -375,9 +375,9 @@ export function FeatureShowcaseCarousel() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between text-xs text-white/75">
+                        <div className="mt-4 flex items-center justify-between text-xs text-[#C5BCD0]">
                           <span>Friends joined</span>
-                          <span className="rounded-full bg-[#FF6B5B]/20 px-2.5 py-0.5 font-mono font-bold text-[#FF6B5B]">
+                          <span className="rounded-full bg-[#F3BF4C]/20 px-2.5 py-0.5 font-mono font-bold text-[#F3BF4C]">
                             +2 bonus stamps earned
                           </span>
                         </div>
@@ -387,13 +387,13 @@ export function FeatureShowcaseCarousel() {
 
                   {/* Right Explanation */}
                   <div className="lg:col-span-6">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#14213D]/10 bg-[#F4EDED] px-3.5 py-1 font-mono text-xs font-extrabold tracking-widest text-[#14213D]">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#F3BF4C]/35 bg-[#6B587C]/45 px-3.5 py-1 font-mono text-xs font-extrabold tracking-widest text-[#F3BF4C]">
                       {slide.counter}
                     </span>
-                    <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
+                    <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-3xl">
                       {slide.label}
                     </h3>
-                    <p className="mt-4 text-base leading-relaxed text-[#6C7A89]">
+                    <p className="mt-4 text-base leading-relaxed text-[#C5BCD0]">
                       {slide.caption}
                     </p>
 
@@ -402,16 +402,16 @@ export function FeatureShowcaseCarousel() {
                         <button
                           type="button"
                           onClick={() => goTo(idx + 1)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#14213D]/15 bg-[#F4EDED] px-5 py-2.5 text-xs font-bold text-[#14213D] transition-colors hover:bg-white"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#6B587C]/65 bg-[#2C2830] px-5 py-2.5 text-xs font-bold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]"
                         >
                           Next: {SLIDES[idx + 1].label}
-                          <ChevronRight className="h-3.5 w-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5 text-[#F3BF4C]" />
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => goTo(0)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#14213D]/15 bg-[#F4EDED] px-5 py-2.5 text-xs font-bold text-[#14213D] transition-colors hover:bg-white"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#6B587C]/65 bg-[#2C2830] px-5 py-2.5 text-xs font-bold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]"
                         >
                           Back to 1 OF 5
                         </button>

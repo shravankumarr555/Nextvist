@@ -298,7 +298,7 @@ export function BillingClient({
 
       <Link
         href="/dashboard/shop"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Shop Hub
@@ -363,26 +363,26 @@ export function BillingClient({
       )}
 
       {/* The Unlimited Plan Card */}
-      <div className="rounded-3xl border border-[#14213D]/15 bg-[#14213D] p-6 text-white shadow-xl sm:p-8">
+      <div className="rounded-3xl border border-[#F3BF4C]/30 bg-gradient-to-br from-[#6B587C] via-[#5B496B] to-[#3B3046] p-6 text-[#F8F7FA] shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#FF6B5B]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
               NextVisit Growth · Unlimited
             </p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-white">
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#F8F7FA]">
               Everything you need to grow repeat visits
             </h2>
           </div>
 
           {/* Interactive Monthly / Yearly (Save 25%) Toggle Pill */}
-          <div className="inline-flex items-center rounded-full bg-white/10 p-1">
+          <div className="inline-flex items-center rounded-full bg-[#2C2830]/55 p-1">
             <button
               type="button"
               onClick={() => setInterval("monthly")}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "monthly"
-                  ? "bg-white text-[#14213D]"
-                  : "text-white/75 hover:text-white"
+                  ? "bg-[#F3BF4C] text-[#2C2830]"
+                  : "text-[#C5BCD0] hover:text-[#F8F7FA]"
               }`}
             >
               Monthly
@@ -392,12 +392,12 @@ export function BillingClient({
               onClick={() => setInterval("yearly")}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "yearly"
-                  ? "bg-white text-[#14213D]"
-                  : "text-white/75 hover:text-white"
+                  ? "bg-[#F3BF4C] text-[#2C2830]"
+                  : "text-[#C5BCD0] hover:text-[#F8F7FA]"
               }`}
             >
               Yearly
-              <span className="rounded-full bg-[#FF6B5B] px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[#2C2830] px-2 py-0.5 text-[10px] font-bold text-[#F3BF4C]">
                 Save 25%
               </span>
             </button>
@@ -443,7 +443,7 @@ export function BillingClient({
             type="button"
             disabled={isProcessingPayment || isUnlimited}
             onClick={() => void handleRazorpaySubscribe()}
-            className="btn-3d-coral inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:cursor-default disabled:opacity-90"
+            className="btn-3d-gold inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:cursor-default disabled:opacity-90"
           >
             {isProcessingPayment ? (
               <>

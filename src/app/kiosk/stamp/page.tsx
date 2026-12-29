@@ -29,12 +29,12 @@ export default async function KioskStampPage({
 
   if (!isSupabaseConfigured()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#14213D]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <h1 className="text-xl font-bold text-[#F8F7FA]">
             Service unavailable
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">
             Supabase environment variables are not configured.
           </p>
         </div>
@@ -45,22 +45,22 @@ export default async function KioskStampPage({
   const verification = await verifyKioskStampToken(token);
   if (!verification.valid) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center text-[#14213D]">
-        <div className="w-full max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14213D] text-[#FF6B5B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center text-[#F8F7FA]">
+        <div className="w-full max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6B587C] text-[#F3BF4C]">
             <QrCode className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#14213D]">
+          <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#F8F7FA]">
             Counter QR Code Expired
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">{verification.error}</p>
-          <p className="mt-4 rounded-2xl border border-[#14213D]/10 bg-[#F4EDED] px-4 py-3 text-xs text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">{verification.error}</p>
+          <p className="mt-4 rounded-2xl border border-[#6B587C]/45 bg-[#2C2830] px-4 py-3 text-xs text-[#C5BCD0]">
             For security, counter QR codes refresh automatically every 45
             seconds. Please point your camera at the tablet screen again.
           </p>
           <Link
             href="/"
-            className="btn-3d-coral mt-6 inline-flex rounded-full px-5 py-2.5 text-xs font-extrabold"
+            className="btn-3d-gold mt-6 inline-flex rounded-full px-5 py-2.5 text-xs font-extrabold"
           >
             Back to NextVisit
           </Link>
@@ -86,12 +86,12 @@ export default async function KioskStampPage({
 
   if (!programRow || !programRow.merchants) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4EDED] p-6 text-center">
-        <div className="w-full max-w-md rounded-3xl border border-[#14213D]/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#14213D]">
+      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
+        <div className="w-full max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
+          <h1 className="text-xl font-bold text-[#F8F7FA]">
             Loyalty card not found
           </h1>
-          <p className="mt-2 text-sm text-[#6C7A89]">
+          <p className="mt-2 text-sm text-[#C5BCD0]">
             This counter tablet card could not be found.
           </p>
         </div>

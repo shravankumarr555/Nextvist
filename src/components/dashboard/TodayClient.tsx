@@ -261,13 +261,13 @@ export function TodayClient({
       {/* Greeting & Quick Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#6C7A89]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#C5BCD0]">
             Today · {merchant.shop_name}
             {isMultiStoreEnabled && activeLocationName
               ? ` · ${activeLocationName}`
               : ""}
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F8F7FA] sm:text-3xl">
             Live overview
           </h1>
         </div>
@@ -277,16 +277,18 @@ export function TodayClient({
             type="button"
             onClick={() => void handleRefresh()}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#14213D]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#14213D] transition-colors hover:bg-[#F4EDED]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-3.5 py-2 text-xs font-bold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+              className={`h-3.5 w-3.5 text-[#F3BF4C] ${
+                isRefreshing ? "animate-spin" : ""
+              }`}
             />
             Refresh
           </button>
           <Link
             href="/scan"
-            className="btn-3d-coral inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+            className="btn-3d-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
           >
             <QrCode className="h-3.5 w-3.5" />
             Scan pass
@@ -294,17 +296,17 @@ export function TodayClient({
         </div>
       </div>
 
-      {/* Bento Dashboard Grid (Cream backdrop with Navy & White tactile modules) */}
+      {/* Bento Dashboard Grid (Charcoal backdrop with Dusty Purple 30% card modules & Gold 10% accents) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left Column: 2 Deep Navy Metric Cards */}
+        {/* Left Column: 2 Dusty Purple Metric Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-          {/* Card 1: Stamps Today + Coral Sparkline */}
-          <div className="relative overflow-hidden rounded-3xl bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/10">
+          {/* Card 1: Stamps Today + Gold Sparkline */}
+          <div className="relative overflow-hidden rounded-3xl border border-[#F3BF4C]/20 bg-gradient-to-br from-[#6B587C] to-[#564566] p-5 text-[#F8F7FA] shadow-xl">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-white/70">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#C5BCD0]">
                 Stamps today
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6B5B]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-[#FF6B5B]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F3BF4C] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2C2830]">
                 <Sparkles className="h-3 w-3" />
                 Live
               </span>
@@ -312,10 +314,10 @@ export function TodayClient({
 
             <div className="mt-3 flex items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-4xl font-extrabold tracking-tight text-[#FEF9C3]">
+                <p className="font-mono text-4xl font-extrabold tracking-tight text-[#F8F7FA]">
                   {stampsToday}
                 </p>
-                <p className="mt-1 text-xs text-white/70">
+                <p className="mt-1 text-xs text-[#C5BCD0]">
                   {totalStampsIssued} issued all-time · {activeMembers} members
                 </p>
               </div>
@@ -326,15 +328,15 @@ export function TodayClient({
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="nvCoralSpark" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FF6B5B" stopOpacity="0.45" />
-                    <stop offset="100%" stopColor="#FF6B5B" stopOpacity="0" />
+                  <linearGradient id="nvGoldSpark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#F3BF4C" stopOpacity="0.48" />
+                    <stop offset="100%" stopColor="#F3BF4C" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <polygon points={sparkArea} fill="url(#nvCoralSpark)" />
+                <polygon points={sparkArea} fill="url(#nvGoldSpark)" />
                 <polyline
                   fill="none"
-                  stroke="#FF6B5B"
+                  stroke="#F3BF4C"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -344,86 +346,86 @@ export function TodayClient({
             </div>
           </div>
 
-          {/* Card 2: Rewards Redeemed + Coral Goal Progress Bar */}
-          <div className="rounded-3xl bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/10">
+          {/* Card 2: Rewards Redeemed + Gold Goal Progress Bar */}
+          <div className="rounded-3xl border border-[#F3BF4C]/20 bg-gradient-to-br from-[#6B587C] to-[#564566] p-5 text-[#F8F7FA] shadow-xl">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-white/70">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#C5BCD0]">
                 Rewards redeemed
               </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF6B5B] text-white shadow-xs">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3BF4C] text-[#2C2830] shadow-xs">
                 <Gift className="h-4 w-4" />
               </span>
             </div>
 
             <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="font-mono text-4xl font-extrabold tracking-tight text-white">
+              <p className="font-mono text-4xl font-extrabold tracking-tight text-[#F8F7FA]">
                 {totalRewardsRedeemed}
               </p>
-              <span className="text-xs font-semibold text-[#FEF9C3]">
+              <span className="text-xs font-semibold text-[#F3BF4C]">
                 {avgGoalProgress}% card progress
               </span>
             </div>
 
-            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#2C2830]/55">
               <div
-                className="h-full rounded-full bg-[#FF6B5B] transition-all duration-500"
+                className="h-full rounded-full bg-[#F3BF4C] transition-all duration-500"
                 style={{ width: `${Math.max(avgGoalProgress, 8)}%` }}
               />
             </div>
 
-            <p className="mt-2 text-xs text-white/70">
+            <p className="mt-2 text-xs text-[#C5BCD0]">
               Goal: {program.stamps_required} stamps → {program.reward_title}
             </p>
           </div>
         </div>
 
-        {/* Card 3: Recent Check-ins Tactile Scrollable List */}
-        <div className="flex flex-col rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-sm lg:col-span-7 sm:p-6">
-          <div className="flex items-center justify-between border-b border-[#14213D]/8 pb-3">
+        {/* Card 3: Recent Check-ins High-Contrast Scrollable List */}
+        <div className="flex flex-col rounded-3xl border border-[#6B587C]/65 bg-[#362F3D] p-5 shadow-xl lg:col-span-7 sm:p-6">
+          <div className="flex items-center justify-between border-b border-[#6B587C]/40 pb-3">
             <div>
-              <h2 className="text-base font-extrabold tracking-tight text-[#14213D]">
+              <h2 className="text-base font-extrabold tracking-tight text-[#F8F7FA]">
                 Recent check-ins
               </h2>
-              <p className="text-xs text-[#6C7A89]">
+              <p className="text-xs text-[#C5BCD0]">
                 Tap +1 to award a visit stamp instantly
               </p>
             </div>
             <Link
               href="/dashboard/customers"
-              className="inline-flex items-center gap-1 rounded-full border border-[#14213D]/15 bg-[#F4EDED] px-3 py-1.5 text-xs font-bold text-[#14213D] hover:bg-white"
+              className="inline-flex items-center gap-1 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-3 py-1.5 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
             >
-              <Users className="h-3.5 w-3.5 text-[#FF6B5B]" />
+              <Users className="h-3.5 w-3.5 text-[#F3BF4C]" />
               View all ({passes.length})
             </Link>
           </div>
 
           {passes.length === 0 ? (
-            <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#14213D]/15 bg-[#F4EDED]/60 p-8 text-center">
-              <p className="text-sm font-bold text-[#14213D]">
+            <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#6B587C]/60 bg-[#2C2830]/60 p-8 text-center">
+              <p className="text-sm font-bold text-[#F8F7FA]">
                 Nobody has it yet.
               </p>
-              <p className="mt-1 text-xs text-[#6C7A89]">
+              <p className="mt-1 text-xs text-[#C5BCD0]">
                 Print your counter poster or open your join link to enroll your
                 first customer.
               </p>
               <div className="mt-4 flex justify-center gap-2">
                 <Link
                   href="/dashboard/posters"
-                  className="btn-3d-coral rounded-full px-4 py-2 text-xs font-extrabold"
+                  className="btn-3d-gold rounded-full px-4 py-2 text-xs font-extrabold"
                 >
                   Print poster
                 </Link>
                 <Link
                   href={joinPath}
                   target="_blank"
-                  className="rounded-full border border-[#14213D]/15 bg-white px-4 py-2 text-xs font-bold text-[#14213D]"
+                  className="rounded-full border border-[#6B587C] bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
                 >
                   Test join page
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="mt-3 max-h-[300px] divide-y divide-[#14213D]/8 overflow-y-auto pr-1">
+            <div className="mt-3 max-h-[300px] divide-y divide-[#6B587C]/35 overflow-y-auto pr-1">
               {passes.slice(0, 15).map((pass) => {
                 const code = getMemberCode(pass.id);
                 const ready = pass.current_stamps >= program.stamps_required;
@@ -436,32 +438,32 @@ export function TodayClient({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-bold text-[#14213D]">
+                          <p className="text-sm font-bold text-[#F8F7FA]">
                             {pass.customer_name}
                           </p>
-                          <span className="rounded-md bg-[#F4EDED] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#14213D]">
+                          <span className="rounded-md bg-[#2C2830] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#C5BCD0] ring-1 ring-[#6B587C]/45">
                             {code}
                           </span>
                           {redeemed > 0 && (
-                            <span className="rounded-full bg-[#14213D] px-2 py-0.5 text-[10px] font-bold text-[#FEF9C3]">
+                            <span className="rounded-full bg-[#6B587C] px-2 py-0.5 text-[10px] font-bold text-[#F3BF4C]">
                               {redeemed} redeemed
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-[#6C7A89]">
+                        <p className="mt-0.5 text-xs text-[#C5BCD0]">
                           {pass.customer_phone}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="mr-1 font-mono text-sm font-extrabold text-[#14213D]">
+                        <span className="mr-1 font-mono text-sm font-extrabold text-[#F8F7FA]">
                           {pass.current_stamps}/{program.stamps_required}
                         </span>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void handleQuickAction(pass.id, "stamp")}
-                          className="btn-3d-coral inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-60"
+                          className="btn-3d-gold inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-60"
                         >
                           <Plus className="h-3 w-3" />
                           +1
@@ -473,9 +475,9 @@ export function TodayClient({
                             onClick={() =>
                               void handleQuickAction(pass.id, "redeem")
                             }
-                            className="inline-flex items-center gap-1 rounded-full bg-[#14213D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1E3158] disabled:opacity-60"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#6B587C] bg-[#6B587C] px-3 py-1.5 text-xs font-bold text-[#F8F7FA] hover:bg-[#7A648D] disabled:opacity-60"
                           >
-                            <Gift className="h-3 w-3 text-[#FF6B5B]" />
+                            <Gift className="h-3 w-3 text-[#F3BF4C]" />
                             Redeem
                           </button>
                         )}
@@ -483,9 +485,9 @@ export function TodayClient({
                     </div>
 
                     {cooldownWarning && (
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FF6B5B]/30 bg-[#FF6B5B]/10 px-3.5 py-2 text-xs text-[#14213D]">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-3.5 py-2 text-xs text-[#F8F7FA]">
                         <span className="flex items-center gap-1.5 font-semibold">
-                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FF6B5B]" />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F3BF4C]" />
                           {cooldownWarning}
                         </span>
                         {role !== "staff" && (
@@ -495,7 +497,7 @@ export function TodayClient({
                             onClick={() =>
                               void handleQuickAction(pass.id, "stamp", true)
                             }
-                            className="btn-3d-coral rounded-full px-3 py-1 text-[11px] font-extrabold disabled:opacity-60"
+                            className="btn-3d-gold rounded-full px-3 py-1 text-[11px] font-extrabold disabled:opacity-60"
                           >
                             Stamp Anyway (Owner Override)
                           </button>
@@ -511,17 +513,17 @@ export function TodayClient({
       </div>
 
       {/* Quick Share Card CTA */}
-      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-sm">
+      <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-5 shadow-xl">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF6B5B]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
               <Share2 className="h-3.5 w-3.5" />
               Share your card
             </div>
-            <p className="mt-1 text-sm font-bold text-[#14213D]">
+            <p className="mt-1 text-sm font-bold text-[#F8F7FA]">
               Put your QR code on the counter or send your join link.
             </p>
-            <p className="mt-0.5 truncate font-mono text-xs text-[#6C7A89]">
+            <p className="mt-0.5 truncate font-mono text-xs text-[#C5BCD0]">
               {joinUrl}
             </p>
           </div>
@@ -530,11 +532,11 @@ export function TodayClient({
             <button
               type="button"
               onClick={() => void handleCopyJoin()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#14213D]/15 bg-[#F4EDED] px-4 py-2 text-xs font-bold text-[#14213D] hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-[#F3BF4C]" />
                   Copied
                 </>
               ) : (
@@ -546,9 +548,9 @@ export function TodayClient({
             </button>
             <Link
               href="/dashboard/posters"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#14213D] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E3158]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#6B587C] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#7A648D]"
             >
-              <Printer className="h-3.5 w-3.5 text-[#FF6B5B]" />
+              <Printer className="h-3.5 w-3.5 text-[#F3BF4C]" />
               Print QR poster
             </Link>
           </div>
