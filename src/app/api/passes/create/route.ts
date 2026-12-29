@@ -20,6 +20,41 @@ import type { CustomerPass } from "@/types/loyalty";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function parseOptionalDateOfBirth(raw: unknown): {
+  value: string | null;
+  error?: string;
+} {
+  if (typeof raw !== "string" || !raw.trim()) {
+    return { value: null };
+  }
+  const clean = raw.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    return { value: null, error: "Date of birth must be in YYYY-MM-DD format." };
+  }
+  const [y, m, d] = clean.split("-").map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  if (
+    parsed.getUTCFullYear() !== y ||
+    parsed.getUTCMonth() !== m - 1 ||
+    parsed.getUTCDate() !== d
+  ) {
+    return { value: null, error: "Please enter a valid date of birth." };
+  }
+  return { value: clean };
+}
+
+function isMissingDobColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = (err.code ?? "").toUpperCase();
+  const msg = (err.message ?? "").toLowerCase();
+  return (
+    (code === "42703" || code === "PGRST204") &&
+    msg.includes("date_of_birth")
+  );
+}
+
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -33,6 +68,7 @@ export async function POST(request: Request) {
       programId?: string;
       customerName?: string;
       customerPhone?: string;
+      dateOfBirth?: string | null;
       refPassId?: string;
     };
 
@@ -40,6 +76,11 @@ export async function POST(request: Request) {
     const customerName = body.customerName?.trim() ?? "";
     const customerPhone = body.customerPhone?.trim() ?? "";
     const refPassId = body.refPassId?.trim() ?? "";
+    const dobParsed = parseOptionalDateOfBirth(body.dateOfBirth);
+
+    if (dobParsed.error) {
+      return NextResponse.json({ error: dobParsed.error }, { status: 400 });
+    }
 
     if (!programId || !customerName || !customerPhone) {
       return NextResponse.json(
@@ -140,26 +181,56 @@ export async function POST(request: Request) {
         location_id: branchLocationId,
         customer_name: customerName,
         customer_phone: customerPhone,
+        ...(dobParsed.value ? { date_of_birth: dobParsed.value } : {}),
         current_stamps: initialStamps,
       })
       .select("*")
       .single();
 
     let usedFallbackPassLocMap = false;
-    if (insertError && isMissingLocationColumnError(insertError)) {
-      usedFallbackPassLocMap = true;
+    if (
+      insertError &&
+      (isMissingLocationColumnError(insertError) ||
+        isMissingDobColumnError(insertError))
+    ) {
+      const missingLoc = isMissingLocationColumnError(insertError);
+      const missingDob = isMissingDobColumnError(insertError);
+      if (missingLoc) {
+        usedFallbackPassLocMap = true;
+      }
+
       const fallbackRes = await dbClient
         .from("customer_passes")
         .insert({
           program_id: program.id,
+          ...(!missingLoc ? { location_id: branchLocationId } : {}),
           customer_name: customerName,
           customer_phone: customerPhone,
+          ...(!missingDob && dobParsed.value
+            ? { date_of_birth: dobParsed.value }
+            : {}),
           current_stamps: initialStamps,
         })
         .select("*")
         .single();
       insertedPass = fallbackRes.data;
       insertError = fallbackRes.error;
+
+      // Second retry if both location_id and date_of_birth were missing simultaneously
+      if (insertError && isMissingDobColumnError(insertError)) {
+        const bareRes = await dbClient
+          .from("customer_passes")
+          .insert({
+            program_id: program.id,
+            customer_name: customerName,
+            customer_phone: customerPhone,
+            current_stamps: initialStamps,
+          })
+          .select("*")
+          .single();
+        insertedPass = bareRes.data;
+        insertError = bareRes.error;
+      }
     }
 
     if (insertError || !insertedPass) {

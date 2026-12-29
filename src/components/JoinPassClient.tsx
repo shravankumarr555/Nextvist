@@ -89,6 +89,7 @@ export function JoinPassClient({
   const router = useRouter();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [pass, setPass] = useState<CustomerPass | null>(initialPass);
   const [wallet, setWallet] = useState<WalletPassResult | null>(
     initialWallet ??
@@ -282,6 +283,7 @@ export function JoinPassClient({
           programId: program.id,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
+          dateOfBirth: dateOfBirth.trim() || null,
           ...(refPassId ? { refPassId } : {}),
         }),
       });
@@ -559,6 +561,23 @@ export function JoinPassClient({
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="+1 (555) 234-5678"
                   className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/55 bg-[#2C2830] px-4 py-3.5 text-sm font-medium text-[#F8F7FA] placeholder:text-[#C5BCD0]/50 outline-none focus:border-[#F3BF4C]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="customer-dob"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]"
+                >
+                  Date of Birth (optional — for birthday rewards)
+                </label>
+                <input
+                  id="customer-dob"
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  max={new Date().toISOString().split("T")[0]}
+                  className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/55 bg-[#2C2830] px-4 py-3.5 text-sm font-medium text-[#F8F7FA] outline-none focus:border-[#F3BF4C] [color-scheme:dark]"
                 />
               </div>
 

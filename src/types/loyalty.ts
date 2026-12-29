@@ -21,6 +21,8 @@ export interface CustomerPass {
   location_id?: string | null;
   customer_name: string;
   customer_phone: string;
+  date_of_birth?: string | null;
+  last_birthday_push_year?: number | null;
   current_stamps: number;
   wallet_pass_id: string | null;
   created_at: string;
