@@ -148,35 +148,38 @@ export function KioskCustomerStampClient({
       .join("") || "NV";
 
   return (
-    <div className="min-h-screen bg-[#E6E3DD] px-4 py-8 text-[#18181B]">
+    <div className="min-h-screen bg-[#F4EDED] px-4 py-8 text-[#14213D]">
       <div className="mx-auto w-full max-w-md space-y-5">
         {/* Shop Banner */}
-        <div
-          className="rounded-3xl p-6 text-center shadow-lg"
-          style={{ backgroundColor: bg, color: fg }}
-        >
+        <div className="rounded-3xl bg-[#14213D] p-6 text-center text-white shadow-xl shadow-[#14213D]/15">
           {merchant.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={merchant.logo_url}
               alt={merchant.shop_name}
-              className="mx-auto h-14 w-14 rounded-2xl object-cover ring-2 ring-white/25"
+              className="mx-auto h-14 w-14 rounded-2xl object-cover ring-2 ring-[#FF6B5B]/60"
             />
           ) : (
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-base font-extrabold">
+            <span
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-base font-extrabold ring-2 ring-[#FF6B5B]/60"
+              style={{ backgroundColor: bg, color: fg }}
+            >
               {initials}
             </span>
           )}
-          <h1 className="mt-3 text-xl font-extrabold tracking-tight">
+          <h1 className="mt-3 text-xl font-extrabold tracking-tight text-white">
             {merchant.shop_name}
           </h1>
-          <p className="mt-1 text-xs opacity-85">
-            {program.stamps_required} stamps → {program.reward_title}
+          <p className="mt-1 text-xs text-white/75">
+            {program.stamps_required} stamps →{" "}
+            <span className="font-bold text-[#FF6B5B]">
+              {program.reward_title}
+            </span>
           </p>
         </div>
 
         {/* Main Card */}
-        <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-sm">
+        <div className="rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm">
           {stampedPass ? (
             <div className="text-center">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -201,12 +204,9 @@ export function KioskCustomerStampClient({
                       key={i}
                       className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                         filled
-                          ? "shadow-xs"
-                          : "border border-black/10 bg-white text-zinc-400"
+                          ? "bg-[#FF6B5B] text-white shadow-xs"
+                          : "border border-[#14213D]/15 bg-[#F4EDED] text-[#6C7A89]"
                       }`}
-                      style={
-                        filled ? { backgroundColor: bg, color: fg } : undefined
-                      }
                     >
                       {filled ? "✓" : i + 1}
                     </span>
@@ -226,9 +226,9 @@ export function KioskCustomerStampClient({
                   href={`/join/${program.id}?passId=${encodeURIComponent(
                     stampedPass.id
                   )}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-3.5 text-sm font-bold text-white hover:bg-[#29211E]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#14213D] px-5 py-3.5 text-sm font-bold text-white hover:bg-[#1E3158]"
                 >
-                  <Sparkles className="h-4 w-4 text-[#A3E635]" />
+                  <Sparkles className="h-4 w-4 text-[#FF6B5B]" />
                   Open My Loyalty Card &amp; Wallet
                 </Link>
 
@@ -292,7 +292,7 @@ export function KioskCustomerStampClient({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => void submitStamp({ passId: savedPass.id })}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-4 text-base font-extrabold text-[#141413] shadow-sm transition-all hover:bg-[#bef264] disabled:opacity-60"
+                className="btn-3d-coral mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-base font-extrabold disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -314,7 +314,7 @@ export function KioskCustomerStampClient({
             </div>
           ) : (
             <div>
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#E6E3DD] p-1">
+              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F4EDED] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -323,8 +323,8 @@ export function KioskCustomerStampClient({
                   }}
                   className={`rounded-xl py-2 text-xs font-bold transition-colors ${
                     tab === "returning"
-                      ? "bg-[#1C1917] text-white"
-                      : "text-zinc-600 hover:text-zinc-950"
+                      ? "bg-[#14213D] text-white"
+                      : "text-[#6C7A89] hover:text-[#14213D]"
                   }`}
                 >
                   I have a card
@@ -337,8 +337,8 @@ export function KioskCustomerStampClient({
                   }}
                   className={`rounded-xl py-2 text-xs font-bold transition-colors ${
                     tab === "new"
-                      ? "bg-[#1C1917] text-white"
-                      : "text-zinc-600 hover:text-zinc-950"
+                      ? "bg-[#14213D] text-white"
+                      : "text-[#6C7A89] hover:text-[#14213D]"
                   }`}
                 >
                   New customer
@@ -400,7 +400,7 @@ export function KioskCustomerStampClient({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-sm transition-all hover:bg-[#bef264] disabled:opacity-60"
+                  className="btn-3d-coral inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>

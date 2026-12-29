@@ -92,49 +92,49 @@ export function DashboardShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B] pb-24">
-      {/* Persistent Top Header */}
-      <header className="no-print sticky top-0 z-40 border-b border-black/10 bg-[#EFECE6]/92 backdrop-blur-xl">
-        <div className="mx-auto flex h-15 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+    <div className="min-h-screen flex flex-col bg-[#F4EDED] text-[#14213D] pb-24">
+      {/* Persistent Minimal Deep Navy Top Header */}
+      <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-[#14213D] text-white shadow-sm">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <Link
               href="/"
               aria-label="NextVisit Home"
               title="Back to NextVisit homepage"
-              className="flex shrink-0 items-center gap-2 rounded-xl transition-opacity hover:opacity-80"
+              className="flex shrink-0 items-center gap-2 rounded-full transition-opacity hover:opacity-85"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1C1917] text-[11px] font-extrabold tracking-tight text-[#F4F2ED] shadow-xs">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF6B5B] text-xs font-extrabold tracking-tight text-white shadow-sm">
                 NV
               </span>
-              <span className="hidden text-sm font-extrabold tracking-tight text-zinc-950 sm:inline">
+              <span className="hidden text-sm font-extrabold tracking-tight text-white sm:inline">
                 NextVisit
               </span>
             </Link>
 
-            <span className="hidden text-zinc-300 sm:inline" aria-hidden="true">
+            <span className="hidden text-white/25 sm:inline" aria-hidden="true">
               /
             </span>
 
             <Link
               href={role === "staff" ? "/scan" : "/dashboard"}
-              className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
+              className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-85"
             >
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={logoUrl}
                   alt={shopName}
-                  className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-black/10"
+                  className="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-white/20"
                 />
               ) : (
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold tracking-tight shadow-xs"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold tracking-tight ring-2 ring-white/20"
                   style={{ backgroundColor: accentBg, color: accentFg }}
                 >
                   {initials}
                 </span>
               )}
-              <span className="max-w-[95px] truncate text-sm font-bold tracking-tight text-zinc-950 sm:max-w-[200px] sm:text-base">
+              <span className="max-w-[95px] truncate text-sm font-bold tracking-tight text-white sm:max-w-[200px] sm:text-base">
                 {shopName || "My Shop"}
               </span>
             </Link>
@@ -143,20 +143,26 @@ export function DashboardShell({
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Location Switcher — ONLY rendered when Multi-Store is unlocked */}
             {isMultiStoreEnabled && locations.length > 0 && (
-              <div className="flex items-center gap-1 rounded-full border border-black/10 bg-[#F4F2ED] px-2.5 py-1 text-xs font-bold text-zinc-900">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+              <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF6B5B]" />
                 <select
                   aria-label="Select branch location"
                   disabled={switchingLoc || (locations.length === 1 && role !== "owner")}
                   value={activeLocationId ?? ""}
                   onChange={(e) => void handleLocationChange(e.target.value)}
-                  className="max-w-[110px] truncate bg-transparent text-xs font-bold text-zinc-900 outline-none sm:max-w-[180px]"
+                  className="max-w-[110px] truncate bg-transparent text-xs font-bold text-white outline-none sm:max-w-[180px]"
                 >
                   {role === "owner" && (
-                    <option value="">All Locations</option>
+                    <option value="" className="bg-white text-[#14213D]">
+                      All Locations
+                    </option>
                   )}
                   {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
+                    <option
+                      key={loc.id}
+                      value={loc.id}
+                      className="bg-white text-[#14213D]"
+                    >
                       {loc.name} ({loc.store_code})
                     </option>
                   ))}
@@ -169,7 +175,7 @@ export function DashboardShell({
                 href="/dashboard/locations"
                 aria-label="Locations and Team"
                 title="Locations & Team"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white sm:h-10 sm:w-10"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-10 sm:w-10"
               >
                 <Users className="h-4 w-4" />
               </Link>
@@ -178,7 +184,7 @@ export function DashboardShell({
             <Link
               href={isShopHub ? "/dashboard" : "/dashboard/shop"}
               aria-label={isShopHub ? "Close Shop Hub" : "Open Shop Hub"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-[#F4F2ED] text-[#18181B] shadow-2xs transition-colors hover:bg-white sm:h-10 sm:w-10"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-10 sm:w-10"
             >
               {isShopHub ? (
                 <X className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -191,17 +197,17 @@ export function DashboardShell({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
 
       {/* Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Merchant navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#EFECE6]/95 backdrop-blur-xl"
+        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[#14213D]/10 bg-white/95 backdrop-blur-xl"
       >
         <div
-          className={`mx-auto grid h-18 max-w-4xl items-center px-2 ${
+          className={`mx-auto grid h-18 max-w-5xl items-center px-2 ${
             navItems.length === 3 ? "grid-cols-3" : "grid-cols-5"
           }`}
         >
@@ -212,11 +218,10 @@ export function DashboardShell({
                 <div key={item.href} className="flex justify-center">
                   <Link
                     href={item.href}
-                    className="-mt-4 flex flex-col items-center justify-center rounded-2xl px-4 py-2 shadow-lg ring-4 ring-[#E6E3DD] transition-transform hover:scale-105 active:scale-95"
-                    style={{ backgroundColor: accentBg, color: accentFg }}
+                    className="btn-3d-coral -mt-4 flex flex-col items-center justify-center rounded-2xl px-5 py-2 ring-4 ring-[#F4EDED]"
                   >
                     <Icon className="h-5 w-5" />
-                    <span className="mt-0.5 text-[10px] font-bold tracking-wide">
+                    <span className="mt-0.5 text-[10px] font-extrabold tracking-wide">
                       {item.label}
                     </span>
                   </Link>
@@ -232,10 +237,10 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-bold transition-colors ${
                   isActive
-                    ? "text-zinc-950"
-                    : "text-zinc-400 hover:text-zinc-700"
+                    ? "text-[#FF6B5B]"
+                    : "text-[#6C7A89] hover:text-[#14213D]"
                 }`}
               >
                 <Icon

@@ -300,7 +300,7 @@ export function TeamClient({
           <button
             type="submit"
             disabled={isInviting}
-            className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-5 py-2.5 text-xs font-extrabold text-[#141413] shadow-2xs hover:bg-[#bef264] disabled:opacity-60"
+            className="btn-3d-coral inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold disabled:opacity-60"
           >
             {isInviting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Send Invite
@@ -327,21 +327,21 @@ export function TeamClient({
       </form>
 
       {/* Members List */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-500">
+      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-2xs">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[#6C7A89]">
           Shop Access ({members.length + 1})
         </h2>
 
-        <div className="mt-3 divide-y divide-black/10">
+        <div className="mt-3 divide-y divide-[#14213D]/10">
           {/* Owner Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <div>
-              <p className="text-sm font-bold text-zinc-950">{userEmail}</p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-sm font-bold text-[#14213D]">{userEmail}</p>
+              <p className="text-xs text-[#6C7A89]">
                 Owner · Full access across all locations
               </p>
             </div>
-            <span className="rounded-full bg-[#1C1917] px-3 py-1 text-[11px] font-bold text-[#A3E635]">
+            <span className="rounded-full bg-[#14213D] px-3 py-1 text-[11px] font-bold text-[#FF6B5B]">
               Owner
             </span>
           </div>

@@ -363,10 +363,10 @@ export function BillingClient({
       )}
 
       {/* The Unlimited Plan Card */}
-      <div className="rounded-3xl border border-black/15 bg-[#1C1917] p-6 text-[#F4F2ED] shadow-xl sm:p-8">
+      <div className="rounded-3xl border border-[#14213D]/15 bg-[#14213D] p-6 text-white shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#FF6B5B]">
               NextVisit Growth · Unlimited
             </p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-white">
@@ -381,8 +381,8 @@ export function BillingClient({
               onClick={() => setInterval("monthly")}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "monthly"
-                  ? "bg-white text-zinc-950"
-                  : "text-zinc-300 hover:text-white"
+                  ? "bg-white text-[#14213D]"
+                  : "text-white/75 hover:text-white"
               }`}
             >
               Monthly
@@ -392,12 +392,12 @@ export function BillingClient({
               onClick={() => setInterval("yearly")}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "yearly"
-                  ? "bg-white text-zinc-950"
-                  : "text-zinc-300 hover:text-white"
+                  ? "bg-white text-[#14213D]"
+                  : "text-white/75 hover:text-white"
               }`}
             >
               Yearly
-              <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[#FF6B5B] px-2 py-0.5 text-[10px] font-bold text-white">
                 Save 25%
               </span>
             </button>
@@ -443,7 +443,7 @@ export function BillingClient({
             type="button"
             disabled={isProcessingPayment || isUnlimited}
             onClick={() => void handleRazorpaySubscribe()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-sm transition-transform hover:scale-[1.02] hover:bg-[#bef264] active:scale-[0.98] disabled:cursor-default disabled:opacity-90"
+            className="btn-3d-coral inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold disabled:cursor-default disabled:opacity-90"
           >
             {isProcessingPayment ? (
               <>

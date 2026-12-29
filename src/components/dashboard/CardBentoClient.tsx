@@ -240,13 +240,13 @@ export function CardBentoClient({
       )}
 
       {/* Multi-Card Header & Create New Card Bar */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#6C7A89]">
               Your loyalty cards
             </p>
-            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-zinc-950">
+            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#14213D]">
               {cardList.length === 1
                 ? "1 active card"
                 : `${cardList.length} active cards`}
@@ -255,7 +255,7 @@ export function CardBentoClient({
 
           <Link
             href="/start?new=1"
-            className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#A3E635] px-4 py-2.5 text-xs font-extrabold text-[#141413] shadow-xs transition-all hover:bg-[#bef264] active:scale-[0.98]"
+            className="btn-3d-coral inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold"
           >
             <Plus className="h-4 w-4 stroke-[2.6]" />
             Create new card
@@ -275,14 +275,14 @@ export function CardBentoClient({
                   disabled={isSwitchingCard}
                   className={`flex min-w-[180px] shrink-0 flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                     isSelected
-                      ? "border-[#1C1917] bg-[#1C1917] text-[#F4F2ED] shadow-xs"
-                      : "border-black/10 bg-white text-[#18181B] hover:border-black/25"
+                      ? "border-[#14213D] bg-[#14213D] text-white shadow-xs"
+                      : "border-[#14213D]/10 bg-[#F4EDED]/60 text-[#14213D] hover:border-[#14213D]/25 hover:bg-white"
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected ? "text-[#A3E635]" : "text-zinc-500"
+                        isSelected ? "text-[#FF6B5B]" : "text-[#6C7A89]"
                       }`}
                     >
                       Card #{cardList.length - idx}
@@ -500,26 +500,26 @@ export function CardBentoClient({
       {/* 5. Full-Width Print the code Tile */}
       <Link
         href="/dashboard/posters"
-        className="flex items-center justify-between gap-4 rounded-3xl border border-black/10 bg-[#1C1917] p-5 text-[#F4F2ED] shadow-sm transition-all hover:bg-[#29211E]"
+        className="flex items-center justify-between gap-4 rounded-3xl border border-[#14213D]/10 bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/10 transition-all hover:bg-[#1E3158]"
       >
         <div className="flex items-center gap-4">
-          <div className="rounded-2xl border border-black/10 bg-[#F4F2ED] p-2.5 shadow-2xs">
-            <QRCodeSVG value={joinUrl} size={64} bgColor="#F4F2ED" fgColor="#18181B" />
+          <div className="rounded-2xl bg-white p-2.5 shadow-2xs">
+            <QRCodeSVG value={joinUrl} size={64} bgColor="#FFFFFF" fgColor="#14213D" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60">
               Print the code
             </p>
             <h2 className="mt-0.5 text-base font-bold text-white">
               Posters &amp; Instagram story kit
             </h2>
-            <p className="mt-0.5 text-xs text-stone-300">
+            <p className="mt-0.5 text-xs text-white/75">
               Print A4, A5, or Table tent QR posters for your counter.
             </p>
           </div>
         </div>
 
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#141413]">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6B5B] text-white">
           <ArrowRight className="h-4 w-4" />
         </span>
       </Link>

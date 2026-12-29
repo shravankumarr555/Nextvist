@@ -47,7 +47,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B]">
+    <div className="min-h-screen flex flex-col bg-[#F4EDED] text-[#14213D]">
       <Navbar variant="warm" initialUser={initialUser} />
 
       <main className="flex-1">

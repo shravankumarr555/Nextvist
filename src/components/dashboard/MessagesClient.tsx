@@ -487,7 +487,7 @@ export function MessagesClient({
         </div>
 
         {/* Live Lock-Screen Preview Card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#1C1917] p-5 text-white shadow-sm lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#14213D]/10 bg-[#14213D] p-5 text-white shadow-lg shadow-[#14213D]/15 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400">
               <span>Live lock-screen preview</span>

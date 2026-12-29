@@ -168,29 +168,29 @@ export function WebPushOptInButton({
   }
 
   return (
-    <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs">
+    <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
               isSubscribed
                 ? "bg-emerald-50 text-emerald-700"
-                : "bg-[#EFECE6] text-zinc-900"
+                : "bg-[#F4EDED] text-[#14213D]"
             }`}
           >
             {isSubscribed ? (
               <BellRing className="h-5 w-5" />
             ) : (
-              <Bell className="h-5 w-5" />
+              <Bell className="h-5 w-5 text-[#FF6B5B]" />
             )}
           </span>
           <div>
-            <p className="text-sm font-bold text-zinc-950">
+            <p className="text-sm font-bold text-[#14213D]">
               {isSubscribed
                 ? `Lock-screen alerts active for ${shopName}`
-                : "Get Offer Alerts on Lock Screen"}
+                : "Enable Lock Screen Alerts"}
             </p>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-[#6C7A89]">
               {isSubscribed
                 ? "You will get instant stamp updates and exclusive offers directly on your lock screen."
                 : "Instant stamp receipts and special offers — no app download required."}
@@ -202,10 +202,10 @@ export function WebPushOptInButton({
           type="button"
           disabled={isSubscribing || isSubscribed}
           onClick={() => void handleEnableAlerts()}
-          className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all ${
+          className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-extrabold transition-all ${
             isSubscribed
               ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border border-black/15 bg-[#A3E635] text-[#141413] shadow-2xs hover:bg-[#bef264] disabled:opacity-60"
+              : "btn-3d-coral disabled:opacity-60"
           }`}
         >
           {isSubscribing ? (
@@ -221,15 +221,15 @@ export function WebPushOptInButton({
           ) : (
             <>
               <Bell className="h-3.5 w-3.5" />
-              Get Offer Alerts on Lock Screen
+              Enable Lock Screen Alerts
             </>
           )}
         </button>
       </div>
 
       {isIOS && !isStandalone && (
-        <p className="mt-3 flex items-center gap-1.5 rounded-2xl border border-black/10 bg-[#F7F6F2] px-3.5 py-2 text-[11px] font-semibold text-zinc-700">
-          <Share className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
+        <p className="mt-3 flex items-center gap-1.5 rounded-2xl border border-[#14213D]/10 bg-[#F4EDED] px-3.5 py-2 text-[11px] font-semibold text-[#14213D]">
+          <Share className="h-3.5 w-3.5 shrink-0 text-[#FF6B5B]" />
           On iPhone: tap Share → Add to Home Screen, then enable alerts.
         </p>
       )}
