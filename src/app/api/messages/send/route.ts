@@ -325,20 +325,19 @@ export async function POST(request: Request) {
       }
 
       try {
-        const { iconUrl, badgeUrl } = resolveMerchantPushAssets({
+        const { iconUrl } = resolveMerchantPushAssets({
           shopName: merchant.shop_name,
           brandColor: merchant.brand_color,
           logoUrl: merchant.logo_url,
         });
         webPushSummary = await sendWebPushToCustomerSubscriptions({
           merchantId: merchant.id,
-          cardId: program.id,
+          cardId: targetProgramIds.length === 1 ? program.id : undefined,
           locationId: activeLocationId,
           customerIds: targets.map((t) => t.id),
           title: merchant.shop_name,
-          body: changeMessage,
+          body: message,
           icon: iconUrl,
-          badge: badgeUrl,
           urlForCustomer: (cid, pid) =>
             `/join/${pid}?passId=${encodeURIComponent(cid)}`,
         });

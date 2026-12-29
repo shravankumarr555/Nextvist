@@ -5,37 +5,31 @@ import {
   isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
-import { normalizeHex } from "@/lib/colors";
-import { getShopMonogram } from "@/lib/png-icon";
 import { getSiteUrl, PRODUCTION_SITE_URL } from "@/lib/site";
 
 export function resolveMerchantPushAssets(opts: {
   shopName: string;
   brandColor?: string | null;
   logoUrl?: string | null;
-}): { iconUrl: string; badgeUrl: string } {
+}): { iconUrl: string; badgeUrl?: string } {
   const siteUrl = getSiteUrl();
   const httpsBase = siteUrl.startsWith("https://")
     ? siteUrl
     : PRODUCTION_SITE_URL;
 
   const trimmedLogo = opts.logoUrl?.trim() ?? "";
-  let iconUrl: string;
+  let iconUrl = `${httpsBase}/icon-192.png`;
   if (trimmedLogo && /^https:\/\//i.test(trimmedLogo)) {
     iconUrl = trimmedLogo;
+  } else if (trimmedLogo && /^http:\/\//i.test(trimmedLogo)) {
+    iconUrl = trimmedLogo.replace(/^http:\/\//i, "https://");
   } else if (trimmedLogo && trimmedLogo.startsWith("/")) {
     iconUrl = `${httpsBase}${trimmedLogo}`;
-  } else {
-    const monogram = getShopMonogram(opts.shopName);
-    const bg = normalizeHex(opts.brandColor ?? "#18181B", "#18181B");
-    iconUrl = `${httpsBase}/api/icon?text=${encodeURIComponent(
-      monogram
-    )}&bg=${encodeURIComponent(bg)}`;
   }
 
   return {
     iconUrl,
-    badgeUrl: `${httpsBase}/badge-96x96.png`,
+    badgeUrl: undefined,
   };
 }
 
@@ -330,7 +324,7 @@ export async function sendSingleWebPush(
         body: payload.body,
         url: payload.url || "/",
         icon: payload.icon || `${httpsBase}/icon-192.png`,
-        badge: payload.badge || `${httpsBase}/badge-96x96.png`,
+        ...(payload.badge ? { badge: payload.badge } : {}),
       }),
       subscription.p256dh,
       subscription.auth
@@ -656,7 +650,7 @@ export async function sendWebPushToCustomerSubscriptions(opts: {
         body: opts.body,
         url,
         icon: opts.icon || `${httpsBase}/icon-192.png`,
-        badge: opts.badge || `${httpsBase}/badge-96x96.png`,
+        ...(opts.badge ? { badge: opts.badge } : {}),
       });
       return { sub, res };
     })
