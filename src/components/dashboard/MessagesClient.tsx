@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Bell,
@@ -10,6 +11,7 @@ import {
   Clock,
   Gift,
   Loader2,
+  MapPin,
   Moon,
   Save,
   Send,
@@ -21,6 +23,7 @@ import type {
   MessageCampaign,
   MessagingSettings,
 } from "@/lib/merchant-data";
+import type { StoreLocation } from "@/lib/multistore";
 import type { CustomerPass, LoyaltyProgram, Merchant } from "@/types/loyalty";
 import { getContrastTextColor, normalizeHex } from "@/lib/colors";
 
@@ -28,6 +31,8 @@ interface MessagesClientProps {
   merchant: Merchant;
   program: LoyaltyProgram;
   passes: CustomerPass[];
+  locations?: StoreLocation[];
+  activeLocationId?: string | null;
   initialSettings: MessagingSettings;
   initialCampaigns: MessageCampaign[];
   mockWalletMode?: boolean;
@@ -71,12 +76,18 @@ export function MessagesClient({
   merchant,
   program,
   passes,
+  locations = [],
+  activeLocationId = null,
   initialSettings,
   initialCampaigns,
   mockWalletMode = true,
   googleWalletDirectConfigured = false,
 }: MessagesClientProps) {
+  const router = useRouter();
   const [segment, setSegment] = useState<AudienceSegment>("everyone");
+  const effectiveLocationId =
+    locations.length === 1 ? locations[0].id : activeLocationId;
+  const [switchingBranch, setSwitchingBranch] = useState(false);
   const [message, setMessage] = useState("");
   const [addOffer, setAddOffer] = useState(false);
   const [showSchedule, setShowSchedule] = useState(false);
@@ -202,6 +213,7 @@ export function MessagesClient({
           bonusStampAdded: addOffer,
           status,
           scheduledFor: status === "scheduled" ? scheduledFor : undefined,
+          ...(effectiveLocationId ? { locationId: effectiveLocationId } : {}),
         }),
       });
       const data = (await res.json()) as {
@@ -341,6 +353,40 @@ export function MessagesClient({
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="space-y-4 rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6 lg:col-span-7">
           {/* Audience Segment Tabs */}
+          {locations.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-white/75 px-3.5 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700">
+                <MapPin className="h-3.5 w-3.5 text-[#6B587C]" />
+                Branch target
+              </span>
+              <select
+                aria-label="Filter broadcast by branch"
+                disabled={switchingBranch}
+                value={effectiveLocationId ?? ""}
+                onChange={(e) => {
+                  const nextLoc = e.target.value || null;
+                  setSwitchingBranch(true);
+                  void fetch("/api/locations/active", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ locationId: nextLoc }),
+                  }).finally(() => {
+                    setSwitchingBranch(false);
+                    router.refresh();
+                  });
+                }}
+                className="rounded-xl border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 outline-none"
+              >
+                <option value="">All Locations</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name} ({loc.store_code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               Who should see it

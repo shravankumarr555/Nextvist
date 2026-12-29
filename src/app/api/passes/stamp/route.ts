@@ -372,6 +372,7 @@ export async function POST(request: Request) {
       await sendWebPushToCustomerSubscriptions({
         merchantId: merchant.id,
         cardId: program.id,
+        locationId: stampLocationId,
         customerIds: [updatedPass.id],
         title: unlocked
           ? `${merchant.shop_name} · Reward Unlocked!`

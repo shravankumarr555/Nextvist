@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS public.push_subscriptions (
   merchant_id uuid NOT NULL REFERENCES public.merchants(id) ON DELETE CASCADE,
   card_id uuid NOT NULL REFERENCES public.loyalty_programs(id) ON DELETE CASCADE,
   customer_id uuid NOT NULL REFERENCES public.customer_passes(id) ON DELETE CASCADE,
+  pass_id uuid REFERENCES public.customer_passes(id) ON DELETE CASCADE,
+  location_id uuid REFERENCES public.locations(id) ON DELETE SET NULL,
   endpoint text NOT NULL UNIQUE,
   p256dh text NOT NULL,
   auth text NOT NULL,

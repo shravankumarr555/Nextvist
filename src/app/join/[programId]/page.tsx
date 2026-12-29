@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createSafeClient } from "@/lib/supabase/server";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
+import { getLocationsForMerchant } from "@/lib/multistore";
 import { getWalletPass, isMockWalletMode } from "@/lib/wallet-api";
 import { getVapidConfig } from "@/lib/web-push";
 import type {
@@ -124,6 +125,13 @@ export default async function JoinProgramPage({
   }
 
   const merchantMeta = await getMerchantMetadataByUserId(program.merchant_id);
+  const locations = await getLocationsForMerchant(program.merchant_id);
+  const resolvedLocationId =
+    initialPass?.location_id ??
+    programRow.location_id ??
+    (locations.length === 1
+      ? locations[0].id
+      : locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null);
 
   let validRefPassId: string | null = null;
   let referrerName: string | null = null;
@@ -156,6 +164,7 @@ export default async function JoinProgramPage({
       shopLocationQuery={merchantMeta.reviewSettings.shopLocationQuery ?? ""}
       askAfterEnabled={merchantMeta.reviewSettings.askAfterEnabled}
       askAfterVisit={merchantMeta.reviewSettings.askAfterVisit}
+      locationId={resolvedLocationId}
       vapidPublicKey={getVapidConfig().publicKey}
     />
   );

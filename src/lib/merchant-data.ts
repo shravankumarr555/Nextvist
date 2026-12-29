@@ -447,6 +447,8 @@ export async function getAuthenticatedMerchantContext(
 
   const activeLocationId = assignedLocationId
     ? assignedLocationId
+    : locations.length === 1
+    ? locations[0].id
     : !multiStore.isMultiStoreEnabled
     ? null
     : activeLocationIdFromCookie &&

@@ -1,4 +1,4 @@
-// NextVisit Service Worker v2 — custom shop icons & monochrome transparent badge
+// NextVisit Service Worker v3 — custom shop icons, monochrome badge, & reliable card URL opening
 const DEFAULT_ICON = "https://nextvisit.co.in/icon-192.png";
 const DEFAULT_BADGE = "https://nextvisit.co.in/badge-96x96.png";
 
@@ -49,8 +49,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl =
+  const rawTarget =
     (event.notification.data && event.notification.data.url) || "/";
+  const fullTargetUrl = new URL(rawTarget, self.location.origin).href;
 
   event.waitUntil(
     self.clients
@@ -58,13 +59,13 @@ self.addEventListener("notificationclick", (event) => {
       .then((clientList) => {
         for (const client of clientList) {
           if ("focus" in client) {
-            if (client.url.includes(targetUrl) || targetUrl === "/") {
+            if (client.url === fullTargetUrl || client.url.includes(rawTarget)) {
               return client.focus();
             }
           }
         }
         if (self.clients.openWindow) {
-          return self.clients.openWindow(targetUrl);
+          return self.clients.openWindow(fullTargetUrl);
         }
         return undefined;
       })

@@ -12,6 +12,7 @@ import {
   parseUserMetadata,
 } from "@/lib/merchant-data";
 import {
+  buildBranchGeofenceLocations,
   getLocationsForMerchant,
   isMissingLocationColumnError,
   parseLocationMappingMetadata,
@@ -126,6 +127,12 @@ export async function POST(request: Request) {
       ? locations.find((l) => l.id === branchLocationId)
       : undefined;
 
+    const geofenceLocations = buildBranchGeofenceLocations(
+      locations,
+      merchant.shop_name,
+      branchLocationId
+    );
+
     const resolvedReviewUrl = resolveReviewAndLocationInput(
       branchLocation?.google_review_url?.trim() ||
         merchantMeta.reviewSettings.googleReviewUrl ||
@@ -221,6 +228,7 @@ export async function POST(request: Request) {
           stampsRequired: program.stamps_required,
           rewardTitle: program.reward_title,
           googleReviewUrl: resolvedReviewUrl || null,
+          geofenceLocations,
           action: "create",
         });
 
@@ -401,6 +409,7 @@ export async function POST(request: Request) {
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
         googleReviewUrl: resolvedReviewUrl || null,
+        geofenceLocations,
         action: "stamp",
       });
     } catch {
@@ -417,6 +426,7 @@ export async function POST(request: Request) {
       await sendWebPushToCustomerSubscriptions({
         merchantId: merchant.id,
         cardId: program.id,
+        locationId: branchLocationId,
         customerIds: [updatedPass.id],
         title: unlocked
           ? `${merchant.shop_name} · Reward Unlocked!`

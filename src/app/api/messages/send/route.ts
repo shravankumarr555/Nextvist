@@ -78,6 +78,7 @@ export async function POST(request: Request) {
       bonusStampAdded?: boolean;
       status?: "sent" | "scheduled" | "draft";
       scheduledFor?: string;
+      locationId?: string | null;
     };
 
     const message = body.message?.trim() ?? "";
@@ -124,17 +125,23 @@ export async function POST(request: Request) {
     const defaultLocId =
       locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
 
-    let activeLocationId: string | null = null;
-    if (multiStore.isMultiStoreEnabled) {
-      try {
-        const cookieStore = await cookies();
-        const cookieLoc =
-          cookieStore.get("nextvisit_active_location")?.value ?? "";
-        if (cookieLoc && locations.some((l) => l.id === cookieLoc)) {
-          activeLocationId = cookieLoc;
+    let activeLocationId: string | null =
+      locations.length === 1 ? locations[0].id : null;
+    if (locations.length > 1) {
+      const requestedLoc = body.locationId?.trim() || "";
+      if (requestedLoc && locations.some((l) => l.id === requestedLoc)) {
+        activeLocationId = requestedLoc;
+      } else if (multiStore.isMultiStoreEnabled) {
+        try {
+          const cookieStore = await cookies();
+          const cookieLoc =
+            cookieStore.get("nextvisit_active_location")?.value ?? "";
+          if (cookieLoc && locations.some((l) => l.id === cookieLoc)) {
+            activeLocationId = cookieLoc;
+          }
+        } catch {
+          activeLocationId = null;
         }
-      } catch {
-        activeLocationId = null;
       }
     }
 
@@ -326,6 +333,7 @@ export async function POST(request: Request) {
         webPushSummary = await sendWebPushToCustomerSubscriptions({
           merchantId: merchant.id,
           cardId: program.id,
+          locationId: activeLocationId,
           customerIds: targets.map((t) => t.id),
           title: merchant.shop_name,
           body: changeMessage,

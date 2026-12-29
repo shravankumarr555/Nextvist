@@ -44,6 +44,8 @@ export interface PushSubscriptionRecord {
   merchant_id: string;
   card_id: string;
   customer_id: string;
+  pass_id?: string | null;
+  location_id?: string | null;
   endpoint: string;
   p256dh: string;
   auth: string;
@@ -368,6 +370,20 @@ export async function sendSingleWebPush(
   }
 }
 
+function isMissingPushColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = (err.code ?? "").toUpperCase();
+  const msg = (err.message ?? "").toLowerCase();
+  return (
+    code === "42703" ||
+    code === "PGRST204" ||
+    ((msg.includes("pass_id") || msg.includes("location_id")) &&
+      (msg.includes("does not exist") || msg.includes("could not find")))
+  );
+}
+
 export async function savePushSubscription(
   record: PushSubscriptionRecord
 ): Promise<void> {
@@ -383,13 +399,18 @@ export async function savePushSubscription(
     throw new Error("Database unavailable.");
   }
 
-  const { error } = await dbClient
+  const passIdValue = record.pass_id || record.customer_id;
+  const locationIdValue = record.location_id || null;
+
+  let { error } = await dbClient
     .from("push_subscriptions")
     .upsert(
       {
         merchant_id: record.merchant_id,
         card_id: record.card_id,
         customer_id: record.customer_id,
+        pass_id: passIdValue,
+        location_id: locationIdValue,
         endpoint: record.endpoint,
         p256dh: record.p256dh,
         auth: record.auth,
@@ -397,9 +418,26 @@ export async function savePushSubscription(
       { onConflict: "endpoint" }
     );
 
+  if (error && isMissingPushColumnError(error)) {
+    const retryRes = await dbClient
+      .from("push_subscriptions")
+      .upsert(
+        {
+          merchant_id: record.merchant_id,
+          card_id: record.card_id,
+          customer_id: record.customer_id,
+          endpoint: record.endpoint,
+          p256dh: record.p256dh,
+          auth: record.auth,
+        },
+        { onConflict: "endpoint" }
+      );
+    error = retryRes.error;
+  }
+
   if (!error) return;
 
-  // Safe fallback if SQL migration hasn't been executed yet
+  // Safe fallback if SQL table hasn't been executed yet
   if (isSupabaseAdminConfigured()) {
     const admin = createAdminClient();
     const { data: userRes } = await admin.auth.admin.getUserById(
@@ -413,7 +451,12 @@ export async function savePushSubscription(
 
     const filtered = existing.filter((s) => s.endpoint !== record.endpoint);
     const nextList = [
-      { ...record, created_at: new Date().toISOString() },
+      {
+        ...record,
+        pass_id: passIdValue,
+        location_id: locationIdValue,
+        created_at: new Date().toISOString(),
+      },
       ...filtered,
     ].slice(0, 200);
 
@@ -432,6 +475,7 @@ export async function savePushSubscription(
 async function listMatchingSubscriptions(opts: {
   merchantId: string;
   cardId?: string;
+  locationId?: string | null;
   customerIds?: string[];
 }): Promise<{ rows: PushSubscriptionRecord[]; fromMetadata: boolean }> {
   if (!isSupabaseConfigured()) {
@@ -460,8 +504,12 @@ async function listMatchingSubscriptions(opts: {
 
   const { data, error } = await query;
   if (!error && data) {
+    const rows = (data as PushSubscriptionRecord[]).filter((s) => {
+      if (!opts.locationId) return true;
+      return !s.location_id || s.location_id === opts.locationId;
+    });
     return {
-      rows: data as PushSubscriptionRecord[],
+      rows,
       fromMetadata: false,
     };
   }
@@ -479,6 +527,9 @@ async function listMatchingSubscriptions(opts: {
         : [];
       const filtered = raw.filter((s) => {
         if (opts.cardId && s.card_id !== opts.cardId) return false;
+        if (opts.locationId && s.location_id && s.location_id !== opts.locationId) {
+          return false;
+        }
         if (
           opts.customerIds &&
           opts.customerIds.length > 0 &&
@@ -547,6 +598,7 @@ async function deleteExpiredEndpoints(
 export async function sendWebPushToCustomerSubscriptions(opts: {
   merchantId: string;
   cardId?: string;
+  locationId?: string | null;
   customerIds?: string[];
   title: string;
   body: string;
@@ -569,6 +621,7 @@ export async function sendWebPushToCustomerSubscriptions(opts: {
   const { rows, fromMetadata } = await listMatchingSubscriptions({
     merchantId: opts.merchantId,
     cardId: opts.cardId,
+    locationId: opts.locationId,
     customerIds: opts.customerIds,
   });
 

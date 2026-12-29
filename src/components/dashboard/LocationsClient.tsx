@@ -84,23 +84,7 @@ export function LocationsClient({
     setTimeout(() => setToast(null), 2600);
   }
 
-  if (!multiStore.isMultiStoreEnabled) {
-    return (
-      <div className="space-y-4">
-        <MultiStoreUpgradeCard
-          merchantId={merchantId}
-          shopName={shopName}
-          userEmail={userEmail}
-          ownerName={ownerName}
-          razorpayKeyId={razorpayKeyId}
-          isAlreadyEnabled={false}
-          currentMaxLocations={multiStore.maxLocations}
-          currentCount={locations.length}
-        />
-      </div>
-    );
-  }
-
+  const mainLocation = locations[0] ?? null;
   const atLimit = locations.length >= multiStore.maxLocations;
 
   async function handleCopyCode(storeCode: string) {
@@ -221,27 +205,46 @@ export function LocationsClient({
         </div>
       )}
 
-      {/* Header + Sub-Nav Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
-            Multi-Store Management · {locations.length} of {multiStore.maxLocations} slots
-          </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
-            Locations &amp; Store IDs
-          </h1>
-        </div>
+      {!multiStore.isMultiStoreEnabled ? (
+        <>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
+              Store Location &amp; Wallet Geofencing
+            </p>
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+              {mainLocation?.name || shopName}
+            </h1>
+            <p className="mt-1 text-xs text-[#C5BCD0]">
+              Set your shop&apos;s Latitude &amp; Longitude so Apple Wallet &amp;
+              Google Wallet automatically alert customers on their lock screen
+              when nearby.
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Header + Sub-Nav Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
+                Multi-Store Management · {locations.length} of{" "}
+                {multiStore.maxLocations} slots
+              </p>
+              <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+                Locations &amp; Store IDs
+              </h1>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {role === "owner" && (
-            <Link
-              href="/dashboard/team"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
-            >
-              <Users className="h-3.5 w-3.5 text-[#F3BF4C]" />
-              Team Members
-            </Link>
-          )}
+            <div className="flex flex-wrap items-center gap-2">
+              {role === "owner" && (
+                <Link
+                  href="/dashboard/team"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
+                >
+                  <Users className="h-3.5 w-3.5 text-[#F3BF4C]" />
+                  Team Members
+                </Link>
+              )}
 
           {role === "owner" && !atLimit && (
             <button
@@ -382,7 +385,7 @@ export function LocationsClient({
               </div>
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
-                  Nearby Alert Text (Apple Wallet)
+                  Nearby Alert Text
                 </label>
                 <input
                   type="text"
@@ -392,6 +395,10 @@ export function LocationsClient({
                   placeholder="You're near our store! Tap to collect a stamp."
                   className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 text-sm outline-none focus:border-zinc-950"
                 />
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Shown as lock-screen text on Apple Wallet. Google Wallet shows
+                  nearby pass alerts automatically using Latitude/Longitude.
+                </p>
               </div>
             </div>
           </div>
@@ -423,9 +430,15 @@ export function LocationsClient({
           compact
         />
       )}
+        </>
+      )}
 
       {/* Locations List */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div
+        className={`grid gap-4 ${
+          locations.length > 1 ? "sm:grid-cols-2" : "max-w-xl"
+        }`}
+      >
         {locations.map((loc) => {
           const stats = branchStats[loc.id] ?? { memberCount: 0, stampCount: 0 };
           const hasReviewUrl = Boolean(loc.google_review_url?.trim());
@@ -536,7 +549,18 @@ export function LocationsClient({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center gap-2 border-t border-black/10 pt-3.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-black/10 pt-3.5">
+                {role !== "staff" && (
+                  <button
+                    type="button"
+                    onClick={() => startEdit(loc)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/15 bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit Location &amp; Geofence
+                  </button>
+                )}
+
                 <Link
                   href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
                   className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
@@ -559,10 +583,23 @@ export function LocationsClient({
         })}
       </div>
 
+      {!multiStore.isMultiStoreEnabled && (
+        <MultiStoreUpgradeCard
+          merchantId={merchantId}
+          shopName={shopName}
+          userEmail={userEmail}
+          ownerName={ownerName}
+          razorpayKeyId={razorpayKeyId}
+          isAlreadyEnabled={false}
+          currentMaxLocations={multiStore.maxLocations}
+          currentCount={locations.length}
+        />
+      )}
+
       {/* Edit Branch Modal */}
       {editingLoc && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-zinc-950">
                 Edit {editingLoc.name} ({editingLoc.store_code})
@@ -675,7 +712,7 @@ export function LocationsClient({
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
-                    Nearby Alert Text (Apple Wallet)
+                    Nearby Alert Text
                   </label>
                   <input
                     type="text"
@@ -685,6 +722,11 @@ export function LocationsClient({
                     placeholder="You're near our store! Tap to collect a stamp."
                     className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-950"
                   />
+                  <p className="mt-1 text-[11px] text-zinc-500">
+                    Shown as lock-screen text on Apple Wallet. Google Wallet
+                    shows nearby pass alerts automatically using
+                    Latitude/Longitude.
+                  </p>
                 </div>
               </div>
 

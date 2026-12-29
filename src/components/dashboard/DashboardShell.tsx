@@ -141,8 +141,8 @@ export function DashboardShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Location Switcher — ONLY rendered when Multi-Store is unlocked */}
-            {isMultiStoreEnabled && locations.length > 0 && (
+            {/* Location Switcher — ONLY rendered when Multi-Store has 2+ branches */}
+            {isMultiStoreEnabled && locations.length > 1 && (
               <div className="flex items-center gap-1.5 rounded-full border border-[#6B587C]/65 bg-[#6B587C]/35 px-3 py-1.5 text-xs font-bold text-[#F8F7FA]">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F3BF4C]" />
                 <select

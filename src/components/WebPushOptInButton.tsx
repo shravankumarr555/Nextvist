@@ -7,6 +7,7 @@ interface WebPushOptInButtonProps {
   customerId: string;
   cardId: string;
   shopName: string;
+  locationId?: string | null;
   vapidPublicKey?: string;
 }
 
@@ -27,10 +28,12 @@ export function WebPushOptInButton({
   customerId,
   cardId,
   shopName,
+  locationId = null,
   vapidPublicKey = "",
 }: WebPushOptInButtonProps) {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const clientEnv = useSyncExternalStore(
@@ -76,6 +79,9 @@ export function WebPushOptInButton({
       .then((sub) => {
         if (!cancelled && sub && Notification.permission === "granted") {
           setIsSubscribed(true);
+          setStatusMessage("Alerts enabled!");
+        } else if (!cancelled && Notification.permission === "denied") {
+          setErrorMsg("Permission blocked in browser settings");
         }
       })
       .catch(() => {});
@@ -87,6 +93,7 @@ export function WebPushOptInButton({
 
   async function handleEnableAlerts() {
     setErrorMsg(null);
+    setStatusMessage(null);
 
     if (isIOS && !isStandalone) {
       setErrorMsg(
@@ -100,6 +107,11 @@ export function WebPushOptInButton({
       return;
     }
 
+    if (Notification.permission === "denied") {
+      setErrorMsg("Permission blocked in browser settings");
+      return;
+    }
+
     if (!resolvedPublicKey) {
       setErrorMsg(
         "Push alerts are not configured yet (missing VAPID public key)."
@@ -109,21 +121,30 @@ export function WebPushOptInButton({
 
     setIsSubscribing(true);
     try {
-      await navigator.serviceWorker.register("/sw.js", {
-        scope: "/",
-        updateViaCache: "none",
-      });
-      const readyReg = await navigator.serviceWorker.ready;
+      // 1. Register /sw.js if not already registered
+      let registration = await navigator.serviceWorker.getRegistration("/sw.js");
+      if (!registration) {
+        registration = await navigator.serviceWorker.register("/sw.js", {
+          scope: "/",
+          updateViaCache: "none",
+        });
+      }
 
+      // 2. Request notification permission directly inside click handler
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         throw new Error(
           permission === "denied"
-            ? "Notifications were blocked in browser settings. Allow notifications to receive offer alerts."
+            ? "Permission blocked in browser settings"
             : "Notification permission was dismissed."
         );
       }
 
+      const readyReg = registration.active
+        ? registration
+        : await navigator.serviceWorker.ready;
+
+      // 3. Subscribe via pushManager using VAPID public key
       let subscription = await readyReg.pushManager.getSubscription();
       if (!subscription) {
         const keyBytes = urlBase64ToUint8Array(resolvedPublicKey);
@@ -135,13 +156,16 @@ export function WebPushOptInButton({
         });
       }
 
+      // 4. Save subscription (endpoint, p256dh, auth, pass_id, location_id) to Supabase
       const subJson = subscription.toJSON();
       const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerId,
+          passId: customerId,
           cardId,
+          ...(locationId ? { locationId } : {}),
           subscription: {
             endpoint: subJson.endpoint,
             keys: {
@@ -158,6 +182,7 @@ export function WebPushOptInButton({
       }
 
       setIsSubscribed(true);
+      setStatusMessage("Alerts enabled!");
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Could not enable offer alerts."
@@ -201,7 +226,11 @@ export function WebPushOptInButton({
         <button
           type="button"
           disabled={isSubscribing || isSubscribed}
-          onClick={() => void handleEnableAlerts()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            void handleEnableAlerts();
+          }}
           className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-extrabold transition-all ${
             isSubscribed
               ? "border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 text-[#F3BF4C]"
@@ -231,6 +260,13 @@ export function WebPushOptInButton({
         <p className="mt-3 flex items-center gap-1.5 rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] px-3.5 py-2 text-[11px] font-semibold text-[#C5BCD0]">
           <Share className="h-3.5 w-3.5 shrink-0 text-[#F3BF4C]" />
           On iPhone: tap Share → Add to Home Screen, then enable alerts.
+        </p>
+      )}
+
+      {statusMessage && !errorMsg && (
+        <p className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-3.5 py-2 text-xs font-bold text-[#F3BF4C]">
+          <Check className="h-3.5 w-3.5 shrink-0" />
+          {statusMessage}
         </p>
       )}
 

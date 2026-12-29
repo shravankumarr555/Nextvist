@@ -219,6 +219,7 @@ export function KioskCustomerStampClient({
                   customerId={stampedPass.id}
                   cardId={program.id}
                   shopName={merchant.shop_name}
+                  locationId={stampedPass.location_id}
                   vapidPublicKey={vapidPublicKey}
                 />
 

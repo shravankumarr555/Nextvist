@@ -44,6 +44,7 @@ interface JoinPassClientProps {
   shopLocationQuery?: string;
   askAfterEnabled?: boolean;
   askAfterVisit?: number;
+  locationId?: string | null;
   vapidPublicKey?: string;
 }
 
@@ -82,6 +83,7 @@ export function JoinPassClient({
   shopLocationQuery = "",
   askAfterEnabled = true,
   askAfterVisit = 2,
+  locationId = null,
   vapidPublicKey = "",
 }: JoinPassClientProps) {
   const router = useRouter();
@@ -672,7 +674,11 @@ export function JoinPassClient({
             <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => handleWalletClick("google")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleWalletClick("google");
+                }}
                 className="btn-3d-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-extrabold"
               >
                 <Wallet className="h-4 w-4" />
@@ -681,7 +687,11 @@ export function JoinPassClient({
 
               <button
                 type="button"
-                onClick={() => handleWalletClick("apple")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleWalletClick("apple");
+                }}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#6B587C] bg-[#6B587C] px-5 py-3.5 text-sm font-bold text-[#F8F7FA] shadow-sm transition-all hover:bg-[#7A648D] active:scale-[0.99]"
               >
                 <Smartphone className="h-4 w-4 text-[#F3BF4C]" />
@@ -694,6 +704,7 @@ export function JoinPassClient({
                 customerId={pass.id}
                 cardId={program.id}
                 shopName={merchant.shop_name}
+                locationId={pass.location_id ?? locationId}
                 vapidPublicKey={vapidPublicKey}
               />
             )}

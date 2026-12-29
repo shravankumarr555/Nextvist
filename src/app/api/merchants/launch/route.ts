@@ -286,10 +286,24 @@ export async function POST(request: Request) {
 
     const locations = await getLocationsForMerchant(
       activeUser.id,
-      activeUser.user_metadata as Record<string, unknown> | undefined
+      activeUser.user_metadata as Record<string, unknown> | undefined,
+      address || undefined
     );
-    const defaultLocId =
-      locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+    const defaultLoc =
+      locations.find((l) => l.is_default) ?? locations[0] ?? null;
+    const defaultLocId = defaultLoc?.id ?? null;
+
+    if (defaultLoc && address && !defaultLoc.address) {
+      try {
+        await dbClient
+          .from("locations")
+          .update({ address })
+          .eq("id", defaultLoc.id)
+          .eq("merchant_id", activeUser.id);
+      } catch {
+        // Non-fatal
+      }
+    }
 
     let targetLocationId = defaultLocId;
     try {

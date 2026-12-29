@@ -39,6 +39,8 @@ export default async function MessagesPage() {
           merchant={ctx.merchant}
           program={ctx.program}
           passes={ctx.passes}
+          locations={ctx.locations}
+          activeLocationId={ctx.activeLocationId}
           initialSettings={ctx.metadata.messaging}
           initialCampaigns={ctx.metadata.campaigns}
           mockWalletMode={isMockWalletMode()}

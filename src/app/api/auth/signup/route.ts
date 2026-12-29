@@ -2,6 +2,37 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
+import { getLocationsForMerchant } from "@/lib/multistore";
+
+async function ensureDefaultMainStoreForMerchant(
+  userId: string,
+  supabase: Awaited<ReturnType<typeof createClient>>
+): Promise<void> {
+  try {
+    const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
+    const { data: existingMerchant } = await dbClient
+      .from("merchants")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (!existingMerchant) {
+      await dbClient.from("merchants").upsert(
+        {
+          id: userId,
+          shop_name: "My Shop",
+          brand_color: "#18181B",
+          logo_url: null,
+        },
+        { onConflict: "id" }
+      );
+    }
+
+    await getLocationsForMerchant(userId);
+  } catch {
+    // Non-fatal: merchants/launch will retry default Main Store creation
+  }
+}
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -64,12 +95,17 @@ export async function POST(request: Request) {
         );
       }
 
+      await ensureDefaultMainStoreForMerchant(signInData.user.id, supabase);
       return NextResponse.json({ user: signInData.user });
     }
 
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (data.user?.id) {
+      await ensureDefaultMainStoreForMerchant(data.user.id, supabase);
     }
 
     return NextResponse.json({
