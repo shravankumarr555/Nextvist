@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
+  Check,
   CreditCard,
+  Download,
   Loader2,
   LogOut,
   MapPin,
@@ -20,6 +27,11 @@ import {
   Users,
   X,
 } from "lucide-react";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
 import type { MerchantMetadata } from "@/lib/merchant-data";
 import type {
   MerchantMultiStoreConfig,
@@ -70,7 +82,57 @@ export function ShopHubClient({
 
   const [showGuidesModal, setShowGuidesModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isPromptingInstall, setIsPromptingInstall] = useState(false);
+  const [installStatus, setInstallStatus] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const isStandalone = useSyncExternalStore(
+    () => () => {},
+    () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
+    () => false
+  );
+
+  useEffect(() => {
+    function handleBeforeInstallPrompt(e: Event) {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    }
+    function handleAppInstalled() {
+      setDeferredPrompt(null);
+      setInstallStatus("Installed!");
+    }
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
+  async function handleInstallApp() {
+    if (!deferredPrompt) return;
+    setIsPromptingInstall(true);
+    setInstallStatus(null);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      setInstallStatus(
+        outcome === "accepted" ? "Installed!" : "Install dismissed"
+      );
+    } catch {
+      setInstallStatus("Install dismissed");
+    } finally {
+      setIsPromptingInstall(false);
+    }
+  }
 
   const ownerDisplay =
     initialMetadata.ownerName || userEmail.split("@")[0] || "Owner";
@@ -546,25 +608,70 @@ export function ShopHubClient({
               It opens straight to the scanner. Nothing to download from the App
               Store or Play Store.
             </p>
-            <div className="mt-4 space-y-2.5 rounded-2xl bg-[#F7F6F2] p-4 text-xs text-zinc-700">
-              <p>
-                <strong>iPhone (Safari):</strong> Open <code>/scan</code> → tap
-                the <strong>Share</strong> icon → tap{" "}
-                <strong>Add to Home Screen</strong>.
+
+            {isStandalone ? (
+              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800">
+                <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                Installed! NextVisit is running as an app on this device.
+              </div>
+            ) : deferredPrompt ? (
+              <div className="mt-4 rounded-2xl border border-black/10 bg-[#F7F6F2] p-3.5 text-xs text-zinc-700">
+                Tap <strong>Install App</strong> below to add the Scanner icon
+                directly to your home screen or desktop.
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2.5 rounded-2xl bg-[#F7F6F2] p-4 text-xs text-zinc-700">
+                <p>
+                  <strong>iPhone (Safari):</strong> Open <code>/scan</code> →
+                  tap the <strong>Share</strong> icon → tap{" "}
+                  <strong>Add to Home Screen</strong>.
+                </p>
+                <p>
+                  <strong>Android (Chrome):</strong> Open <code>/scan</code> →
+                  tap the <strong>⋮ menu</strong> → tap{" "}
+                  <strong>Add to Home screen</strong> /{" "}
+                  <strong>Install app</strong>.
+                </p>
+              </div>
+            )}
+
+            {installStatus && !isStandalone && (
+              <p className="mt-3 rounded-2xl border border-black/10 bg-[#F4F2ED] px-3.5 py-2 text-xs font-semibold text-zinc-800">
+                {installStatus}
               </p>
-              <p>
-                <strong>Android (Chrome):</strong> Open <code>/scan</code> →
-                tap the <strong>⋮ menu</strong> → tap{" "}
-                <strong>Add to Home screen</strong> / <strong>Install app</strong>.
-              </p>
-            </div>
-            <div className="mt-5 flex gap-2">
-              <Link
-                href="/scan"
-                className="flex-1 rounded-full bg-zinc-950 py-3 text-center text-sm font-semibold text-white"
-              >
-                Open Scanner now
-              </Link>
+            )}
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {deferredPrompt && !isStandalone ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={isPromptingInstall}
+                    onClick={() => void handleInstallApp()}
+                    className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-extrabold disabled:opacity-60"
+                  >
+                    {isPromptingInstall ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="h-4 w-4" />
+                    )}
+                    Install App
+                  </button>
+                  <Link
+                    href="/scan"
+                    className="rounded-full border border-zinc-200 px-4 py-3 text-center text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
+                  >
+                    Open Scanner now
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/scan"
+                  className="flex-1 rounded-full bg-zinc-950 py-3 text-center text-sm font-semibold text-white"
+                >
+                  Open Scanner now
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setShowInstallModal(false)}
