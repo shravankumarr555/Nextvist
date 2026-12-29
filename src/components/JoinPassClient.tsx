@@ -27,7 +27,7 @@ import type {
   Merchant,
   WalletPassResult,
 } from "@/types/loyalty";
-import { getMemberCode, normalizeHex } from "@/lib/colors";
+import { getContrastTextColor, getMemberCode, normalizeHex } from "@/lib/colors";
 import { Futuristic3DCard } from "./Futuristic3DCard";
 
 interface JoinPassClientProps {
@@ -173,7 +173,8 @@ export function JoinPassClient({
     router,
   ]);
 
-  const brandBg = normalizeHex(merchant.brand_color, "#14213D");
+  const brandBg = normalizeHex(merchant.brand_color, "#0F766E");
+  const brandFg = getContrastTextColor(brandBg);
   const storageKey = `nextvisit_pass_${program.id}`;
   const legacyStorageKey = `fourthvisit_pass_${program.id}`;
 
@@ -459,12 +460,12 @@ export function JoinPassClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#2C2830] text-[#F8F7FA]">
-      {/* Shop Brand Banner (Dusty Purple & Charcoal Luxury Header) */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#6B587C] via-[#544463] to-[#2C2830] px-4 pb-16 pt-10 text-center text-[#F8F7FA]">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111827]">
+      {/* Shop Brand Banner */}
+      <div className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 pb-16 pt-10 text-center text-[#111827]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-[#F3BF4C]/20 blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-[#0F766E]/8 blur-3xl"
         />
         <div className="relative mx-auto flex max-w-md flex-col items-center">
           {merchant.logo_url ? (
@@ -472,23 +473,23 @@ export function JoinPassClient({
             <img
               src={merchant.logo_url}
               alt={merchant.shop_name}
-              className="h-16 w-16 rounded-2xl bg-white object-cover shadow-md ring-2 ring-[#F3BF4C]/70"
+              className="h-16 w-16 rounded-2xl border border-[#E5E7EB] bg-white object-cover shadow-sm"
             />
           ) : (
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl text-lg font-extrabold tracking-wider text-[#F8F7FA] shadow-md ring-2 ring-[#F3BF4C]/70"
-              style={{ backgroundColor: brandBg }}
+              className="flex h-16 w-16 items-center justify-center rounded-2xl text-lg font-extrabold tracking-wider shadow-sm ring-1 ring-[#E5E7EB]"
+              style={{ backgroundColor: brandBg, color: brandFg }}
             >
               {merchant.shop_name.slice(0, 2).toUpperCase()}
             </div>
           )}
 
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#111827]">
             {merchant.shop_name}
           </h1>
-          <p className="mt-1.5 text-sm text-[#C5BCD0]">
+          <p className="mt-1.5 text-sm text-[#4B5563]">
             Collect {program.stamps_required} stamps to unlock{" "}
-            <span className="font-bold text-[#F3BF4C] underline decoration-[#F3BF4C]/55 underline-offset-4">
+            <span className="font-bold text-[#0F766E] underline decoration-[#0F766E]/35 underline-offset-4">
               {program.reward_title}
             </span>
           </p>
@@ -498,21 +499,21 @@ export function JoinPassClient({
       {/* Main Mobile Container */}
       <div className="relative z-10 mx-auto -mt-10 max-w-md px-4 pb-16">
         {!pass ? (
-          <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-lg sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
               <Sparkles className="h-3.5 w-3.5" />
               Instant digital card
             </div>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#F8F7FA]">
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#111827]">
               Get your loyalty pass
             </h2>
-            <p className="mt-1 text-sm text-[#C5BCD0]">
+            <p className="mt-1 text-sm text-[#4B5563]">
               No app download required. Takes 10 seconds.
             </p>
 
             {refPassId && referralEnabled && (
-              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-4 py-3 text-xs font-semibold text-[#F8F7FA]">
-                <Gift className="h-4 w-4 shrink-0 text-[#F3BF4C]" />
+              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#0F766E]/20 bg-[#F0FDFA] px-4 py-3 text-xs font-semibold text-[#111827]">
+                <Gift className="h-4 w-4 shrink-0 text-[#0F766E]" />
                 <span>
                   Invited by {referrerName || "a friend"}! Join today and you
                   both earn +{referralBonusStamps} bonus stamp
@@ -522,7 +523,7 @@ export function JoinPassClient({
             )}
 
             {errorMsg && (
-              <div className="mt-4 rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs text-red-200">
+              <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-xs font-medium text-[#DC2626]">
                 {errorMsg}
               </div>
             )}
@@ -531,7 +532,7 @@ export function JoinPassClient({
               <div>
                 <label
                   htmlFor="customer-name"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
                 >
                   Your name
                 </label>
@@ -542,14 +543,14 @@ export function JoinPassClient({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Alex Rivera"
-                  className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/55 bg-[#2C2830] px-4 py-3.5 text-sm font-medium text-[#F8F7FA] placeholder:text-[#C5BCD0]/50 outline-none focus:border-[#F3BF4C]"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3.5 text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="customer-phone"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
                 >
                   Phone number
                 </label>
@@ -560,14 +561,14 @@ export function JoinPassClient({
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="+1 (555) 234-5678"
-                  className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/55 bg-[#2C2830] px-4 py-3.5 text-sm font-medium text-[#F8F7FA] placeholder:text-[#C5BCD0]/50 outline-none focus:border-[#F3BF4C]"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3.5 text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="customer-dob"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
                 >
                   Date of Birth (optional — for birthday rewards)
                 </label>
@@ -577,7 +578,7 @@ export function JoinPassClient({
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
                   max={new Date().toISOString().split("T")[0]}
-                  className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/55 bg-[#2C2830] px-4 py-3.5 text-sm font-medium text-[#F8F7FA] outline-none focus:border-[#F3BF4C] [color-scheme:dark]"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
@@ -602,9 +603,9 @@ export function JoinPassClient({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-5 shadow-2xl">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-lg">
               <div className="mb-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3BF4C]/35 bg-[#F3BF4C]/15 px-3 py-1 text-xs font-semibold text-[#F3BF4C]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F766E]/20 bg-[#F0FDFA] px-3 py-1 text-xs font-semibold text-[#0F766E]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Pass ready
                 </span>
@@ -613,10 +614,10 @@ export function JoinPassClient({
                   type="button"
                   onClick={handleRefreshPass}
                   disabled={isRefreshing}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-3 py-1 text-xs font-semibold text-[#F8F7FA] transition-colors hover:bg-[#6B587C]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-1 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                 >
                   <RefreshCw
-                    className={`h-3 w-3 text-[#F3BF4C] ${
+                    className={`h-3 w-3 text-[#0F766E] ${
                       isRefreshing ? "animate-spin" : ""
                     }`}
                   />
@@ -634,31 +635,31 @@ export function JoinPassClient({
                 memberName={pass.customer_name}
                 memberCode={getMemberCode(pass.id)}
                 qrValue={pass.id}
-                theme="obsidian"
+                theme="custom"
                 showSimulateButton={false}
                 notificationText={null}
                 lastAnimatedIndex={lastAnimatedStampIdx}
               />
 
-              <p className="mt-4 text-center text-xs text-[#C5BCD0]">
+              <p className="mt-4 text-center text-xs text-[#4B5563]">
                 Tilt the card or show this QR code to staff at checkout to earn stamps.
               </p>
             </div>
 
             {/* Automatic Card Complete / Milestone Review Banner */}
             {shouldPromptReview && (
-              <div className="rounded-3xl border border-[#F3BF4C]/45 bg-[#6B587C]/45 p-5 shadow-sm">
+              <div className="rounded-3xl border border-[#0F766E]/25 bg-[#F0FDFA] p-5 shadow-sm">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F3BF4C] text-[#2C2830]">
-                    <Star className="h-5 w-5 fill-[#2C2830]" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F766E] text-white">
+                    <Star className="h-5 w-5 fill-white" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-[#F8F7FA]">
+                    <p className="text-sm font-extrabold text-[#111827]">
                       {isCardCompleted
                         ? "Card Complete! Opening Google Review..."
                         : `Enjoyed visit #${pass.current_stamps}? Rate your visit`}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#C5BCD0]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">
                       {isCardCompleted
                         ? `You unlocked ${program.reward_title} at ${merchant.shop_name}. Share a quick rating!`
                         : `Tell ${merchant.shop_name} how your visit went—4 & 5 stars go straight to Google Reviews.`}
@@ -681,7 +682,7 @@ export function JoinPassClient({
                   <Link
                     href={gateReviewPath}
                     onClick={() => setAutoRedirectCancelled(true)}
-                    className="inline-flex items-center justify-center rounded-full border border-[#6B587C] bg-[#2C2830] px-4 py-2.5 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
+                    className="inline-flex items-center justify-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold text-[#111827] hover:bg-[#F8F9FA]"
                   >
                     1–5 Star Rating
                   </Link>
@@ -711,9 +712,9 @@ export function JoinPassClient({
                   e.stopPropagation();
                   handleWalletClick("apple");
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#6B587C] bg-[#6B587C] px-5 py-3.5 text-sm font-bold text-[#F8F7FA] shadow-sm transition-all hover:bg-[#7A648D] active:scale-[0.99]"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3.5 text-sm font-bold text-[#111827] shadow-sm transition-all hover:bg-[#F0FDFA] hover:text-[#0F766E] active:scale-[0.99]"
               >
-                <Smartphone className="h-4 w-4 text-[#F3BF4C]" />
+                <Smartphone className="h-4 w-4 text-[#0F766E]" />
                 Add to Apple Wallet
               </button>
             </div>
@@ -729,12 +730,12 @@ export function JoinPassClient({
             )}
 
             {resolvedGoogleReviewUrl && (
-              <div className="flex flex-col gap-3 rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-bold text-[#F8F7FA]">
+                  <p className="text-sm font-bold text-[#111827]">
                     Enjoying {merchant.shop_name}?
                   </p>
-                  <p className="mt-0.5 text-xs text-[#C5BCD0]">
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
                     Tap anytime to share a Google review for {merchant.shop_name}.
                   </p>
                 </div>
@@ -742,39 +743,39 @@ export function JoinPassClient({
                   href={resolvedGoogleReviewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#6B587C] bg-[#6B587C] px-4 py-2.5 text-xs font-bold text-[#F8F7FA] shadow-xs transition-colors hover:bg-[#7A648D]"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs font-bold text-[#111827] shadow-xs transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                 >
                   Leave a Google Review
-                  <ExternalLink className="h-3.5 w-3.5 text-[#F3BF4C]" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#0F766E]" />
                 </a>
               </div>
             )}
 
             {walletNotice && (
-              <div className="rounded-2xl border border-[#6B587C]/50 bg-[#362F3D] p-4 text-xs leading-relaxed text-[#C5BCD0] shadow-xs">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 text-xs leading-relaxed text-[#4B5563] shadow-xs">
                 {walletNotice}
               </div>
             )}
 
             {referralBanner && (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 p-4 text-xs font-semibold text-[#F8F7FA] shadow-2xs">
-                <Gift className="h-4 w-4 shrink-0 text-[#F3BF4C]" />
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#0F766E]/25 bg-[#F0FDFA] p-4 text-xs font-semibold text-[#111827] shadow-2xs">
+                <Gift className="h-4 w-4 shrink-0 text-[#0F766E]" />
                 <span>{referralBanner}</span>
               </div>
             )}
 
             {/* Bring a Friend Referral Card */}
             {referralEnabled && (
-              <div className="rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-5 shadow-xs">
+              <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#6B587C]/45 text-[#F3BF4C]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
                     <UserPlus className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-[#F8F7FA]">
+                    <h3 className="text-sm font-bold text-[#111827]">
                       Bring a friend
                     </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#C5BCD0]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">
                       Share your personal invite link. When a friend joins, you
                       both get +{referralBonusStamps} bonus stamp
                       {referralBonusStamps > 1 ? "s" : ""}.
@@ -782,17 +783,17 @@ export function JoinPassClient({
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#6B587C]/45 bg-[#2C2830] px-3 py-2">
-                  <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#C5BCD0]">
+                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#4B5563]">
                     {personalReferralUrl}
                   </span>
                   <button
                     type="button"
                     onClick={() => void handleCopyInvite()}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6B587C] px-2.5 py-1 text-[11px] font-semibold text-[#F8F7FA] hover:bg-[#7A648D]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   >
                     {copiedInvite ? (
-                      <Check className="h-3 w-3 text-[#F3BF4C]" />
+                      <Check className="h-3 w-3 text-[#059669]" />
                     ) : (
                       <Copy className="h-3 w-3" />
                     )}
@@ -815,7 +816,7 @@ export function JoinPassClient({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-4 py-2.5 text-xs font-semibold text-[#F8F7FA] hover:bg-[#6B587C]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   >
                     WhatsApp invite
                   </a>
@@ -825,8 +826,8 @@ export function JoinPassClient({
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-[#C5BCD0]">
-          Powered by <span className="font-bold text-[#F3BF4C]">NextVisit</span>{" "}
+        <p className="mt-8 text-center text-xs text-[#4B5563]">
+          Powered by <span className="font-bold text-[#0F766E]">NextVisit</span>{" "}
           — Digital loyalty cards in two minutes
         </p>
       </div>

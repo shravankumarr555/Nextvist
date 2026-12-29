@@ -332,10 +332,10 @@ export function MerchantDashboardClient({
       {/* Top Bar */}
       <div className="no-print flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#4B5563]">
             Merchant Dashboard · {userEmail}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
             {merchant.shop_name}
           </h1>
         </div>
@@ -343,7 +343,7 @@ export function MerchantDashboardClient({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/scan"
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#115E59]"
           >
             <ScanLine className="h-4 w-4" />
             Open Staff Scanner
@@ -352,7 +352,7 @@ export function MerchantDashboardClient({
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FA]"
           >
             <LogOut className="h-4 w-4" />
             Log out
@@ -362,44 +362,44 @@ export function MerchantDashboardClient({
 
       {/* Metrics */}
       <div className="no-print grid gap-4 sm:grid-cols-3">
-        <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-zinc-500">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
+          <div className="flex items-center justify-between text-[#4B5563]">
             <span className="text-xs font-semibold uppercase tracking-wider">
               Customers enrolled
             </span>
-            <Users className="h-4 w-4" />
+            <Users className="h-4 w-4 text-[#0F766E]" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-zinc-950">
+          <p className="mt-3 font-mono text-3xl font-bold text-[#111827]">
             {totalCustomers}
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-zinc-500">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
+          <div className="flex items-center justify-between text-[#4B5563]">
             <span className="text-xs font-semibold uppercase tracking-wider">
               Total stamps issued
             </span>
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-4 w-4 text-[#0F766E]" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-zinc-950">
+          <p className="mt-3 font-mono text-3xl font-bold text-[#111827]">
             {totalStampsIssued}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-[#4B5563]">
             {activeStamps} active · {totalRedeemedStamps} redeemed
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-zinc-500">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
+          <div className="flex items-center justify-between text-[#4B5563]">
             <span className="text-xs font-semibold uppercase tracking-wider">
               Rewards redeemed
             </span>
-            <Gift className="h-4 w-4" />
+            <Gift className="h-4 w-4 text-[#0F766E]" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-zinc-950">
+          <p className="mt-3 font-mono text-3xl font-bold text-[#111827]">
             {totalRewardsRedeemed}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-[#4B5563]">
             {readyToRedeemCount} ready to redeem now
           </p>
         </div>
@@ -410,57 +410,57 @@ export function MerchantDashboardClient({
         {/* Live Card Preview & Counter QR */}
         <div className="space-y-6 lg:col-span-5">
           {/* Printable Enrollment QR Poster */}
-          <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
             <div className="no-print flex items-center justify-between">
-              <h2 className="text-base font-bold tracking-tight text-zinc-950">
+              <h2 className="text-base font-bold tracking-tight text-[#111827]">
                 Customer Enrollment QR
               </h2>
               <Link
                 href={joinPath}
                 target="_blank"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-950"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59]"
               >
                 Open join page
                 <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            <div className="mt-4 flex flex-col items-center rounded-2xl border border-zinc-100 bg-[#FAFAFA] p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            <div className="mt-4 flex flex-col items-center rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-6 text-center">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#4B5563]">
                 Scan to join {merchant.shop_name}
               </p>
-              <p className="mt-1 text-sm font-semibold text-zinc-900">
+              <p className="mt-1 text-sm font-semibold text-[#111827]">
                 Collect {program.stamps_required} stamps → {program.reward_title}
               </p>
 
               <div
                 ref={qrContainerRef}
-                className="mt-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200/80"
+                className="mt-4 rounded-2xl bg-[#FFFFFF] p-4 shadow-xs ring-1 ring-[#E5E7EB]"
               >
                 <QRCodeSVG
                   value={joinUrl}
                   size={180}
                   level="M"
                   bgColor="#FFFFFF"
-                  fgColor="#09090B"
+                  fgColor="#111827"
                 />
               </div>
 
-              <p className="mt-3 max-w-full truncate font-mono text-[11px] text-zinc-500">
+              <p className="mt-3 max-w-full truncate font-mono text-[11px] text-[#4B5563]">
                 {joinUrl}
               </p>
             </div>
 
-            <div className="no-print mt-3 rounded-2xl border border-zinc-200/80 bg-zinc-50 p-3 text-left">
+            <div className="no-print mt-3 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-left">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-zinc-700">
+                <span className="text-[11px] font-semibold text-[#111827]">
                   Mobile QR host URL
                 </span>
                 {lanOrigin && (
                   <button
                     type="button"
                     onClick={() => setCustomBaseUrl(lanOrigin)}
-                    className="text-[11px] font-semibold text-zinc-600 underline hover:text-zinc-950"
+                    className="text-[11px] font-semibold text-[#0F766E] underline hover:text-[#115E59]"
                   >
                     Use Wi-Fi IP ({lanOrigin.replace("http://", "")})
                   </button>
@@ -471,9 +471,9 @@ export function MerchantDashboardClient({
                 value={customBaseUrl || effectiveBaseUrl}
                 onChange={(e) => setCustomBaseUrl(e.target.value)}
                 placeholder={lanOrigin || "https://your-domain.com"}
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs text-zinc-800 outline-none focus:border-zinc-950"
+                className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs text-[#111827] outline-none focus:border-[#0F766E]"
               />
-              <p className="mt-1.5 text-[11px] text-zinc-500">
+              <p className="mt-1.5 text-[11px] text-[#4B5563]">
                 Phone must be on the same Wi-Fi (or use a public HTTPS tunnel URL like ngrok).
               </p>
             </div>
@@ -482,7 +482,7 @@ export function MerchantDashboardClient({
               <button
                 type="button"
                 onClick={handleDownloadQrPng}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
               >
                 <Download className="h-3.5 w-3.5" />
                 PNG
@@ -490,7 +490,7 @@ export function MerchantDashboardClient({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Print
@@ -498,11 +498,11 @@ export function MerchantDashboardClient({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-[#059669]" />
                     Copied
                   </>
                 ) : (
@@ -516,8 +516,8 @@ export function MerchantDashboardClient({
           </div>
 
           {/* Live Pass Preview */}
-          <div className="no-print rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs">
-            <h2 className="mb-4 text-base font-bold tracking-tight text-zinc-950">
+          <div className="no-print rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
+            <h2 className="mb-4 text-base font-bold tracking-tight text-[#111827]">
               Live Loyalty Card
             </h2>
             <div className="mx-auto max-w-[320px]">
@@ -540,29 +540,29 @@ export function MerchantDashboardClient({
           {/* Quick Edit Form */}
           <form
             onSubmit={handleSaveSettings}
-            className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs"
+            className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs"
           >
             <div className="flex items-center gap-2">
-              <Settings2 className="h-4 w-4 text-zinc-700" />
-              <h2 className="text-base font-bold tracking-tight text-zinc-950">
+              <Settings2 className="h-4 w-4 text-[#0F766E]" />
+              <h2 className="text-base font-bold tracking-tight text-[#111827]">
                 Quick-Edit Card Settings
               </h2>
             </div>
 
             {saveError && (
-              <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+              <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-2.5 text-xs text-[#DC2626]">
                 {saveError}
               </div>
             )}
             {saveMessage && (
-              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
+              <div className="mt-4 rounded-2xl border border-[#059669]/20 bg-emerald-50 px-4 py-2.5 text-xs text-[#059669]">
                 {saveMessage}
               </div>
             )}
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Shop name
                 </label>
                 <input
@@ -570,12 +570,12 @@ export function MerchantDashboardClient({
                   required
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Reward title
                 </label>
                 <input
@@ -583,12 +583,12 @@ export function MerchantDashboardClient({
                   required
                   value={rewardTitle}
                   onChange={(e) => setRewardTitle(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Stamps required
                 </label>
                 <input
@@ -601,16 +601,16 @@ export function MerchantDashboardClient({
                       Math.max(2, Math.min(20, Number(e.target.value) || 8))
                     )
                   }
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-sm font-semibold outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Shop logo
                 </label>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]">
                     <Upload className="h-3.5 w-3.5" />
                     {logoFile ? logoFile.name : "Change logo"}
                     <input
@@ -628,7 +628,7 @@ export function MerchantDashboardClient({
                         setLogoPreview(null);
                         setRemoveLogo(true);
                       }}
-                      className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                      className="text-xs font-medium text-[#4B5563] hover:text-[#111827]"
                     >
                       Remove
                     </button>
@@ -638,7 +638,7 @@ export function MerchantDashboardClient({
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                 Brand color
               </label>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -647,16 +647,16 @@ export function MerchantDashboardClient({
                     key={preset.hex}
                     type="button"
                     onClick={() => setBrandColor(preset.hex)}
-                    className={`h-7 w-7 rounded-full border border-black/15 transition-transform hover:scale-105 ${
+                    className={`h-7 w-7 rounded-full border border-[#E5E7EB] transition-transform hover:scale-105 ${
                       normalizeHex(brandColor) === normalizeHex(preset.hex)
-                        ? "ring-2 ring-zinc-950 ring-offset-2"
+                        ? "ring-2 ring-[#0F766E] ring-offset-2"
                         : ""
                     }`}
                     style={{ backgroundColor: preset.hex }}
                     title={preset.name}
                   />
                 ))}
-                <label className="ml-1 flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-700">
+                <label className="ml-1 flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1 font-mono text-xs text-[#111827]">
                   <input
                     type="color"
                     value={normalizeHex(brandColor)}
@@ -672,7 +672,7 @@ export function MerchantDashboardClient({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSaving ? (
                   <>
@@ -687,9 +687,9 @@ export function MerchantDashboardClient({
           </form>
 
           {/* Enrolled Customers List */}
-          <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold tracking-tight text-zinc-950">
+              <h2 className="text-base font-bold tracking-tight text-[#111827]">
                 Enrolled Customers
               </h2>
               <div className="flex items-center gap-2">
@@ -697,31 +697,31 @@ export function MerchantDashboardClient({
                   type="button"
                   onClick={() => void refreshPasses()}
                   disabled={isRefreshingPasses}
-                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-2.5 py-1 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F8F9FA] hover:text-[#111827]"
                 >
                   <RefreshCw
                     className={`h-3 w-3 ${isRefreshingPasses ? "animate-spin" : ""}`}
                   />
                   Refresh
                 </button>
-                <span className="rounded-full bg-zinc-100 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-600">
+                <span className="rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1 font-mono text-xs font-semibold text-[#4B5563]">
                   {passes.length} total
                 </span>
               </div>
             </div>
 
             {passes.length === 0 ? (
-              <div className="mt-5 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/70 p-8 text-center">
-                <p className="text-sm font-semibold text-zinc-800">
+              <div className="mt-5 rounded-2xl border border-dashed border-[#E5E7EB] bg-[#F8F9FA] p-8 text-center">
+                <p className="text-sm font-semibold text-[#111827]">
                   No customers enrolled yet
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[#4B5563]">
                   Share or scan your Enrollment QR code above to issue your first
                   digital pass.
                 </p>
               </div>
             ) : (
-              <div className="mt-4 divide-y divide-zinc-100">
+              <div className="mt-4 divide-y divide-[#E5E7EB]">
                 {passes.map((pass) => {
                   const code = getMemberCode(pass.id);
                   const ready = pass.current_stamps >= program.stamps_required;
@@ -736,37 +736,37 @@ export function MerchantDashboardClient({
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold text-zinc-950">
+                          <p className="text-sm font-semibold text-[#111827]">
                             {pass.customer_name}
                           </p>
-                          <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                          <span className="rounded-md bg-[#F0FDFA] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E]">
                             {code}
                           </span>
                           {ready && (
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
                               Reward ready
                             </span>
                           )}
                           {redeemedCount > 0 && (
-                            <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                            <span className="rounded-full bg-[#0F766E] px-2 py-0.5 text-[11px] font-semibold text-white">
                               {redeemedCount} redeemed · {redeemedStamps} stamps
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-zinc-500">
+                        <p className="mt-0.5 text-xs text-[#4B5563]">
                           {pass.customer_phone}
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="mr-1 font-mono text-sm font-bold text-zinc-900">
+                        <span className="mr-1 font-mono text-sm font-bold text-[#111827]">
                           {pass.current_stamps}/{program.stamps_required}
                         </span>
                         <button
                           type="button"
                           disabled={isUpdatingThis}
                           onClick={() => void handleQuickPassAction(pass.id, "stamp")}
-                          className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
                         >
                           <Plus className="h-3 w-3" />
                           +1
@@ -776,7 +776,7 @@ export function MerchantDashboardClient({
                             type="button"
                             disabled={isUpdatingThis}
                             onClick={() => void handleQuickPassAction(pass.id, "redeem")}
-                            className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
                           >
                             <Gift className="h-3 w-3" />
                             Redeem
@@ -784,7 +784,7 @@ export function MerchantDashboardClient({
                         )}
                         <Link
                           href={`/scan?q=${encodeURIComponent(pass.id)}`}
-                          className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100"
+                          className="rounded-full border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                         >
                           Scanner
                         </Link>

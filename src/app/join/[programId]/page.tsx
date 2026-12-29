@@ -33,12 +33,12 @@ export default async function JoinProgramPage({
 
   if (!isSupabaseConfigured()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
-          <h1 className="text-xl font-bold text-[#F8F7FA]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Supabase not configured
           </h1>
-          <p className="mt-2 text-sm text-[#C5BCD0]">
+          <p className="mt-2 text-sm text-[#4B5563]">
             Configure `.env.local` to load this loyalty program.
           </p>
         </div>
@@ -52,12 +52,12 @@ export default async function JoinProgramPage({
 
   if (!dbClient) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
-          <h1 className="text-xl font-bold text-[#F8F7FA]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Supabase not configured
           </h1>
-          <p className="mt-2 text-sm text-[#C5BCD0]">
+          <p className="mt-2 text-sm text-[#4B5563]">
             Configure `.env.local` to load this loyalty program.
           </p>
         </div>
@@ -73,12 +73,12 @@ export default async function JoinProgramPage({
 
   if (!programRow || !programRow.merchants) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#2C2830] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#6B587C]/50 bg-[#362F3D] p-8 shadow-xl">
-          <h1 className="text-xl font-bold text-[#F8F7FA]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Loyalty program not found
           </h1>
-          <p className="mt-2 text-sm text-[#C5BCD0]">
+          <p className="mt-2 text-sm text-[#4B5563]">
             This QR code may be outdated or the shop has not launched yet.
           </p>
           <Link

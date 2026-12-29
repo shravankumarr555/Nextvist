@@ -20,10 +20,10 @@ export default async function DashboardPage() {
 
   if (!ctx.configured) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8">
-          <h1 className="text-xl font-bold">Supabase not configured</h1>
-          <p className="mt-2 text-sm text-zinc-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8">
+          <h1 className="text-xl font-bold text-[#111827]">Supabase not configured</h1>
+          <p className="mt-2 text-sm text-[#4B5563]">
             Add your Supabase credentials to `.env.local` to enable the Merchant Dashboard.
           </p>
         </div>

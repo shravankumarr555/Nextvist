@@ -25,16 +25,16 @@ function extractLocalityLabel(rawAddress?: string): string {
 
 export function StorefrontWalkByScene({
   shopName = "NextVisit Shop",
-  brandColor = "#29211E",
-  accentColor = "#A3E635",
+  brandColor = "#0F766E",
+  accentColor = "#0F766E",
   logoUrl = null,
   address = "",
   walkByMessage = "You're near NextVisit Shop. 2 stamps to go.",
   compact = false,
 }: StorefrontWalkBySceneProps) {
   const displayShop = shopName.trim() || "Your Shop";
-  const bg = normalizeHex(brandColor, "#29211E");
-  const accent = normalizeHex(accentColor, "#A3E635");
+  const bg = normalizeHex(brandColor, "#0F766E");
+  const accent = normalizeHex(accentColor, "#0F766E");
   const initials = getShopInitials(displayShop);
   const badgeFg = getContrastTextColor(accent);
   const localityLabel = extractLocalityLabel(address);
@@ -51,7 +51,7 @@ export function StorefrontWalkByScene({
         initial={{ opacity: 0, y: -12, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 300, damping: 22 }}
-        className="relative z-20 mb-3 rounded-2xl border border-black/15 bg-[#1C1917]/95 p-3.5 text-left text-[#F4F2ED] shadow-[0_16px_38px_-10px_rgba(28,25,23,0.45)] backdrop-blur-xl"
+        className="relative z-20 mb-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-left text-[#111827] shadow-md backdrop-blur-xl"
       >
         <div className="flex items-start gap-3">
           {/* Circular Monogram / Shop Logo Icon */}
@@ -81,14 +81,14 @@ export function StorefrontWalkByScene({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-xs font-extrabold tracking-tight text-white">
+              <p className="truncate text-xs font-extrabold tracking-tight text-[#111827]">
                 {displayShop}
               </p>
-              <span className="shrink-0 text-[10px] font-medium text-stone-400">
+              <span className="shrink-0 text-[10px] font-medium text-[#4B5563]">
                 now
               </span>
             </div>
-            <p className="mt-0.5 text-xs font-medium leading-snug text-stone-200">
+            <p className="mt-0.5 text-xs font-medium leading-snug text-[#4B5563]">
               {walkByMessage}
             </p>
           </div>
@@ -267,17 +267,17 @@ export function StorefrontWalkByScene({
               <motion.div
                 animate={{ y: [0, -2, 0] }}
                 transition={{ duration: 0.7, repeat: Infinity, ease: "easeInOut" }}
-                className="flex items-center gap-1.5 rounded-full border border-black/10 bg-[#F4F2ED] px-2.5 py-1 shadow-md"
+                className="flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1 shadow-md"
               >
                 {/* Avatar Head & Jacket */}
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1C1917] text-[9px] font-bold text-[#A3E635]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F766E] text-[9px] font-bold text-white">
                   AS
                 </span>
                 <div className="text-left">
-                  <p className="text-[10px] font-extrabold leading-none text-[#18181B]">
+                  <p className="text-[10px] font-extrabold leading-none text-[#111827]">
                     Walking past
                   </p>
-                  <p className="mt-0.5 text-[8px] font-semibold text-[#52525B]">
+                  <p className="mt-0.5 text-[8px] font-semibold text-[#4B5563]">
                     Inside 100m zone
                   </p>
                 </div>
@@ -287,9 +287,9 @@ export function StorefrontWalkByScene({
                   <motion.span
                     animate={{ scale: [0.7, 1.9], opacity: [0.75, 0] }}
                     transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
-                    className="absolute inset-0 rounded-full border-2 border-[#65A30D]"
+                    className="absolute inset-0 rounded-full border-2 border-[#0F766E]"
                   />
-                  <span className="relative flex h-5 w-5 items-center justify-center rounded-md bg-[#A3E635] text-[#141413] shadow-2xs">
+                  <span className="relative flex h-5 w-5 items-center justify-center rounded-md bg-[#0F766E] text-white shadow-2xs">
                     <Smartphone className="h-3 w-3" />
                   </span>
                 </div>

@@ -55,8 +55,8 @@ export default function AboutPage() {
       subtitle="Built to help Indian local businesses turn everyday walk-ins into loyal repeat customers."
     >
       <div className="space-y-8">
-        <section className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-7 shadow-xs sm:p-9">
-          <p className="text-base leading-relaxed text-[#1C1917] sm:text-lg">
+        <section className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-7 shadow-xs sm:p-9">
+          <p className="text-base leading-relaxed text-[#111827] sm:text-lg">
             NextVisit is a software-as-a-service (SaaS) digital loyalty card
             platform built for Indian local businesses, including cafes, salons,
             barbershops, bakeries, and retail stores. Merchants can create
@@ -66,27 +66,27 @@ export default function AboutPage() {
             separate app.
           </p>
 
-          <div className="mt-6 grid gap-4 border-t border-black/10 pt-6 sm:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-2xl border border-black/10 bg-[#EFECE6] p-4">
-              <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1C1917]" />
+          <div className="mt-6 grid gap-4 border-t border-[#E5E7EB] pt-6 sm:grid-cols-2">
+            <div className="flex items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
+              <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]" />
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                   Legal / Proprietor Name
                 </p>
-                <p className="mt-1 text-sm font-extrabold text-[#1C1917]">
+                <p className="mt-1 text-sm font-extrabold text-[#111827]">
                   {COMPLIANCE_INFO.proprietorName} (operating as{" "}
                   {COMPLIANCE_INFO.brandName})
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-black/10 bg-[#EFECE6] p-4">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1C1917]" />
+            <div className="flex items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]" />
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                   Registered Location
                 </p>
-                <p className="mt-1 text-xs font-semibold leading-relaxed text-[#1C1917]">
+                <p className="mt-1 text-xs font-semibold leading-relaxed text-[#111827]">
                   {COMPLIANCE_INFO.address}
                 </p>
               </div>
@@ -100,15 +100,15 @@ export default function AboutPage() {
             return (
               <div
                 key={item.title}
-                className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-xs"
+                className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1C1917] text-[#A3E635]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h2 className="mt-4 text-lg font-extrabold text-[#1C1917]">
+                <h2 className="mt-4 text-lg font-extrabold text-[#111827]">
                   {item.title}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#44403C]">
+                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
                   {item.description}
                 </p>
               </div>
@@ -116,15 +116,15 @@ export default function AboutPage() {
           })}
         </section>
 
-        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-black/15 bg-[#1C1917] p-7 text-[#F4F2ED] sm:flex-row sm:items-center sm:p-9">
+        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-7 text-[#111827] shadow-xs sm:flex-row sm:items-center sm:p-9">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A3E635]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0F766E]">
               Launch in Two Minutes
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-white">
+            <h2 className="mt-1 text-2xl font-extrabold text-[#111827]">
               Ready to create your store’s digital stamp card?
             </h2>
-            <p className="mt-1 text-sm text-stone-300">
+            <p className="mt-1 text-sm text-[#4B5563]">
               Start free with your first 100 stamps, or review our transparent
               INR plans.
             </p>
@@ -132,13 +132,13 @@ export default function AboutPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/pricing"
-              className="inline-flex items-center rounded-full border border-white/20 px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-white/10"
+              className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3 text-xs font-extrabold text-[#111827] transition-colors hover:bg-[#F8F9FA]"
             >
               View Pricing
             </Link>
             <Link
               href="/start"
-              className="inline-flex items-center gap-2 rounded-full bg-[#A3E635] px-5 py-3 text-xs font-extrabold text-[#1C1917] transition-colors hover:bg-[#bef264]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59]"
             >
               Create Your Card
               <ArrowRight className="h-3.5 w-3.5" />

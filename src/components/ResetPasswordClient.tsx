@@ -216,59 +216,59 @@ export function ResetPasswordClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-xs sm:p-8">
+    <div className="mx-auto w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-sm sm:p-8">
       <div className="text-center">
-        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1C1917] text-[#A3E635]">
+        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-white">
           <KeyRound className="h-5 w-5" />
         </span>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B]">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#111827]">
           {isInvite ? "Create Your Password" : "Set a new password"}
         </h1>
-        <p className="mt-1.5 text-sm text-[#52525B]">
+        <p className="mt-1.5 text-sm text-[#4B5563]">
           {isInvite
             ? "Finish accepting your NextVisit team invite by choosing a password (at least 8 characters)."
             : "Choose a strong password (at least 8 characters) for your NextVisit account."}
         </p>
         {userEmail && (
-          <p className="mt-2 inline-block rounded-full border border-black/10 bg-[#EFECE6] px-3 py-1 text-xs font-semibold text-[#18181B]">
+          <p className="mt-2 inline-block rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-1 text-xs font-semibold text-[#111827]">
             {userEmail}
           </p>
         )}
       </div>
 
       {errorMsg && (
-        <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+        <div className="mt-5 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-xs font-medium text-[#DC2626]">
           {errorMsg}
         </div>
       )}
 
       {isDone ? (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-          <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
-          <p className="mt-2 text-sm font-bold text-emerald-950">
+        <div className="mt-6 rounded-2xl border border-[#059669]/20 bg-emerald-50 p-5 text-center">
+          <CheckCircle2 className="mx-auto h-7 w-7 text-[#059669]" />
+          <p className="mt-2 text-sm font-bold text-[#111827]">
             {isInvite
               ? "Password created & team access activated!"
               : "Password updated successfully!"}
           </p>
-          <p className="mt-1 text-xs text-emerald-800">
+          <p className="mt-1 text-xs text-[#059669]">
             Redirecting you to your dashboard…
           </p>
         </div>
       ) : hasSession === false && !initialError ? (
-        <div className="mt-6 space-y-4 rounded-2xl border border-black/10 bg-[#EFECE6] p-5 text-center">
-          <p className="text-sm font-semibold text-[#18181B]">
+        <div className="mt-6 space-y-4 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-5 text-center">
+          <p className="text-sm font-semibold text-[#111827]">
             {isInvite
               ? "Open your team invite link from email first"
               : "Open the reset link from your email first"}
           </p>
-          <p className="text-xs leading-relaxed text-[#52525B]">
+          <p className="text-xs leading-relaxed text-[#4B5563]">
             {isInvite
               ? "Click the invite link sent to your email to create your password, or sign in if you already have a NextVisit account."
               : "To reset your password, click the recovery link sent to your email or request a fresh reset link on the login screen."}
           </p>
           <Link
             href={isInvite ? "/login" : "/login?mode=forgot"}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-5 py-2.5 text-xs font-extrabold text-[#141413] hover:bg-[#bef264]"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#115E59]"
           >
             {isInvite ? "Go to sign in" : "Request password reset link"}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -279,7 +279,7 @@ export function ResetPasswordClient({
           <div>
             <label
               htmlFor="new-password"
-              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
             >
               New password
             </label>
@@ -291,14 +291,14 @@ export function ResetPasswordClient({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
           <div>
             <label
               htmlFor="confirm-password"
-              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
             >
               Confirm password
             </label>
@@ -310,14 +310,14 @@ export function ResetPasswordClient({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Repeat password"
-              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading || hasSession === null}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-xs transition-colors hover:bg-[#bef264] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-6 py-3.5 text-sm font-extrabold text-white shadow-xs transition-colors hover:bg-[#115E59] disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -334,10 +334,10 @@ export function ResetPasswordClient({
         </form>
       )}
 
-      <div className="mt-6 border-t border-black/10 pt-5 text-center">
+      <div className="mt-6 border-t border-[#E5E7EB] pt-5 text-center">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#52525B] hover:text-[#18181B]"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B5563] hover:text-[#111827]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to log in

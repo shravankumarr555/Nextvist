@@ -234,19 +234,19 @@ export function CardBentoClient({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="fixed right-4 top-20 z-50 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+        <div className="fixed right-4 top-20 z-50 rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}
 
       {/* Multi-Card Header & Create New Card Bar */}
-      <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-5 text-[#F8F7FA] shadow-xl">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 text-[#111827] shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
               Your loyalty cards
             </p>
-            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#F8F7FA]">
+            <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#111827]">
               {cardList.length === 1
                 ? "1 active card"
                 : `${cardList.length} active cards`}
@@ -275,14 +275,14 @@ export function CardBentoClient({
                   disabled={isSwitchingCard}
                   className={`flex min-w-[180px] shrink-0 flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                     isSelected
-                      ? "border-[#F3BF4C] bg-[#6B587C] text-[#F8F7FA] shadow-xs"
-                      : "border-[#6B587C]/50 bg-[#2C2830] text-[#F8F7FA] hover:border-[#6B587C]"
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#111827] shadow-xs"
+                      : "border-[#E5E7EB] bg-[#F8F9FA] text-[#111827] hover:border-[#0F766E]/40"
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected ? "text-[#F3BF4C]" : "text-[#C5BCD0]"
+                        isSelected ? "text-[#0F766E]" : "text-[#4B5563]"
                       }`}
                     >
                       Card #{cardList.length - idx}
@@ -290,17 +290,17 @@ export function CardBentoClient({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         isSelected
-                          ? "bg-[#2C2830]/45 text-[#F8F7FA]"
-                          : "bg-[#362F3D] text-[#C5BCD0]"
+                          ? "bg-[#0F766E] text-white"
+                          : "bg-[#FFFFFF] border border-[#E5E7EB] text-[#4B5563]"
                       }`}
                     >
                       {passCount} {passCount === 1 ? "member" : "members"}
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-1 text-sm font-bold text-[#F8F7FA]">
+                  <p className="mt-1 line-clamp-1 text-sm font-bold text-[#111827]">
                     {item.reward_title}
                   </p>
-                  <p className="text-xs text-[#C5BCD0]">
+                  <p className="text-xs text-[#4B5563]">
                     {item.stamps_required} stamps required
                   </p>
                 </button>
@@ -311,7 +311,7 @@ export function CardBentoClient({
       </div>
 
       {/* Hero Card Preview Panel */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 text-center shadow-2xs sm:p-8">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-xs sm:p-8">
         <WalletWizardPreview
           shopName={merchant.shop_name}
           brandColor={merchant.brand_color}
@@ -324,7 +324,7 @@ export function CardBentoClient({
           previewStamps={0}
         />
 
-        <p className="mt-5 text-sm font-medium text-zinc-600">
+        <p className="mt-5 text-sm font-medium text-[#4B5563]">
           {(programPassCounts[program.id] ?? memberCount) === 0
             ? "Nobody has it yet. Put the code by the till."
             : `${programPassCounts[program.id] ?? memberCount} wallet member${
@@ -336,15 +336,15 @@ export function CardBentoClient({
       {/* 2x2 Bento Edit Tiles */}
       <div className="grid gap-4 sm:grid-cols-2">
         {/* 1. Change your card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                <Palette className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
+                <Palette className="h-3.5 w-3.5 text-[#0F766E]" />
                 Change your card
               </span>
               {isSavingColor && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-500" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
               )}
             </div>
 
@@ -359,15 +359,15 @@ export function CardBentoClient({
                     type="button"
                     onClick={() => void handleColorPick(preset.hex)}
                     title={preset.name}
-                    className={`h-8 w-8 rounded-full border border-black/15 transition-transform hover:scale-105 ${
-                      active ? "ring-2 ring-zinc-950 ring-offset-2" : ""
+                    className={`h-8 w-8 rounded-full border border-[#E5E7EB] transition-transform hover:scale-105 ${
+                      active ? "ring-2 ring-[#0F766E] ring-offset-2" : ""
                     }`}
                     style={{ backgroundColor: preset.hex }}
                   />
                 );
               })}
 
-              <label className="flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700">
+              <label className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1 font-mono text-[11px] font-medium text-[#111827]">
                 <input
                   type="color"
                   value={normalizeHex(merchant.brand_color)}
@@ -379,8 +379,8 @@ export function CardBentoClient({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-3">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-zinc-800 hover:text-zinc-950">
+          <div className="mt-5 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:text-[#115E59]">
               <Upload className="h-3.5 w-3.5" />
               {merchant.logo_url ? "Change shop logo" : "Upload shop logo"}
               <input
@@ -401,28 +401,28 @@ export function CardBentoClient({
             setDraftReward(program.reward_title);
             setShowRewardModal(true);
           }}
-          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
+          className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 text-left shadow-xs transition-colors hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/40"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               What they earn
             </span>
-            <Pencil className="h-3.5 w-3.5 text-zinc-400" />
+            <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
           </div>
 
           <div className="mt-4">
-            <p className="font-mono text-4xl font-extrabold tracking-tight text-zinc-950">
+            <p className="font-mono text-4xl font-extrabold tracking-tight text-[#111827]">
               {program.stamps_required}
             </p>
-            <p className="mt-1 text-sm font-medium text-zinc-600">
+            <p className="mt-1 text-sm font-medium text-[#4B5563]">
               stamps, then{" "}
-              <span className="font-semibold text-zinc-950">
+              <span className="font-semibold text-[#111827]">
                 {program.reward_title.toLowerCase()}
               </span>
             </p>
           </div>
 
-          <p className="mt-4 text-xs font-semibold text-zinc-500">
+          <p className="mt-4 text-xs font-semibold text-[#0F766E]">
             Tap to edit count or reward
           </p>
         </button>
@@ -434,53 +434,53 @@ export function CardBentoClient({
             setDraftCelebration(celebrationMessage);
             setShowCelebrationModal(true);
           }}
-          className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 text-left shadow-2xs transition-colors hover:border-black/20 hover:bg-white"
+          className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 text-left shadow-xs transition-colors hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/40"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              <PartyPopper className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
+              <PartyPopper className="h-3.5 w-3.5 text-[#0F766E]" />
               When it is full
             </span>
-            <Pencil className="h-3.5 w-3.5 text-zinc-400" />
+            <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
           </div>
 
-          <p className="mt-4 text-lg font-bold tracking-tight text-zinc-950">
+          <p className="mt-4 text-lg font-bold tracking-tight text-[#111827]">
             &ldquo;{celebrationMessage}&rdquo;
           </p>
 
-          <p className="mt-4 text-xs font-semibold text-zinc-500">
+          <p className="mt-4 text-xs font-semibold text-[#0F766E]">
             Tap to edit celebration message
           </p>
         </button>
 
         {/* 4. The page they join on */}
-        <div className="flex flex-col justify-between rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               The page they join on
             </span>
             <Link
               href={joinPath}
               target="_blank"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-950"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59]"
             >
               Open
               <ExternalLink className="h-3 w-3" />
             </Link>
           </div>
 
-          <p className="mt-3 break-all rounded-2xl bg-[#F7F6F2] px-3 py-2.5 font-mono text-xs text-zinc-700">
+          <p className="mt-3 break-all rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2.5 font-mono text-xs text-[#4B5563]">
             {joinUrl}
           </p>
 
           <button
             type="button"
             onClick={() => void handleCopyJoinUrl()}
-            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100"
+            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] py-2 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
           >
             {copiedJoin ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-[#059669]" />
                 Copied join link
               </>
             ) : (
@@ -496,26 +496,26 @@ export function CardBentoClient({
       {/* 5. Full-Width Print the code Tile */}
       <Link
         href="/dashboard/posters"
-        className="flex items-center justify-between gap-4 rounded-3xl border border-[#F3BF4C]/30 bg-gradient-to-br from-[#6B587C] via-[#564566] to-[#3B3046] p-5 text-[#F8F7FA] shadow-xl transition-all hover:brightness-105"
+        className="flex items-center justify-between gap-4 rounded-3xl border border-[#0F766E]/25 bg-gradient-to-br from-[#0F766E] to-[#115E59] p-5 text-white shadow-md transition-all hover:brightness-105"
       >
         <div className="flex items-center gap-4">
-          <div className="rounded-2xl bg-[#F8F7FA] p-2.5 shadow-2xs">
-            <QRCodeSVG value={joinUrl} size={64} bgColor="#F8F7FA" fgColor="#2C2830" />
+          <div className="rounded-2xl bg-[#FFFFFF] p-2.5 shadow-2xs">
+            <QRCodeSVG value={joinUrl} size={64} bgColor="#FFFFFF" fgColor="#111827" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/85">
               Print the code
             </p>
-            <h2 className="mt-0.5 text-base font-bold text-[#F8F7FA]">
+            <h2 className="mt-0.5 text-base font-bold text-white">
               Posters &amp; Instagram story kit
             </h2>
-            <p className="mt-0.5 text-xs text-[#C5BCD0]">
+            <p className="mt-0.5 text-xs text-white/80">
               Print A4, A5, or Table tent QR posters for your counter.
             </p>
           </div>
         </div>
 
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830]">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0F766E]">
           <ArrowRight className="h-4 w-4" />
         </span>
       </Link>
@@ -523,15 +523,15 @@ export function CardBentoClient({
       {/* Reward Editor Modal */}
       {showRewardModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">
+              <h3 className="text-lg font-bold text-[#111827]">
                 What they earn
               </h3>
               <button
                 type="button"
                 onClick={() => setShowRewardModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+                className="rounded-full p-1 text-[#4B5563] hover:bg-[#F8F9FA]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -540,10 +540,10 @@ export function CardBentoClient({
             <form onSubmit={(e) => void handleSaveReward(e)} className="mt-5 space-y-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                     Stamps required
                   </label>
-                  <span className="font-mono text-sm font-bold">
+                  <span className="font-mono text-sm font-bold text-[#0F766E]">
                     {draftStamps}
                   </span>
                 </div>
@@ -553,12 +553,12 @@ export function CardBentoClient({
                   max={20}
                   value={draftStamps}
                   onChange={(e) => setDraftStamps(Number(e.target.value))}
-                  className="mt-2 w-full accent-zinc-950"
+                  className="mt-2 w-full accent-[#0F766E]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Reward title
                 </label>
                 <input
@@ -566,14 +566,14 @@ export function CardBentoClient({
                   required
                   value={draftReward}
                   onChange={(e) => setDraftReward(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSavingReward}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] py-3.5 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSavingReward && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save reward
@@ -586,15 +586,15 @@ export function CardBentoClient({
       {/* Celebration Message Modal */}
       {showCelebrationModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">
+              <h3 className="text-lg font-bold text-[#111827]">
                 When it is full
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCelebrationModal(false)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+                className="rounded-full p-1 text-[#4B5563] hover:bg-[#F8F9FA]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -605,7 +605,7 @@ export function CardBentoClient({
               className="mt-5 space-y-4"
             >
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Celebration message
                 </label>
                 <input
@@ -614,14 +614,14 @@ export function CardBentoClient({
                   value={draftCelebration}
                   onChange={(e) => setDraftCelebration(e.target.value)}
                   placeholder="Lena, you did it!"
-                  className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSavingCelebration}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] py-3.5 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSavingCelebration && (
                   <Loader2 className="h-4 w-4 animate-spin" />

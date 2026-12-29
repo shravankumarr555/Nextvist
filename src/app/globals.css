@@ -1,68 +1,78 @@
 @import "tailwindcss";
 
 :root {
-  --background: #2c2830;
-  --foreground: #f8f7fa;
-  --surface-charcoal: #2c2830;
-  --surface-charcoal-deep: #221e26;
-  --surface-purple: #6b587c;
-  --surface-purple-soft: #7b668e;
-  --accent-gold: #f3bf4c;
-  --accent-gold-hover: #f7cc68;
-  --accent-gold-depth: #b68824;
-  --lavender-muted: #c5bcd0;
+  --background: #f8f9fa;
+  --foreground: #111827;
+  --bg-canvas: #f8f9fa;
+  --bg-surface: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --border-hairline: #e5e7eb;
+  --accent-primary: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-charcoal: var(--surface-charcoal);
-  --color-purple: var(--surface-purple);
-  --color-gold: var(--accent-gold);
-  --color-lavender: var(--lavender-muted);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-slate-deep: var(--text-primary);
+  --color-slate-muted: var(--text-secondary);
+  --color-hairline: var(--border-hairline);
+  --color-teal-primary: var(--accent-primary);
+  --color-teal-hover: var(--accent-hover);
+  --color-teal-soft: var(--accent-soft);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .warm-paper-dots {
-  background-image: radial-gradient(rgba(243, 191, 76, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(17, 24, 39, 0.045) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .warm-awning-stripes {
   background-image: repeating-linear-gradient(
     90deg,
-    var(--awning-brand, #6b587c) 0px,
-    var(--awning-brand, #6b587c) 18px,
-    #2c2830 18px,
-    #2c2830 36px
+    var(--awning-brand, #0f766e) 0px,
+    var(--awning-brand, #0f766e) 18px,
+    #ffffff 18px,
+    #ffffff 36px
   );
 }
 
 .btn-3d-gold,
 .btn-3d-coral {
-  background-color: #f3bf4c;
-  color: #2c2830;
-  box-shadow: 0 5px 0 #b68824, 0 12px 24px -8px rgba(243, 191, 76, 0.42);
+  background-color: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #115e59, 0 8px 18px -6px rgba(15, 118, 110, 0.28);
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 .btn-3d-gold:hover,
 .btn-3d-coral:hover {
-  background-color: #f7cc68;
+  background-color: #115e59;
 }
 
 .btn-3d-gold:active,
 .btn-3d-coral:active {
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 #b68824, 0 8px 16px -6px rgba(243, 191, 76, 0.35);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #115e59, 0 4px 10px -4px rgba(15, 118, 110, 0.24);
 }
 
 @media print {

@@ -289,25 +289,25 @@ export function StaffScannerClient({
         <div>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#0F766E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to dashboard
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111827]">
             NextVisit Scanner {shopName ? `· ${shopName}` : ""}
           </h1>
         </div>
       </div>
 
       {/* Camera QR Scanner Card */}
-      <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold tracking-tight text-zinc-950">
+            <h2 className="text-base font-bold tracking-tight text-[#111827]">
               Scan customer QR code
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[#4B5563]">
               Point your phone camera at the customer&apos;s digital loyalty pass.
             </p>
           </div>
@@ -316,7 +316,7 @@ export function StaffScannerClient({
             <button
               type="button"
               onClick={() => void stopCamera()}
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F8F9FA]"
             >
               <CameraOff className="h-4 w-4" />
               Stop camera
@@ -325,7 +325,7 @@ export function StaffScannerClient({
             <button
               type="button"
               onClick={() => void startCamera()}
-              className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#115E59]"
             >
               <Camera className="h-4 w-4" />
               Start camera
@@ -335,13 +335,13 @@ export function StaffScannerClient({
 
         <div
           id={SCANNER_ELEMENT_ID}
-          className={`mt-4 overflow-hidden rounded-2xl bg-zinc-950 ${
+          className={`mt-4 overflow-hidden rounded-2xl bg-[#111827] ${
             isCameraActive ? "min-h-[260px]" : "hidden"
           }`}
         />
 
         {cameraError && (
-          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          <div className="mt-4 rounded-2xl border border-[#D97706]/25 bg-amber-50 px-4 py-3 text-xs text-[#D97706]">
             {cameraError}
           </div>
         )}
@@ -349,19 +349,19 @@ export function StaffScannerClient({
         {/* Manual Member Code / Phone Fallback */}
         <form onSubmit={handleManualSubmit} className="mt-5 flex gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5563]" />
             <input
               type="text"
               value={manualQuery}
               onChange={(e) => setManualQuery(e.target.value)}
               placeholder="Enter Member Code (e.g. Q7K2ZD), Phone, or Pass ID..."
-              className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-4 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+              className="w-full rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] py-3 pl-10 pr-4 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
           <button
             type="submit"
             disabled={isLoadingPass}
-            className="inline-flex items-center justify-center rounded-2xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-2xl bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
           >
             {isLoadingPass ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -373,13 +373,13 @@ export function StaffScannerClient({
       </div>
 
       {errorMsg && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-sm text-[#DC2626]">
           {errorMsg}
         </div>
       )}
 
       {actionSuccess && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#059669]/20 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#059669]">
           <Sparkles className="h-4 w-4 shrink-0" />
           <span>{actionSuccess}</span>
         </div>
@@ -387,24 +387,24 @@ export function StaffScannerClient({
 
       {/* Active Scanned Pass Terminal */}
       {activeRecord && (
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold tracking-tight text-zinc-950">
+                <h2 className="text-xl font-bold tracking-tight text-[#111827]">
                   {activeRecord.pass.customer_name}
                 </h2>
-                <span className="rounded-lg bg-zinc-100 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-700">
+                <span className="rounded-lg bg-[#F0FDFA] px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E]">
                   {getMemberCode(activeRecord.pass.id)}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-[#4B5563]">
                 {activeRecord.pass.customer_phone} · Reward:{" "}
-                <span className="font-semibold text-zinc-800">
+                <span className="font-semibold text-[#111827]">
                   {activeRecord.program.reward_title}
                 </span>
                 {(activeRecord.redeemedCount ?? 0) > 0 && (
-                  <span className="ml-2 inline-flex rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  <span className="ml-2 inline-flex rounded-full bg-[#0F766E] px-2 py-0.5 text-[11px] font-semibold text-white">
                     {activeRecord.redeemedCount} redeemed (
                     {(activeRecord.redeemedCount ?? 0) *
                       activeRecord.program.stamps_required}{" "}
@@ -415,10 +415,10 @@ export function StaffScannerClient({
             </div>
 
             <div className="text-right">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                 Current stamps
               </p>
-              <p className="font-mono text-3xl font-bold text-zinc-950">
+              <p className="font-mono text-3xl font-bold text-[#111827]">
                 {activeRecord.pass.current_stamps} /{" "}
                 {activeRecord.program.stamps_required}
               </p>
@@ -426,7 +426,7 @@ export function StaffScannerClient({
           </div>
 
           {/* Visual Stamp Circles */}
-          <div className="mt-5 flex flex-wrap gap-2.5 rounded-2xl bg-zinc-50 p-4">
+          <div className="mt-5 flex flex-wrap gap-2.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
             {Array.from({
               length: activeRecord.program.stamps_required,
             }).map((_, idx) => {
@@ -436,8 +436,8 @@ export function StaffScannerClient({
                   key={idx}
                   className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-all ${
                     filled
-                      ? "bg-zinc-950 text-white shadow-xs"
-                      : "border border-dashed border-zinc-300 bg-white text-zinc-400"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "border border-dashed border-[#E5E7EB] bg-[#FFFFFF] text-[#4B5563]"
                   }`}
                 >
                   {filled ? <Check className="h-4 w-4 stroke-[2.75]" /> : idx + 1}
@@ -447,9 +447,9 @@ export function StaffScannerClient({
           </div>
 
           {cooldownWarning && (
-            <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-              <div className="flex items-start gap-2.5 text-sm font-semibold text-amber-950">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="mt-5 rounded-2xl border border-[#D97706]/30 bg-amber-50 p-4">
+              <div className="flex items-start gap-2.5 text-sm font-semibold text-[#111827]">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
                 <span>{cooldownWarning}</span>
               </div>
               {role !== "staff" ? (
@@ -457,13 +457,13 @@ export function StaffScannerClient({
                   type="button"
                   disabled={isMutating}
                   onClick={() => void handleAddStamp(true)}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D97706] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60 sm:w-auto"
                 >
                   {isMutating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Stamp Anyway (Owner Override)
                 </button>
               ) : (
-                <p className="mt-2 text-xs font-semibold text-amber-800">
+                <p className="mt-2 text-xs font-semibold text-[#D97706]">
                   Staff accounts cannot override cooldowns. Ask a Manager or
                   Owner.
                 </p>
@@ -477,7 +477,7 @@ export function StaffScannerClient({
               type="button"
               disabled={isMutating}
               onClick={() => void handleAddStamp(false)}
-              className="inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-6 py-4 text-base font-bold text-white shadow-sm transition-all hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-6 py-4 text-base font-bold text-white shadow-sm transition-all hover:bg-[#115E59] active:scale-[0.98] disabled:opacity-60"
             >
               {isMutating ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -495,8 +495,8 @@ export function StaffScannerClient({
               onClick={() => void handleRedeemReward()}
               className={`inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold transition-all active:scale-[0.98] ${
                 canRedeem
-                  ? "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
-                  : "cursor-not-allowed border border-zinc-200 bg-zinc-100 text-zinc-400"
+                  ? "bg-[#059669] text-white shadow-sm hover:bg-emerald-700"
+                  : "cursor-not-allowed border border-[#E5E7EB] bg-[#F8F9FA] text-[#9CA3AF]"
               }`}
             >
               <Gift className="h-5 w-5" />

@@ -35,9 +35,9 @@ export default async function ReviewGatePage({
 
   if (!isSupabaseConfigured()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8">
-          <h1 className="text-xl font-bold text-zinc-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Supabase not configured
           </h1>
         </div>
@@ -51,9 +51,9 @@ export default async function ReviewGatePage({
 
   if (!dbClient) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8">
-          <h1 className="text-xl font-bold text-zinc-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Review page unavailable
           </h1>
         </div>
@@ -69,15 +69,15 @@ export default async function ReviewGatePage({
 
   if (!programRow || !programRow.merchants) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-zinc-200 bg-white p-8 shadow-xs">
-          <h1 className="text-xl font-bold text-zinc-950">Shop not found</h1>
-          <p className="mt-2 text-sm text-zinc-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-xs">
+          <h1 className="text-xl font-bold text-[#111827]">Shop not found</h1>
+          <p className="mt-2 text-sm text-[#4B5563]">
             This review link may be outdated.
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-5 inline-flex rounded-full bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59]"
           >
             Go home
           </Link>

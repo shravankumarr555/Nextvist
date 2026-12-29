@@ -53,14 +53,14 @@ const TERMS_SECTIONS: LegalSection[] = [
         and plan limits are clearly published on our{" "}
         <Link
           href="/pricing"
-          className="font-semibold text-[#1C1917] underline underline-offset-4"
+          className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
         >
           Pricing page
         </Link>
         . Cancellations and refunds are governed by our{" "}
         <Link
           href="/refund-policy"
-          className="font-semibold text-[#1C1917] underline underline-offset-4"
+          className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
         >
           Refund &amp; Cancellation Policy
         </Link>

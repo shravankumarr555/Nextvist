@@ -21,8 +21,8 @@ export default async function SetPasswordPage({
   const authState = await resolvePasswordPageAuthState(params);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#E6E3DD] text-[#18181B]">
-      <Navbar variant="warm" />
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#111827]">
+      <Navbar variant="light" />
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
         <ResetPasswordClient
           supabaseConfigured={authState.supabaseConfigured}

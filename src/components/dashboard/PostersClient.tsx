@@ -261,12 +261,12 @@ export function PostersClient({
         <div>
           <Link
             href="/dashboard/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#0F766E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Shop Hub
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F8F7FA]">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111827]">
             Posters &amp; Stories
           </h1>
         </div>
@@ -283,13 +283,13 @@ export function PostersClient({
 
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Controls */}
-        <div className="no-print space-y-5 rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs lg:col-span-5">
+        <div className="no-print space-y-5 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs lg:col-span-5">
           {/* Format Selector Pills */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               Format
             </label>
-            <div className="mt-2 inline-flex rounded-full border border-zinc-200 bg-zinc-100 p-1">
+            <div className="mt-2 inline-flex rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1">
               {(["A4", "A5", "Table tent"] as const).map((item) => (
                 <button
                   key={item}
@@ -297,8 +297,8 @@ export function PostersClient({
                   onClick={() => setFormat(item)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     format === item
-                      ? "bg-white text-zinc-950 shadow-xs"
-                      : "text-zinc-500 hover:text-zinc-900"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   {item}
@@ -309,10 +309,10 @@ export function PostersClient({
 
           {/* Style Selector Pills */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               Style
             </label>
-            <div className="mt-2 inline-flex rounded-full border border-zinc-200 bg-zinc-100 p-1">
+            <div className="mt-2 inline-flex rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1">
               {(["Your card", "Paper", "Bold"] as const).map((item) => (
                 <button
                   key={item}
@@ -320,8 +320,8 @@ export function PostersClient({
                   onClick={() => setStyleMode(item)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     styleMode === item
-                      ? "bg-white text-zinc-950 shadow-xs"
-                      : "text-zinc-500 hover:text-zinc-900"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   {item}
@@ -334,7 +334,7 @@ export function PostersClient({
           <div>
             <label
               htmlFor="poster-headline"
-              className="block text-xs font-semibold uppercase tracking-wider text-zinc-500"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]"
             >
               Headline
             </label>
@@ -343,7 +343,7 @@ export function PostersClient({
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm font-medium outline-none focus:border-zinc-950 focus:bg-white"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
@@ -351,7 +351,7 @@ export function PostersClient({
           <div>
             <label
               htmlFor="poster-subtext"
-              className="block text-xs font-semibold uppercase tracking-wider text-zinc-500"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]"
             >
               Line under it
             </label>
@@ -360,14 +360,14 @@ export function PostersClient({
               rows={2}
               value={subtext}
               onChange={(e) => setSubtext(e.target.value)}
-              className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#115E59]"
           >
             <Printer className="h-4 w-4" />
             Print or save as PDF ({format})
@@ -439,17 +439,17 @@ export function PostersClient({
       </div>
 
       {/* Instagram Story Section */}
-      <div className="no-print rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xs">
+      <div className="no-print rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-zinc-950">
+              <h2 className="text-base font-bold text-[#111827]">
                 Instagram Story
               </h2>
-              <p className="mt-0.5 text-sm text-zinc-600">
+              <p className="mt-0.5 text-sm text-[#4B5563]">
                 Post it with a link sticker, so followers can join in one tap.
               </p>
             </div>
@@ -460,7 +460,7 @@ export function PostersClient({
               type="button"
               disabled={downloadingStory}
               onClick={() => void handleDownloadStoryPng()}
-              className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
             >
               {downloadingStory ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -473,11 +473,11 @@ export function PostersClient({
             <button
               type="button"
               onClick={() => void handleCopyStoryLink()}
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-5 py-2.5 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
             >
               {copiedStory ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-[#059669]" />
                   Copied story link
                 </>
               ) : (

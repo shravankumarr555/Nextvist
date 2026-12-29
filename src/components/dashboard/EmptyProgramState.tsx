@@ -3,14 +3,14 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 export function EmptyProgramState({ userEmail }: { userEmail: string }) {
   return (
-    <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-8 text-center shadow-xl">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6B587C] text-[#F3BF4C]">
+    <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center shadow-sm">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
         <Sparkles className="h-5 w-5" />
       </div>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#F8F7FA]">
+      <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#111827]">
         Create your first loyalty card
       </h1>
-      <p className="mt-2 text-sm text-[#C5BCD0]">
+      <p className="mt-2 text-sm text-[#4B5563]">
         Signed in as {userEmail || "merchant"}. Launch your stamp card in two
         minutes to unlock your dashboard and counter QR code.
       </p>

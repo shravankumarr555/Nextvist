@@ -220,31 +220,31 @@ export function CardCustomizer({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-medium text-slate-200 backdrop-blur-xl transition-colors hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
         >
           <ArrowLeft className="h-4 w-4" />
           All card styles
         </button>
 
-        <div className="text-xs font-medium text-cyan-200/80">
+        <div className="text-xs font-semibold text-[#0F766E]">
           Step 2 of 2 · Customize your Stamps Card
         </div>
       </div>
 
       {errorMsg && !showAuthModal && (
-        <div className="rounded-2xl border border-red-400/35 bg-red-500/15 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-sm text-[#DC2626]">
           {errorMsg}
         </div>
       )}
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Left: Frosted Glass Controls */}
-        <div className="space-y-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl lg:col-span-7 sm:p-8">
+        {/* Left: Controls Card */}
+        <div className="space-y-6 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs lg:col-span-7 sm:p-8">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white">
+            <h2 className="text-xl font-bold tracking-tight text-[#111827]">
               Card details
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[#4B5563]">
               Every edit updates your interactive 3D Apple &amp; Google Wallet pass live.
             </p>
           </div>
@@ -253,7 +253,7 @@ export function CardCustomizer({
           <div>
             <label
               htmlFor="shop-name"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]"
             >
               Shop name
             </label>
@@ -264,18 +264,18 @@ export function CardCustomizer({
               onChange={(e) => setShopName(e.target.value)}
               placeholder="e.g. NextVisit"
               maxLength={48}
-              className="mt-2 w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm font-medium text-white placeholder:text-slate-500 outline-none transition-all focus:border-cyan-400 focus:bg-white/[0.08]"
+              className="mt-2 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
           {/* Logo Upload */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               Shop logo (optional)
             </label>
             <div className="mt-2 flex flex-wrap items-center gap-4">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-white/25 bg-white/[0.04] px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-400/60 hover:bg-white/[0.08]">
-                <Upload className="h-4 w-4 text-cyan-300" />
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-[#E5E7EB] bg-[#F8F9FA] px-4 py-3 text-sm font-medium text-[#111827] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA]">
+                <Upload className="h-4 w-4 text-[#0F766E]" />
                 <span>{logoFile ? logoFile.name : "Upload PNG or JPG"}</span>
                 <input
                   type="file"
@@ -289,21 +289,21 @@ export function CardCustomizer({
                 <button
                   type="button"
                   onClick={clearLogo}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]"
                 >
                   <X className="h-3.5 w-3.5" />
                   Remove
                 </button>
               )}
             </div>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-[#4B5563]">
               Uploaded securely to Supabase Storage (`shop-logos`).
             </p>
           </div>
 
           {/* Brand Background Color */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               Brand background color
             </label>
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
@@ -318,8 +318,8 @@ export function CardCustomizer({
                     title={preset.name}
                     className={`flex h-9 w-9 items-center justify-center rounded-full border transition-transform hover:scale-105 ${
                       active
-                        ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-[#06080F] border-white/40"
-                        : "border-white/20"
+                        ? "ring-2 ring-[#0F766E] ring-offset-2 ring-offset-[#FFFFFF] border-[#E5E7EB]"
+                        : "border-[#E5E7EB]"
                     }`}
                     style={{ backgroundColor: preset.hex }}
                   >
@@ -327,7 +327,7 @@ export function CardCustomizer({
                       <Check
                         className={`h-4 w-4 ${
                           preset.hex === "#F5F0E6" || preset.hex === "#E0F2FE"
-                            ? "text-zinc-900"
+                            ? "text-[#111827]"
                             : "text-white"
                         }`}
                       />
@@ -336,7 +336,7 @@ export function CardCustomizer({
                 );
               })}
 
-              <label className="ml-1 flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 font-mono text-xs font-medium text-slate-200">
+              <label className="ml-1 flex cursor-pointer items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-1.5 font-mono text-xs font-medium text-[#111827]">
                 <input
                   type="color"
                   value={normalizeHex(brandColor)}
@@ -350,10 +350,10 @@ export function CardCustomizer({
 
           {/* Text Color Mode */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
               Text color preview
             </label>
-            <div className="mt-2 inline-flex rounded-full border border-white/15 bg-white/[0.04] p-1">
+            <div className="mt-2 inline-flex rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1">
               {(
                 [
                   { id: "auto", label: "Auto contrast" },
@@ -367,8 +367,8 @@ export function CardCustomizer({
                   onClick={() => setTextColorMode(option.id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     textColorMode === option.id
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   {option.label}
@@ -380,10 +380,10 @@ export function CardCustomizer({
           {/* Stamps Required */}
           <div>
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                 Stamps required for reward
               </label>
-              <span className="font-mono text-sm font-bold text-cyan-300">
+              <span className="font-mono text-sm font-bold text-[#0F766E]">
                 {stampsRequired} stamps
               </span>
             </div>
@@ -399,8 +399,8 @@ export function CardCustomizer({
                   }}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                     stampsRequired === count
-                      ? "bg-white text-slate-950"
-                      : "border border-white/15 bg-white/[0.04] text-slate-300 hover:bg-white/10"
+                      ? "bg-[#0F766E] text-white"
+                      : "border border-[#E5E7EB] bg-[#F8F9FA] text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   }`}
                 >
                   {count}
@@ -416,7 +416,7 @@ export function CardCustomizer({
                   setStampsRequired(val);
                   if (previewStamps > val) setPreviewStamps(val);
                 }}
-                className="w-20 rounded-full border border-white/15 bg-white/[0.05] px-3 py-2 text-center font-mono text-sm font-semibold text-white outline-none focus:border-cyan-400"
+                className="w-20 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-center font-mono text-sm font-semibold text-[#111827] outline-none focus:border-[#0F766E]"
                 aria-label="Custom stamps count"
               />
             </div>
@@ -426,7 +426,7 @@ export function CardCustomizer({
           <div>
             <label
               htmlFor="reward-title"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]"
             >
               Reward title
             </label>
@@ -437,7 +437,7 @@ export function CardCustomizer({
               onChange={(e) => setRewardTitle(e.target.value)}
               placeholder="e.g. Free Coffee"
               maxLength={60}
-              className="mt-2 w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm font-medium text-white placeholder:text-slate-500 outline-none transition-all focus:border-cyan-400 focus:bg-white/[0.08]"
+              className="mt-2 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
@@ -446,7 +446,7 @@ export function CardCustomizer({
               type="button"
               onClick={handleLaunchClick}
               disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 px-6 py-4 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(6,182,212,0.4)] transition-all hover:brightness-110 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-6 py-4 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#115E59] disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>
@@ -462,7 +462,7 @@ export function CardCustomizer({
             </button>
 
             {!isLoggedIn && (
-              <p className="text-center text-xs text-slate-400">
+              <p className="text-center text-xs text-[#4B5563]">
                 Creates your live card &amp; QR code immediately—no email
                 confirmation required.{" "}
                 <button
@@ -471,7 +471,7 @@ export function CardCustomizer({
                     setAuthMode("login");
                     setShowAuthModal(true);
                   }}
-                  className="font-semibold text-cyan-300 underline hover:text-white"
+                  className="font-semibold text-[#0F766E] underline hover:text-[#115E59]"
                 >
                   Log in to an existing account
                 </button>
@@ -480,23 +480,23 @@ export function CardCustomizer({
           </div>
         </div>
 
-        {/* Right: Sticky Live 3D Holographic Pass Preview */}
+        {/* Right: Sticky Live 3D Pass Preview */}
         <div className="lg:col-span-5 lg:sticky lg:top-24">
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-200">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
                 <Smartphone className="h-3.5 w-3.5" />
                 Live 3D pass preview
               </span>
 
-              <div className="inline-flex rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-xs">
+              <div className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setWalletPlatform("apple")}
                   className={`rounded-full px-3 py-1 font-semibold transition-all ${
                     walletPlatform === "apple"
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   Apple
@@ -506,8 +506,8 @@ export function CardCustomizer({
                   onClick={() => setWalletPlatform("google")}
                   className={`rounded-full px-3 py-1 font-semibold transition-all ${
                     walletPlatform === "google"
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   Google
@@ -529,8 +529,8 @@ export function CardCustomizer({
               theme="custom"
             />
 
-            <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs">
-              <span className="font-medium text-slate-300">Preview state:</span>
+            <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs">
+              <span className="font-medium text-[#4B5563]">Preview state:</span>
               <div className="flex items-center gap-1.5">
                 {[0, Math.min(3, stampsRequired), stampsRequired].map((num, idx) => (
                   <button
@@ -539,8 +539,8 @@ export function CardCustomizer({
                     onClick={() => setPreviewStamps(num)}
                     className={`rounded-full px-2.5 py-1 font-mono font-semibold transition-colors ${
                       previewStamps === num
-                        ? "bg-white text-slate-950"
-                        : "bg-white/[0.06] text-slate-300 ring-1 ring-white/15 hover:bg-white/15"
+                        ? "bg-[#0F766E] text-white"
+                        : "bg-[#FFFFFF] text-[#4B5563] ring-1 ring-[#E5E7EB] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                     }`}
                   >
                     {num}/{stampsRequired}
@@ -554,29 +554,29 @@ export function CardCustomizer({
 
       {/* Auth Modal for Existing Accounts */}
       {showAuthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-slate-950 p-6 text-white shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-[#111827] shadow-2xl sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-bold tracking-tight">
+                <h3 className="text-xl font-bold tracking-tight text-[#111827]">
                   {authMode === "signup"
                     ? "Save & launch your card"
                     : "Log in to launch"}
                 </h3>
-                <p className="mt-1 text-sm text-slate-400">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Attach this card to your NextVisit account.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAuthModal(false)}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="rounded-full p-1.5 text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 rounded-full bg-white/[0.06] p-1 text-xs font-semibold">
+            <div className="mt-5 grid grid-cols-2 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
@@ -585,8 +585,8 @@ export function CardCustomizer({
                 }}
                 className={`rounded-full py-2 transition-all ${
                   authMode === "signup"
-                    ? "bg-white text-slate-950 shadow-xs"
-                    : "text-slate-400"
+                    ? "bg-[#0F766E] text-white shadow-xs"
+                    : "text-[#4B5563]"
                 }`}
               >
                 Create account
@@ -599,8 +599,8 @@ export function CardCustomizer({
                 }}
                 className={`rounded-full py-2 transition-all ${
                   authMode === "login"
-                    ? "bg-white text-slate-950 shadow-xs"
-                    : "text-slate-400"
+                    ? "bg-[#0F766E] text-white shadow-xs"
+                    : "text-[#4B5563]"
                 }`}
               >
                 Log in
@@ -608,20 +608,20 @@ export function CardCustomizer({
             </div>
 
             {errorMsg && (
-              <div className="mt-4 rounded-2xl border border-red-400/30 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200">
+              <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]">
                 {errorMsg}
               </div>
             )}
 
             {noticeMsg && (
-              <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+              <div className="mt-4 rounded-2xl border border-[#059669]/20 bg-emerald-50 px-3.5 py-2.5 text-xs text-[#059669]">
                 {noticeMsg}
               </div>
             )}
 
             <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Email
                 </label>
                 <input
@@ -630,12 +630,12 @@ export function CardCustomizer({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@yourshop.com"
-                  className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm text-white outline-none focus:border-cyan-400 focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Password
                 </label>
                 <input
@@ -645,14 +645,14 @@ export function CardCustomizer({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm text-white outline-none focus:border-cyan-400 focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 px-5 py-3.5 text-sm font-bold text-slate-950 transition-all hover:brightness-110 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-bold text-white transition-all hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>

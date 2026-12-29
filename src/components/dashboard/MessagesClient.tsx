@@ -104,7 +104,7 @@ export function MessagesClient({
   const [deliveryWarning, setDeliveryWarning] = useState<string | null>(null);
 
   const storageKey = `nextvisit_messages_${program.id}`;
-  const brandBg = normalizeHex(merchant.brand_color, "#18181B");
+  const brandBg = normalizeHex(merchant.brand_color, "#0F766E");
   const brandFg = getContrastTextColor(brandBg);
 
   const cachedMessagesRaw = useSyncExternalStore(
@@ -296,35 +296,35 @@ export function MessagesClient({
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white shadow-lg">
+          <Check className="h-3.5 w-3.5 text-[#059669]" />
           {toast}
         </div>
       )}
 
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#6B587C]/35 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F3BF4C]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F766E]/20 bg-[#F0FDFA] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
           <Bell className="h-3 w-3" />
           Lock Screen Messages
         </span>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F8F7FA]">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#111827]">
           Say it on their lock screen
         </h1>
-        <p className="mt-1 text-sm text-[#C5BCD0]">
+        <p className="mt-1 text-sm text-[#4B5563]">
           Reach Apple Wallet &amp; Google Wallet holders without SMS fees or an
           app download.
         </p>
       </div>
 
       {mockWalletMode && !googleWalletDirectConfigured && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[#D97706]/30 bg-amber-50 p-4 text-xs text-[#111827]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
           <div>
             <p className="font-bold">
               MOCK_WALLET_MODE is currently enabled — live phone lock-screen
               pushes are paused
             </p>
-            <p className="mt-1 leading-relaxed text-amber-900">
+            <p className="mt-1 leading-relaxed text-[#4B5563]">
               Set <code>MOCK_WALLET_MODE=false</code> (with your{" "}
               <code>WALLET_API_KEY</code>) or configure{" "}
               <code>GOOGLE_WALLET_ISSUER_ID</code> + service account credentials
@@ -338,8 +338,8 @@ export function MessagesClient({
       )}
 
       {deliveryWarning && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-xs text-red-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[#DC2626]/25 bg-red-50 p-4 text-xs text-[#DC2626]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
           <div>
             <p className="font-bold">Wallet API Delivery Error</p>
             <p className="mt-1 break-words font-mono text-[11px]">
@@ -351,12 +351,12 @@ export function MessagesClient({
 
       {/* Section 1: Broadcast Composer + Live Lock-Screen Preview */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6 lg:col-span-7">
+        <div className="space-y-4 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6 lg:col-span-7">
           {/* Audience Segment Tabs */}
           {locations.length > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-white/75 px-3.5 py-2.5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700">
-                <MapPin className="h-3.5 w-3.5 text-[#6B587C]" />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#111827]">
+                <MapPin className="h-3.5 w-3.5 text-[#0F766E]" />
                 Branch target
               </span>
               <select
@@ -375,7 +375,7 @@ export function MessagesClient({
                     router.refresh();
                   });
                 }}
-                className="rounded-xl border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 outline-none"
+                className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#111827] outline-none"
               >
                 <option value="">All Locations</option>
                 {locations.map((loc) => (
@@ -388,7 +388,7 @@ export function MessagesClient({
           )}
 
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
               Who should see it
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -412,8 +412,8 @@ export function MessagesClient({
                   onClick={() => setSegment(tab.key)}
                   className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                     segment === tab.key
-                      ? "bg-zinc-950 text-white"
-                      : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                      ? "bg-[#0F766E] text-white"
+                      : "border border-[#E5E7EB] bg-[#F8F9FA] text-[#4B5563] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   }`}
                 >
                   {tab.label}
@@ -430,7 +430,7 @@ export function MessagesClient({
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Write something worth a visit"
               maxLength={180}
-              className="w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-4 text-sm text-zinc-950 outline-none transition-colors placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white"
+              className="w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4 text-sm text-[#111827] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#0F766E] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#0F766E]/15"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
@@ -439,13 +439,13 @@ export function MessagesClient({
                     key={chip.label}
                     type="button"
                     onClick={() => setMessage(chip.text)}
-                    className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50"
+                    className="rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   >
                     + {chip.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-[#4B5563]">
                 {message.length}/180
               </span>
             </div>
@@ -458,8 +458,8 @@ export function MessagesClient({
               onClick={() => setAddOffer((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 addOffer
-                  ? "bg-emerald-600 text-white"
-                  : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "bg-[#059669] text-white"
+                  : "border border-[#E5E7EB] bg-[#F8F9FA] text-[#4B5563] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
               }`}
             >
               <Gift className="h-3.5 w-3.5" />
@@ -471,8 +471,8 @@ export function MessagesClient({
               onClick={() => setShowSchedule((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 showSchedule
-                  ? "bg-zinc-900 text-white"
-                  : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "bg-[#0F766E] text-white"
+                  : "border border-[#E5E7EB] bg-[#F8F9FA] text-[#4B5563] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
               }`}
             >
               <CalendarClock className="h-3.5 w-3.5" />
@@ -483,7 +483,7 @@ export function MessagesClient({
               type="button"
               disabled={isSending}
               onClick={() => void handleCampaignAction("draft")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:bg-[#F0FDFA] hover:text-[#0F766E] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               Save it
@@ -491,19 +491,19 @@ export function MessagesClient({
           </div>
 
           {showSchedule && (
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3">
-              <Clock className="h-4 w-4 text-zinc-500" />
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3">
+              <Clock className="h-4 w-4 text-[#4B5563]" />
               <input
                 type="datetime-local"
                 value={scheduledFor}
                 onChange={(e) => setScheduledFor(e.target.value)}
-                className="flex-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 outline-none"
+                className="flex-1 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#111827] outline-none"
               />
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => void handleCampaignAction("scheduled")}
-                className="rounded-full bg-zinc-950 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                className="rounded-full bg-[#0F766E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59] disabled:opacity-50"
               >
                 Schedule
               </button>
@@ -511,7 +511,7 @@ export function MessagesClient({
           )}
 
           {errorMsg && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+            <div className="rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-2.5 text-xs text-[#DC2626]">
               {errorMsg}
             </div>
           )}
@@ -520,7 +520,7 @@ export function MessagesClient({
             type="button"
             disabled={isSending}
             onClick={() => void handleCampaignAction("sent")}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#115E59] disabled:opacity-60"
           >
             {isSending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -533,21 +533,21 @@ export function MessagesClient({
         </div>
 
         {/* Live Lock-Screen Preview Card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#F3BF4C]/25 bg-gradient-to-br from-[#6B587C] via-[#564566] to-[#2C2830] p-5 text-[#F8F7FA] shadow-xl lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#0F766E]/25 bg-gradient-to-br from-[#0F766E] via-[#115E59] to-[#134E4A] p-5 text-white shadow-lg lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-medium text-white/75">
               <span>Live lock-screen preview</span>
               <span>iPhone &amp; Android</span>
             </div>
 
             <div className="mt-5 text-center">
-              <p className="text-4xl font-semibold tracking-tight text-white/95">
+              <p className="text-4xl font-semibold tracking-tight text-white">
                 9:41
               </p>
-              <p className="mt-0.5 text-xs text-zinc-400">Monday, Today</p>
+              <p className="mt-0.5 text-xs text-white/75">Monday, Today</p>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-white/15 bg-white/12 p-4 backdrop-blur-xl">
+            <div className="mt-6 rounded-3xl border border-white/20 bg-white/15 p-4 backdrop-blur-xl">
               <div className="flex items-start gap-3">
                 {merchant.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -570,14 +570,14 @@ export function MessagesClient({
                     <p className="truncate text-xs font-bold text-white">
                       {merchant.shop_name}
                     </p>
-                    <span className="text-[11px] text-white/60">now</span>
+                    <span className="text-[11px] text-white/70">now</span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-white/90">
                     {message.trim() ||
                       "Write something worth a visit — it appears right here on their lock screen."}
                   </p>
                   {addOffer && (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold text-white">
                       <Sparkles className="h-2.5 w-2.5" />
                       +1 bonus stamp included
                     </span>
@@ -587,7 +587,7 @@ export function MessagesClient({
             </div>
           </div>
 
-          <p className="mt-5 text-center text-[11px] text-zinc-400">
+          <p className="mt-5 text-center text-[11px] text-white/75">
             Delivered straight to Wallet passes — no app install needed.
           </p>
         </div>
@@ -597,32 +597,32 @@ export function MessagesClient({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-zinc-950">
+            <h2 className="text-lg font-bold tracking-tight text-[#111827]">
               Autopilot
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[#4B5563]">
               Automatic lock-screen nudges that bring customers back on their
               own.
             </p>
           </div>
           {isSavingSettings && (
-            <span className="text-xs font-medium text-zinc-500">Saving…</span>
+            <span className="text-xs font-medium text-[#0F766E]">Saving…</span>
           )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Trigger 1: When someone slips away */}
-          <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#D97706]">
                   <UserX className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-950">
+                  <h3 className="text-sm font-bold text-[#111827]">
                     When someone slips away
                   </h3>
-                  <p className="mt-0.5 text-xs text-zinc-500">
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
                     Once, when they are late for a visit.
                   </p>
                 </div>
@@ -639,8 +639,8 @@ export function MessagesClient({
                 }
                 className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                   settings.slippingAwayEnabled
-                    ? "bg-emerald-600"
-                    : "bg-zinc-200"
+                    ? "bg-[#0F766E]"
+                    : "bg-[#E5E7EB]"
                 }`}
               >
                 <span
@@ -661,22 +661,22 @@ export function MessagesClient({
                 }))
               }
               onBlur={() => void saveAutopilotSettings(settings)}
-              className="mt-4 w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3 text-xs text-zinc-900 outline-none focus:border-zinc-950 focus:bg-white"
+              className="mt-4 w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-xs text-[#111827] outline-none focus:border-[#0F766E] focus:bg-[#FFFFFF]"
             />
           </div>
 
           {/* Trigger 2: On their birthday */}
-          <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pink-50 text-pink-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
                   <Cake className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-950">
+                  <h3 className="text-sm font-bold text-[#111827]">
                     On their birthday
                   </h3>
-                  <p className="mt-0.5 text-xs text-zinc-500">
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
                     Happy birthday, with a bonus stamp.
                   </p>
                 </div>
@@ -692,7 +692,7 @@ export function MessagesClient({
                   })
                 }
                 className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                  settings.birthdayEnabled ? "bg-emerald-600" : "bg-zinc-200"
+                  settings.birthdayEnabled ? "bg-[#0F766E]" : "bg-[#E5E7EB]"
                 }`}
               >
                 <span
@@ -710,13 +710,13 @@ export function MessagesClient({
                 setSettings((s) => ({ ...s, birthdayMessage: e.target.value }))
               }
               onBlur={() => void saveAutopilotSettings(settings)}
-              className="mt-4 w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3 text-xs text-zinc-900 outline-none focus:border-zinc-950 focus:bg-white"
+              className="mt-4 w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 text-xs text-[#111827] outline-none focus:border-[#0F766E] focus:bg-[#FFFFFF]"
             />
 
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#F7F6F2] px-3.5 py-2">
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2">
               <label
                 htmlFor="birthday-bonus"
-                className="text-xs font-semibold text-zinc-700"
+                className="text-xs font-semibold text-[#111827]"
               >
                 Bonus stamps
               </label>
@@ -736,7 +736,7 @@ export function MessagesClient({
                     birthdayBonusStamps: val,
                   });
                 }}
-                className="w-16 rounded-xl border border-zinc-200 bg-white px-2.5 py-1 text-center text-xs font-bold text-zinc-950 outline-none"
+                className="w-16 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1 text-center text-xs font-bold text-[#111827] outline-none"
               />
             </div>
           </div>
@@ -744,14 +744,14 @@ export function MessagesClient({
       </div>
 
       {/* Section 3: Quiet Hours & Cap ("Never too much") */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
             <Moon className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-zinc-950">Never too much</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <h2 className="text-base font-bold text-[#111827]">Never too much</h2>
+            <p className="mt-0.5 text-xs text-[#4B5563]">
               Nothing goes out in quiet hours, only news about their own card,
               such as a reward.
             </p>
@@ -760,7 +760,7 @@ export function MessagesClient({
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
               Quiet from
             </label>
             <select
@@ -771,7 +771,7 @@ export function MessagesClient({
                   quietFrom: e.target.value,
                 })
               }
-              className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-zinc-950 outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E]"
             >
               {QUIET_HOURS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -782,7 +782,7 @@ export function MessagesClient({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
               Until
             </label>
             <select
@@ -793,7 +793,7 @@ export function MessagesClient({
                   quietUntil: e.target.value,
                 })
               }
-              className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-zinc-950 outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E]"
             >
               {QUIET_UNTIL_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -804,7 +804,7 @@ export function MessagesClient({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
               Most messages a week, per person
             </label>
             <select
@@ -816,7 +816,7 @@ export function MessagesClient({
                     .value as MessagingSettings["weeklyLimit"],
                 })
               }
-              className="mt-1.5 w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-zinc-950 outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#111827] outline-none focus:border-[#0F766E]"
             >
               <option value="one">One, the best</option>
               <option value="two">Two</option>
@@ -828,11 +828,11 @@ export function MessagesClient({
 
       {/* Campaign Log / Saved Drafts */}
       {cachedCampaignsFallback.length > 0 && (
-        <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:p-6">
-          <h3 className="text-sm font-bold text-zinc-950">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
+          <h3 className="text-sm font-bold text-[#111827]">
             Recent campaigns &amp; drafts
           </h3>
-          <div className="mt-3 divide-y divide-zinc-100">
+          <div className="mt-3 divide-y divide-[#E5E7EB]">
             {cachedCampaignsFallback.slice(0, 6).map((c) => (
               <div
                 key={c.id}
@@ -843,24 +843,24 @@ export function MessagesClient({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                         c.status === "sent"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-emerald-50 text-[#059669]"
                           : c.status === "scheduled"
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-zinc-100 text-zinc-600"
+                          ? "bg-amber-50 text-[#D97706]"
+                          : "bg-[#F8F9FA] text-[#4B5563]"
                       }`}
                     >
                       {c.status}
                     </span>
-                    <span className="text-zinc-500">
+                    <span className="text-[#4B5563]">
                       {c.segment.replace("_", " ")} ({c.recipientCount})
                     </span>
                     {c.bonusStampAdded && (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      <span className="rounded-full bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E]">
                         +1 bonus stamp
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-zinc-800">{c.message}</p>
+                  <p className="mt-1 text-[#111827]">{c.message}</p>
                 </div>
 
                 {c.status === "draft" && (
@@ -871,7 +871,7 @@ export function MessagesClient({
                       setSegment(c.segment);
                       setAddOffer(c.bonusStampAdded);
                     }}
-                    className="shrink-0 rounded-full border border-zinc-200 px-3 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100"
+                    className="shrink-0 rounded-full border border-[#E5E7EB] px-3 py-1 text-[11px] font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   >
                     Load
                   </button>

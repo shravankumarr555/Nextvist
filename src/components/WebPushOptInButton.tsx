@@ -193,14 +193,14 @@ export function WebPushOptInButton({
   }
 
   return (
-    <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-5 shadow-xl">
+    <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
               isSubscribed
-                ? "bg-[#F3BF4C] text-[#2C2830]"
-                : "bg-[#6B587C]/45 text-[#F3BF4C]"
+                ? "bg-[#059669] text-white"
+                : "bg-[#F0FDFA] text-[#0F766E]"
             }`}
           >
             {isSubscribed ? (
@@ -210,12 +210,12 @@ export function WebPushOptInButton({
             )}
           </span>
           <div>
-            <p className="text-sm font-bold text-[#F8F7FA]">
+            <p className="text-sm font-bold text-[#111827]">
               {isSubscribed
                 ? `Lock-screen alerts active for ${shopName}`
                 : "Enable Lock Screen Alerts"}
             </p>
-            <p className="mt-0.5 text-xs text-[#C5BCD0]">
+            <p className="mt-0.5 text-xs text-[#4B5563]">
               {isSubscribed
                 ? "You will get instant stamp updates and exclusive offers directly on your lock screen."
                 : "Instant stamp receipts and special offers — no app download required."}
@@ -233,7 +233,7 @@ export function WebPushOptInButton({
           }}
           className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-extrabold transition-all ${
             isSubscribed
-              ? "border border-[#F3BF4C]/40 bg-[#F3BF4C]/15 text-[#F3BF4C]"
+              ? "border border-[#059669]/25 bg-emerald-50 text-[#059669]"
               : "btn-3d-gold disabled:opacity-60"
           }`}
         >
@@ -257,21 +257,21 @@ export function WebPushOptInButton({
       </div>
 
       {isIOS && !isStandalone && (
-        <p className="mt-3 flex items-center gap-1.5 rounded-2xl border border-[#6B587C]/50 bg-[#2C2830] px-3.5 py-2 text-[11px] font-semibold text-[#C5BCD0]">
-          <Share className="h-3.5 w-3.5 shrink-0 text-[#F3BF4C]" />
+        <p className="mt-3 flex items-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2 text-[11px] font-semibold text-[#4B5563]">
+          <Share className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
           On iPhone: tap Share → Add to Home Screen, then enable alerts.
         </p>
       )}
 
       {statusMessage && !errorMsg && (
-        <p className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-[#F3BF4C]/35 bg-[#F3BF4C]/12 px-3.5 py-2 text-xs font-bold text-[#F3BF4C]">
+        <p className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-[#059669]/20 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-[#059669]">
           <Check className="h-3.5 w-3.5 shrink-0" />
           {statusMessage}
         </p>
       )}
 
       {errorMsg && (
-        <p className="mt-2.5 rounded-2xl border border-red-400/40 bg-red-950/50 px-3.5 py-2 text-xs font-medium text-red-200">
+        <p className="mt-2.5 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-3.5 py-2 text-xs font-medium text-[#DC2626]">
           {errorMsg}
         </p>
       )}

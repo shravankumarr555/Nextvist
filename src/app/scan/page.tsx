@@ -25,12 +25,12 @@ export default async function ScanPage({
   const supabase = await createSafeClient();
   if (!isSupabaseConfigured() || !supabase) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
-        <Navbar />
+      <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#111827]">
+        <Navbar variant="light" />
         <main className="mx-auto flex max-w-xl flex-1 items-center justify-center px-4 py-12">
-          <div className="rounded-3xl border border-zinc-200 bg-white p-8 text-center">
-            <h1 className="text-xl font-bold">Supabase not configured</h1>
-            <p className="mt-2 text-sm text-zinc-600">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 text-center">
+            <h1 className="text-xl font-bold text-[#111827]">Supabase not configured</h1>
+            <p className="mt-2 text-sm text-[#4B5563]">
               Add your Supabase credentials to `.env.local` to use the Staff Scanner.
             </p>
           </div>
@@ -73,8 +73,8 @@ export default async function ScanPage({
     .maybeSingle<Pick<Merchant, "shop_name">>();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#111827]">
+      <Navbar variant="light" />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <StaffScannerClient
           initialQuery={q}

@@ -77,16 +77,16 @@ export default async function StartPage({
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#E6E3DD] text-[#18181B]">
-      {/* Subtle Tactile Warm Paper Texture */}
+    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#F8F9FA] text-[#111827]">
+      {/* Subtle Tactile Light Texture */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="warm-paper-dots absolute inset-0 opacity-65" />
-        <div className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full bg-[#F4F2ED]/85 blur-[100px]" />
-        <div className="absolute right-0 top-32 h-[360px] w-[360px] rounded-full bg-[#A3E635]/12 blur-[120px]" />
+        <div className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full bg-[#FFFFFF]/85 blur-[100px]" />
+        <div className="absolute right-0 top-32 h-[360px] w-[360px] rounded-full bg-[#0F766E]/10 blur-[120px]" />
       </div>
 
       <Navbar
-        variant="warm"
+        variant="light"
         initialUser={
           initialLoggedIn
             ? {

@@ -173,29 +173,29 @@ export function ReviewsClient({
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white shadow-lg">
+          <Check className="h-3.5 w-3.5 text-[#059669]" />
           {toast}
         </div>
       )}
 
       <Link
         href="/dashboard/shop"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#0F766E]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Shop Hub
       </Link>
 
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3BF4C]/35 bg-[#6B587C]/45 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F3BF4C]">
-          <Star className="h-3 w-3 fill-[#F3BF4C] text-[#F3BF4C]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F766E]/20 bg-[#F0FDFA] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
+          <Star className="h-3 w-3 fill-[#D97706] text-[#D97706]" />
           Smart Google Reviews Gate
         </span>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F8F7FA]">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#111827]">
           Reviews
         </h1>
-        <p className="mt-1 text-sm text-[#C5BCD0]">
+        <p className="mt-1 text-sm text-[#4B5563]">
           4 &amp; 5 stars go straight to Google Reviews. 1–3 stars come privately
           to your inbox first.
         </p>
@@ -204,40 +204,40 @@ export function ReviewsClient({
       {/* Merchant Settings Form */}
       <form
         onSubmit={(e) => void handleSaveForm(e)}
-        className="space-y-5 rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6"
+        className="space-y-5 rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6"
       >
         <div>
           <label
             htmlFor="google-review-url"
-            className="block text-xs font-semibold uppercase tracking-wider text-zinc-600"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]"
           >
             Google Business Review Link or Shop Location
           </label>
           <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5563]" />
               <input
                 id="google-review-url"
                 type="text"
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
                 placeholder="7GWQ+HFR Gagan enterprises, Doddaballapura or https://g.page/r/.../review"
-                className="w-full rounded-2xl border border-zinc-200 bg-[#F7F6F2] py-3 pl-10 pr-4 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                className="w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] py-3 pl-10 pr-4 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
             <button
               type="button"
               onClick={handlePreviewOnMap}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-black/15 bg-white px-4 py-3 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-100"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-3 text-xs font-bold text-[#111827] transition-colors hover:bg-[#F0FDFA] hover:text-[#0F766E]"
             >
               <Search className="h-3.5 w-3.5" />
               Find / Preview on Map
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-500">
+          <p className="mt-1.5 text-xs text-[#4B5563]">
             Tip: Paste your Google Business{" "}
-            <strong className="font-semibold text-zinc-700">Ask for reviews</strong>{" "}
+            <strong className="font-semibold text-[#111827]">Ask for reviews</strong>{" "}
             link or a{" "}
             <code>https://search.google.com/local/writereview?placeid=...</code>{" "}
             link to open the Google star-rating submission box directly. Plain-text
@@ -245,16 +245,16 @@ export function ReviewsClient({
           </p>
 
           {resolvedPreview.googleReviewUrl && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-white/80 px-3 py-2 text-[11px] text-zinc-600">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-[11px] text-[#4B5563]">
               <span className="min-w-0 truncate">
-                <strong className="text-zinc-900">Resolved link:</strong>{" "}
+                <strong className="text-[#111827]">Resolved link:</strong>{" "}
                 <span className="font-mono">{resolvedPreview.googleReviewUrl}</span>
               </span>
               <a
                 href={resolvedPreview.googleReviewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 underline"
+                className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0F766E] underline hover:text-[#115E59]"
               >
                 Test link
                 <ExternalLink className="h-3 w-3" />
@@ -265,10 +265,10 @@ export function ReviewsClient({
 
         {/* Live Interactive Google Maps Embed Preview */}
         {mapEmbedUrl && (
-          <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xs">
-            <div className="flex items-center justify-between border-b border-black/5 bg-[#EFECE6] px-4 py-2 text-[11px] font-semibold text-zinc-700">
+          <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-2xs">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2 text-[11px] font-semibold text-[#111827]">
               <span className="flex items-center gap-1.5 truncate">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
                 Map Preview: {previewQuery}
               </span>
               {resolvedPreview.googleReviewUrl && (
@@ -276,7 +276,7 @@ export function ReviewsClient({
                   href={resolvedPreview.googleReviewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 text-zinc-900 underline"
+                  className="inline-flex shrink-0 items-center gap-1 text-[#0F766E] underline hover:text-[#115E59]"
                 >
                   Open Maps
                   <ExternalLink className="h-3 w-3" />
@@ -294,13 +294,13 @@ export function ReviewsClient({
         )}
 
         {errorMsg && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+          <div className="rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-2.5 text-xs text-[#DC2626]">
             {errorMsg}
           </div>
         )}
 
         {/* Ask after visit # toggle + count */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200/80 bg-[#F7F6F2] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -312,7 +312,7 @@ export function ReviewsClient({
                 })
               }
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                settings.askAfterEnabled ? "bg-emerald-600" : "bg-zinc-300"
+                settings.askAfterEnabled ? "bg-[#0F766E]" : "bg-[#E5E7EB]"
               }`}
             >
               <span
@@ -322,8 +322,8 @@ export function ReviewsClient({
               />
             </button>
             <div>
-              <p className="text-sm font-bold text-zinc-950">Ask after visit #</p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-sm font-bold text-[#111827]">Ask after visit #</p>
+              <p className="text-xs text-[#4B5563]">
                 Opens automatically when a customer completes their card or hits
                 this visit count.
               </p>
@@ -331,7 +331,7 @@ export function ReviewsClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-zinc-500">Visit #</span>
+            <span className="text-xs font-medium text-[#4B5563]">Visit #</span>
             <input
               type="number"
               min={1}
@@ -346,7 +346,7 @@ export function ReviewsClient({
                   ),
                 }))
               }
-              className="w-16 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-center text-sm font-bold text-zinc-950 outline-none"
+              className="w-16 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1.5 text-center text-sm font-bold text-[#111827] outline-none"
             />
           </div>
         </div>
@@ -355,7 +355,7 @@ export function ReviewsClient({
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
           >
             {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Save review settings
@@ -365,10 +365,10 @@ export function ReviewsClient({
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-[#059669]" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -378,7 +378,7 @@ export function ReviewsClient({
             <button
               type="button"
               onClick={() => setShowQr((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
             >
               <QrCode className="h-3.5 w-3.5" />
               {showQr ? "Hide QR" : "Show QR"}
@@ -387,7 +387,7 @@ export function ReviewsClient({
             <Link
               href={`/review/${program.id}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
             >
               Preview page
               <ExternalLink className="h-3 w-3" />
@@ -396,14 +396,14 @@ export function ReviewsClient({
         </div>
 
         {showQr && (
-          <div className="flex flex-col items-center rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-5 text-center">
-            <div className="rounded-2xl bg-white p-3 shadow-xs">
+          <div className="flex flex-col items-center rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-5 text-center">
+            <div className="rounded-2xl bg-[#FFFFFF] p-3 shadow-xs">
               <QRCodeSVG value={reviewUrl} size={140} />
             </div>
-            <p className="mt-2 text-xs font-semibold text-zinc-700">
+            <p className="mt-2 text-xs font-semibold text-[#111827]">
               Customer Review Gate Link
             </p>
-            <p className="mt-0.5 break-all text-[11px] text-zinc-500">
+            <p className="mt-0.5 break-all text-[11px] text-[#4B5563]">
               {reviewUrl}
             </p>
           </div>
@@ -411,43 +411,43 @@ export function ReviewsClient({
       </form>
 
       {/* Private Feedback Inbox */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs sm:p-6">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E]">
               <Inbox className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-zinc-950">
+              <h2 className="text-base font-bold text-[#111827]">
                 Private Feedback Inbox
               </h2>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-[#4B5563]">
                 Low-star ratings (1–3 stars) arrive here privately before Google.
               </p>
             </div>
           </div>
 
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700">
+          <span className="rounded-full bg-[#F8F9FA] border border-[#E5E7EB] px-3 py-1 text-xs font-semibold text-[#4B5563]">
             {reviews.filter((r) => !r.resolved).length} open
           </span>
         </div>
 
         {reviews.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-zinc-200 bg-[#F7F6F2] p-8 text-center">
-            <MessageSquareHeart className="mx-auto h-6 w-6 text-zinc-400" />
-            <p className="mt-2 text-sm font-semibold text-zinc-800">
+          <div className="mt-5 rounded-2xl border border-dashed border-[#E5E7EB] bg-[#F8F9FA] p-8 text-center">
+            <MessageSquareHeart className="mx-auto h-6 w-6 text-[#4B5563]" />
+            <p className="mt-2 text-sm font-semibold text-[#111827]">
               No private feedback yet
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[#4B5563]">
               When a customer rates 1–3 stars on{" "}
-              <Link href={`/review/${program.id}`} className="underline">
+              <Link href={`/review/${program.id}`} className="text-[#0F766E] underline">
                 your rating page
               </Link>
               , their note appears right here.
             </p>
           </div>
         ) : (
-          <div className="mt-4 divide-y divide-zinc-100">
+          <div className="mt-4 divide-y divide-[#E5E7EB]">
             {reviews.map((item) => (
               <div
                 key={item.id}
@@ -457,15 +457,15 @@ export function ReviewsClient({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700">
-                      <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-[#D97706]">
+                      <Star className="h-3 w-3 fill-[#D97706] text-[#D97706]" />
                       {item.rating}/5
                     </span>
-                    <span className="text-sm font-bold text-zinc-950">
+                    <span className="text-sm font-bold text-[#111827]">
                       {item.customerName || "Customer"}
                     </span>
                     {item.customerPhone && (
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-[#4B5563]">
                         · {item.customerPhone}
                       </span>
                     )}
@@ -476,8 +476,8 @@ export function ReviewsClient({
                     onClick={() => void handleToggleResolved(item.id)}
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ${
                       item.resolved
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
+                        ? "bg-emerald-50 text-[#059669]"
+                        : "border border-[#E5E7EB] text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                     }`}
                   >
                     <CheckCircle2 className="h-3 w-3" />
@@ -485,10 +485,10 @@ export function ReviewsClient({
                   </button>
                 </div>
 
-                <p className="mt-2 text-sm leading-relaxed text-zinc-700">
+                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
                   &ldquo;{item.feedback}&rdquo;
                 </p>
-                <p className="mt-1 text-[11px] text-zinc-400">
+                <p className="mt-1 text-[11px] text-[#9CA3AF]">
                   {new Date(item.createdAt).toLocaleString()}
                 </p>
               </div>

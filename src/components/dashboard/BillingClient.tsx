@@ -205,7 +205,7 @@ export function BillingClient({
           plan: interval,
         },
         theme: {
-          color: "#1C1917",
+          color: "#0F766E",
         },
         modal: {
           ondismiss: () => {
@@ -290,28 +290,28 @@ export function BillingClient({
       />
 
       {toast && (
-        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="fixed right-4 top-20 z-50 flex items-center gap-1.5 rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white shadow-lg">
+          <Check className="h-3.5 w-3.5 text-[#059669]" />
           {toast}
         </div>
       )}
 
       <Link
         href="/dashboard/shop"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5BCD0] hover:text-[#F3BF4C]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#0F766E]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Shop Hub
       </Link>
 
       {/* Starter / Active Unlimited Banner */}
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-2xs">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
               isUnlimited
-                ? "bg-emerald-600 text-white"
-                : "bg-emerald-50 text-emerald-700"
+                ? "bg-[#059669] text-white"
+                : "bg-[#F0FDFA] text-[#0F766E]"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -319,18 +319,18 @@ export function BillingClient({
           </span>
 
           {isUnlimited && effectiveBilling.razorpayPaymentId && (
-            <span className="font-mono text-[11px] font-medium text-zinc-500">
+            <span className="font-mono text-[11px] font-medium text-[#4B5563]">
               Payment ID: {effectiveBilling.razorpayPaymentId}
             </span>
           )}
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#111827]">
           {isUnlimited
             ? `Unlimited Plan Active for ${shopName}`
             : `${remainingFree} free stamps left`}
         </h1>
-        <p className="mt-1 text-sm text-zinc-600">
+        <p className="mt-1 text-sm text-[#4B5563]">
           {isUnlimited
             ? `Your Growth / Unlimited plan (${
                 effectiveBilling.interval === "yearly" ? "Yearly" : "Monthly"
@@ -340,14 +340,14 @@ export function BillingClient({
 
         {!isUnlimited && (
           <div className="mt-4">
-            <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5563]">
               <span>{totalStampsUsed} used</span>
               <span>100 free limit</span>
             </div>
-            <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-zinc-200">
+            <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
               <div
                 className={`h-full rounded-full transition-all ${
-                  remainingFree <= 10 ? "bg-amber-500" : "bg-zinc-950"
+                  remainingFree <= 10 ? "bg-[#D97706]" : "bg-[#0F766E]"
                 }`}
                 style={{ width: `${pct}%` }}
               />
@@ -357,32 +357,32 @@ export function BillingClient({
       </div>
 
       {errorMsg && (
-        <div className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+        <div className="rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-sm font-medium text-[#DC2626]">
           {errorMsg}
         </div>
       )}
 
       {/* The Unlimited Plan Card */}
-      <div className="rounded-3xl border border-[#F3BF4C]/30 bg-gradient-to-br from-[#6B587C] via-[#5B496B] to-[#3B3046] p-6 text-[#F8F7FA] shadow-xl sm:p-8">
+      <div className="rounded-3xl border-2 border-[#0F766E] bg-[#FFFFFF] p-6 text-[#111827] shadow-lg sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#F3BF4C]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
               NextVisit Growth · Unlimited
             </p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#F8F7FA]">
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#111827]">
               Everything you need to grow repeat visits
             </h2>
           </div>
 
           {/* Interactive Monthly / Yearly (Save 25%) Toggle Pill */}
-          <div className="inline-flex items-center rounded-full bg-[#2C2830]/55 p-1">
+          <div className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1">
             <button
               type="button"
               onClick={() => setInterval("monthly")}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "monthly"
-                  ? "bg-[#F3BF4C] text-[#2C2830]"
-                  : "text-[#C5BCD0] hover:text-[#F8F7FA]"
+                  ? "bg-[#0F766E] text-white"
+                  : "text-[#4B5563] hover:text-[#111827]"
               }`}
             >
               Monthly
@@ -392,12 +392,12 @@ export function BillingClient({
               onClick={() => setInterval("yearly")}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 interval === "yearly"
-                  ? "bg-[#F3BF4C] text-[#2C2830]"
-                  : "text-[#C5BCD0] hover:text-[#F8F7FA]"
+                  ? "bg-[#0F766E] text-white"
+                  : "text-[#4B5563] hover:text-[#111827]"
               }`}
             >
               Yearly
-              <span className="rounded-full bg-[#2C2830] px-2 py-0.5 text-[10px] font-bold text-[#F3BF4C]">
+              <span className="rounded-full bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
                 Save 25%
               </span>
             </button>
@@ -405,19 +405,19 @@ export function BillingClient({
         </div>
 
         {/* Price Callout */}
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
           <div>
             {interval === "monthly" ? (
               <>
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-lg font-medium text-zinc-400 line-through">
+                  <span className="text-lg font-medium text-[#9CA3AF] line-through">
                     ₹499
                   </span>
-                  <span className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
                     ₹299 a month
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-300">
+                <p className="mt-1 text-xs text-[#4B5563]">
                   40% off for the first 3 months, then ₹499/mo · UPI &amp; Cards
                   via Razorpay
                 </p>
@@ -425,14 +425,14 @@ export function BillingClient({
             ) : (
               <>
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-lg font-medium text-zinc-400 line-through">
+                  <span className="text-lg font-medium text-[#9CA3AF] line-through">
                     ₹5,988
                   </span>
-                  <span className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
                     ₹4,499 a year
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-300">
+                <p className="mt-1 text-xs text-[#4B5563]">
                   Save ₹1,489 — 3 months free, paid via UPI or card via Razorpay
                 </p>
               </>
@@ -467,14 +467,14 @@ export function BillingClient({
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {UNLIMITED_FEATURES.map((feature) => (
             <div key={feature} className="flex items-start gap-2.5 text-sm">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              <span className="text-zinc-200">{feature}</span>
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+              <span className="text-[#111827]">{feature}</span>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
-          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+        <div className="mt-6 flex items-center gap-2 border-t border-[#E5E7EB] pt-4 text-xs text-[#4B5563]">
+          <ShieldCheck className="h-4 w-4 text-[#059669]" />
           <span>
             Secured by Razorpay Standard Checkout · Supports UPI, Visa,
             Mastercard, RuPay &amp; Netbanking.

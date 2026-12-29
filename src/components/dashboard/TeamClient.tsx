@@ -73,19 +73,19 @@ export function TeamClient({
 
   if (role !== "owner") {
     return (
-      <div className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 text-center shadow-2xs">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1C1917] text-[#A3E635]">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-xs">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#0F766E]/20 bg-[#F0FDFA] text-[#0F766E]">
           <ShieldCheck className="h-6 w-6" />
         </span>
-        <h1 className="mt-4 text-xl font-bold text-zinc-950">
+        <h1 className="mt-4 text-xl font-bold text-[#111827]">
           Signed in as {role === "manager" ? "Branch Manager" : "Store Staff"}
         </h1>
-        <p className="mt-1.5 text-sm text-zinc-600">
+        <p className="mt-1.5 text-sm text-[#4B5563]">
           Only the shop owner can invite or remove team members.
         </p>
         <Link
           href="/scan"
-          className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-bold text-white"
+          className="mt-5 inline-flex rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#115E59]"
         >
           Open Scanner
         </Link>
@@ -201,26 +201,26 @@ export function TeamClient({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="fixed right-4 top-20 z-50 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+        <div className="fixed right-4 top-20 z-50 rounded-full border border-[#0F766E]/20 bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#111827] shadow-lg">
           {toast}
         </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
             Team &amp; Role Access
           </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#111827]">
             Team Members
           </h1>
         </div>
 
         <Link
           href="/dashboard/locations"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111827] shadow-2xs hover:bg-[#F8F9FA]"
         >
-          <MapPin className="h-3.5 w-3.5 text-[#F3BF4C]" />
+          <MapPin className="h-3.5 w-3.5 text-[#0F766E]" />
           Locations ({locations.length}/{multiStore.maxLocations})
         </Link>
       </div>
@@ -228,18 +228,18 @@ export function TeamClient({
       {/* Invite Form */}
       <form
         onSubmit={(e) => void handleInvite(e)}
-        className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs space-y-4"
+        className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs space-y-4"
       >
         <div className="flex items-center gap-2">
-          <UserPlus className="h-4 w-4 text-zinc-700" />
-          <h2 className="text-base font-bold text-zinc-950">
+          <UserPlus className="h-4 w-4 text-[#0F766E]" />
+          <h2 className="text-base font-bold text-[#111827]">
             Invite Staff or Manager
           </h2>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
               Staff Email *
             </label>
             <input
@@ -248,12 +248,12 @@ export function TeamClient({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="cashier@shop.com"
-              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
               Role
             </label>
             <select
@@ -263,7 +263,7 @@ export function TeamClient({
                   e.target.value === "manager" ? "manager" : "staff"
                 )
               }
-              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-semibold text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             >
               <option value="staff">Staff (Stamp &amp; Redeem only)</option>
               <option value="manager">
@@ -273,13 +273,13 @@ export function TeamClient({
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
               Assigned Branch
             </label>
             <select
               value={locationId}
               onChange={(e) => setLocationId(e.target.value)}
-              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-zinc-950"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-semibold text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             >
               <option value="">All Locations</option>
               {locations.map((loc) => (
@@ -292,7 +292,7 @@ export function TeamClient({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[#4B5563]">
             Staff sign in at <code>/login</code> with this email to access their
             assigned branch.
           </p>
@@ -300,7 +300,7 @@ export function TeamClient({
           <button
             type="submit"
             disabled={isInviting}
-            className="btn-3d-coral inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
           >
             {isInviting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Send Invite
@@ -310,7 +310,7 @@ export function TeamClient({
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
+            className="rounded-2xl border border-[#DC2626]/25 bg-red-50 px-4 py-3 text-xs font-semibold text-[#DC2626]"
           >
             {errorMsg}
           </div>
@@ -319,7 +319,7 @@ export function TeamClient({
         {noticeMsg && (
           <div
             role="status"
-            className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+            className="rounded-2xl border border-[#059669]/25 bg-emerald-50 px-4 py-3 text-xs font-semibold text-[#059669]"
           >
             {noticeMsg}
           </div>
@@ -327,21 +327,21 @@ export function TeamClient({
       </form>
 
       {/* Members List */}
-      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-2xs">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-[#6C7A89]">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[#4B5563]">
           Shop Access ({members.length + 1})
         </h2>
 
-        <div className="mt-3 divide-y divide-[#14213D]/10">
+        <div className="mt-3 divide-y divide-[#E5E7EB]">
           {/* Owner Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <div>
-              <p className="text-sm font-bold text-[#14213D]">{userEmail}</p>
-              <p className="text-xs text-[#6C7A89]">
+              <p className="text-sm font-bold text-[#111827]">{userEmail}</p>
+              <p className="text-xs text-[#4B5563]">
                 Owner · Full access across all locations
               </p>
             </div>
-            <span className="rounded-full bg-[#6B587C] px-3 py-1 text-[11px] font-bold text-[#F3BF4C]">
+            <span className="rounded-full border border-[#0F766E]/20 bg-[#F0FDFA] px-3 py-1 text-[11px] font-bold text-[#0F766E]">
               Owner
             </span>
           </div>
@@ -353,18 +353,18 @@ export function TeamClient({
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-zinc-950">{m.email}</p>
+                  <p className="text-sm font-bold text-[#111827]">{m.email}</p>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                       m.status === "active"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-amber-50 text-amber-700"
+                        ? "bg-emerald-50 text-[#059669]"
+                        : "bg-amber-50 text-[#D97706]"
                     }`}
                   >
                     {m.status}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-[#4B5563]">
                   {m.role === "manager" ? "Manager" : "Staff"} ·{" "}
                   {getLocationLabel(m.location_id)}
                 </p>
@@ -374,7 +374,7 @@ export function TeamClient({
                 type="button"
                 onClick={() => void handleRemove(m.id)}
                 aria-label={`Remove ${m.email}`}
-                className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-red-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Remove

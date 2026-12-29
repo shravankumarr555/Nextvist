@@ -200,7 +200,7 @@ export function LocationsClient({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="fixed right-4 top-20 z-50 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+        <div className="fixed right-4 top-20 z-50 rounded-full border border-[#0F766E]/20 bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#111827] shadow-lg">
           {toast}
         </div>
       )}
@@ -208,13 +208,13 @@ export function LocationsClient({
       {!multiStore.isMultiStoreEnabled ? (
         <>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
               Store Location &amp; Wallet Geofencing
             </p>
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#111827]">
               {mainLocation?.name || shopName}
             </h1>
-            <p className="mt-1 text-xs text-[#C5BCD0]">
+            <p className="mt-1 text-xs text-[#4B5563]">
               Set your shop&apos;s Latitude &amp; Longitude so Apple Wallet &amp;
               Google Wallet automatically alert customers on their lock screen
               when nearby.
@@ -226,11 +226,11 @@ export function LocationsClient({
           {/* Header + Sub-Nav Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#C5BCD0]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
                 Multi-Store Management · {locations.length} of{" "}
                 {multiStore.maxLocations} slots
               </p>
-              <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#F8F7FA]">
+              <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#111827]">
                 Locations &amp; Store IDs
               </h1>
             </div>
@@ -239,9 +239,9 @@ export function LocationsClient({
               {role === "owner" && (
                 <Link
                   href="/dashboard/team"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#362F3D] px-4 py-2 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111827] shadow-2xs hover:bg-[#F8F9FA]"
                 >
-                  <Users className="h-3.5 w-3.5 text-[#F3BF4C]" />
+                  <Users className="h-3.5 w-3.5 text-[#0F766E]" />
                   Team Members
                 </Link>
               )}
@@ -250,7 +250,7 @@ export function LocationsClient({
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="btn-3d-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F766E] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#115E59]"
             >
               <Plus className="h-4 w-4" />
               Add Location
@@ -263,30 +263,30 @@ export function LocationsClient({
       {showAddForm && role === "owner" && (
         <form
           onSubmit={(e) => void handleAddLocation(e)}
-          className="rounded-3xl border border-black/10 bg-[#F4F2ED] p-5 shadow-2xs space-y-4"
+          className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-zinc-950">
+            <h2 className="text-base font-bold text-[#111827]">
               Add New Store Branch
             </h2>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="rounded-full p-1 text-zinc-400 hover:bg-white"
+              className="rounded-full p-1 text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {formError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+            <div className="rounded-2xl border border-[#DC2626]/25 bg-red-50 px-4 py-3 text-xs font-semibold text-[#DC2626]">
               {formError}
             </div>
           )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                 Branch Name *
               </label>
               <input
@@ -295,12 +295,12 @@ export function LocationsClient({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Indiranagar Branch"
-                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
+                className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                 Address or Plus Code
               </label>
               <input
@@ -308,12 +308,12 @@ export function LocationsClient({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="100 Feet Road, Indiranagar"
-                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
+                className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                 Branch Google Review Link
               </label>
               <input
@@ -321,15 +321,15 @@ export function LocationsClient({
                 value={googleReviewUrl}
                 onChange={(e) => setGoogleReviewUrl(e.target.value)}
                 placeholder="https://g.page/r/... or https://maps.app.goo.gl/..."
-                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950"
+                className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
-              <p className="mt-1 text-[11px] text-zinc-500">
+              <p className="mt-1 text-[11px] text-[#4B5563]">
                 Open Google Maps → Share your shop → Copy link &amp; paste here.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                 Branch Kiosk Exit PIN (4 digits)
               </label>
               <input
@@ -341,23 +341,23 @@ export function LocationsClient({
                   setKioskPin(e.target.value.replace(/\D/g, "").slice(0, 4))
                 }
                 placeholder="e.g. 4820"
-                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 font-mono text-sm tracking-widest outline-none focus:border-zinc-950"
+                className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-sm tracking-widest text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
-            <div className="sm:col-span-2 rounded-2xl border border-black/10 bg-white/75 p-3.5 space-y-3">
+            <div className="sm:col-span-2 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3.5 space-y-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#111827]">
                   Wallet Geofencing (Optional Nearby Lock-Screen Alerts)
                 </p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
+                <p className="mt-0.5 text-[11px] text-[#4B5563]">
                   Open Google Maps → long-press your shop pin → copy the two
                   numbers.
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
                     Latitude
                   </label>
                   <input
@@ -366,11 +366,11 @@ export function LocationsClient({
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
                     placeholder="e.g. 13.2957"
-                    className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                    className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
                     Longitude
                   </label>
                   <input
@@ -379,12 +379,12 @@ export function LocationsClient({
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
                     placeholder="e.g. 77.5364"
-                    className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                    className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
                   Nearby Alert Text
                 </label>
                 <input
@@ -393,9 +393,9 @@ export function LocationsClient({
                   value={geofenceMessage}
                   onChange={(e) => setGeofenceMessage(e.target.value)}
                   placeholder="You're near our store! Tap to collect a stamp."
-                  className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 text-sm outline-none focus:border-zinc-950"
+                  className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[11px] text-[#4B5563]">
                   Shown as lock-screen text on Apple Wallet. Google Wallet shows
                   nearby pass alerts automatically using Latitude/Longitude.
                 </p>
@@ -407,7 +407,7 @@ export function LocationsClient({
             <button
               type="submit"
               disabled={isCreating}
-              className="btn-3d-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
             >
               {isCreating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create Branch &amp; Generate Store ID
@@ -446,26 +446,26 @@ export function LocationsClient({
           return (
             <div
               key={loc.id}
-              className="flex flex-col justify-between rounded-3xl border border-[#14213D]/10 bg-white p-5 shadow-2xs"
+              className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xs"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6B587C] text-[#F3BF4C]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0F766E]/20 bg-[#F0FDFA] text-[#0F766E]">
                       <MapPin className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate text-base font-bold text-[#2C2830]">
+                        <h2 className="truncate text-base font-bold text-[#111827]">
                           {loc.name}
                         </h2>
                         {loc.is_default && (
-                          <span className="rounded-full bg-[#6B587C]/15 px-2 py-0.5 text-[10px] font-bold text-[#6B587C] ring-1 ring-[#6B587C]/20">
+                          <span className="rounded-full border border-[#0F766E]/20 bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
                             Default
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-xs text-zinc-600">
+                      <p className="truncate text-xs text-[#4B5563]">
                         {loc.address || "No address set"}
                       </p>
                     </div>
@@ -475,7 +475,7 @@ export function LocationsClient({
                     <button
                       type="button"
                       onClick={() => startEdit(loc)}
-                      className="shrink-0 rounded-full p-1.5 text-zinc-500 hover:bg-white hover:text-zinc-950"
+                      className="shrink-0 rounded-full p-1.5 text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]"
                       aria-label={`Edit ${loc.name}`}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -485,21 +485,21 @@ export function LocationsClient({
 
                 {/* Live Branch Mini-Stats */}
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="rounded-2xl border border-black/10 bg-white/80 px-3 py-2">
-                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                      <Users className="h-3 w-3" />
+                  <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#4B5563]">
+                      <Users className="h-3 w-3 text-[#0F766E]" />
                       Members
                     </p>
-                    <p className="mt-0.5 font-mono text-base font-extrabold text-zinc-950">
+                    <p className="mt-0.5 font-mono text-base font-extrabold text-[#111827]">
                       {stats.memberCount}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-black/10 bg-white/80 px-3 py-2">
-                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                      <Sparkles className="h-3 w-3" />
+                  <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#4B5563]">
+                      <Sparkles className="h-3 w-3 text-[#0F766E]" />
                       Stamps
                     </p>
-                    <p className="mt-0.5 font-mono text-base font-extrabold text-zinc-950">
+                    <p className="mt-0.5 font-mono text-base font-extrabold text-[#111827]">
                       {stats.stampCount}
                     </p>
                   </div>
@@ -509,18 +509,18 @@ export function LocationsClient({
                   <button
                     type="button"
                     onClick={() => void handleCopyCode(loc.store_code)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-xs font-extrabold text-zinc-950 hover:bg-zinc-100"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-1 font-mono text-xs font-extrabold text-[#111827] hover:bg-[#E5E7EB]/60"
                   >
                     <span>Store ID: {loc.store_code}</span>
                     {copiedCode === loc.store_code ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
+                      <Check className="h-3 w-3 text-[#059669]" />
                     ) : (
-                      <Copy className="h-3 w-3 text-zinc-400" />
+                      <Copy className="h-3 w-3 text-[#4B5563]" />
                     )}
                   </button>
 
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 ring-1 ring-black/5">
-                    <KeyRound className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#4B5563]">
+                    <KeyRound className="h-3 w-3 text-[#4B5563]" />
                     {loc.kiosk_pin ? "Branch PIN set" : "Uses main PIN"}
                   </span>
 
@@ -529,41 +529,41 @@ export function LocationsClient({
                       href={loc.google_review_url!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#059669]/25 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-[#059669] hover:bg-emerald-100"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                      <CheckCircle2 className="h-3 w-3 text-[#059669]" />
                       Google Review verified
                     </a>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-medium text-zinc-500 ring-1 ring-black/5">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1 text-[11px] font-medium text-[#4B5563]">
                       Review link not set
                     </span>
                   )}
 
                   {loc.latitude != null && loc.longitude != null && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                      <MapPin className="h-3 w-3 text-amber-600" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#D97706]/25 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-[#D97706]">
+                      <MapPin className="h-3 w-3 text-[#D97706]" />
                       Geofence active
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-black/10 pt-3.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E5E7EB] pt-3.5">
                 {role !== "staff" && (
                   <button
                     type="button"
                     onClick={() => startEdit(loc)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/15 bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#E5E7EB]/60"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
                     Edit Location &amp; Geofence
                   </button>
                 )}
 
                 <Link
                   href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
-                  className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0F766E] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59]"
                 >
                   <Tablet className="h-3.5 w-3.5" />
                   Launch Kiosk
@@ -573,7 +573,7 @@ export function LocationsClient({
                   href={`/kiosk/${encodeURIComponent(loc.store_code)}`}
                   target="_blank"
                   aria-label={`Open ${loc.name} kiosk in new tab`}
-                  className="inline-flex items-center justify-center rounded-full border border-[#6B587C]/30 bg-[#2C2830] p-2 text-[#F3BF4C] hover:bg-[#6B587C]"
+                  className="inline-flex items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-2 text-[#0F766E] hover:bg-[#E5E7EB]/60"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
@@ -598,16 +598,16 @@ export function LocationsClient({
 
       {/* Edit Branch Modal */}
       {editingLoc && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/45 p-4 backdrop-blur-xs sm:items-center">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">
+              <h3 className="text-lg font-bold text-[#111827]">
                 Edit {editingLoc.name} ({editingLoc.store_code})
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingLoc(null)}
-                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
+                className="rounded-full p-1 text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -618,7 +618,7 @@ export function LocationsClient({
               className="mt-4 space-y-3.5"
             >
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Branch Name
                 </label>
                 <input
@@ -626,22 +626,22 @@ export function LocationsClient({
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Address / Plus Code
                 </label>
                 <input
                   type="text"
                   value={editAddress}
                   onChange={(e) => setEditAddress(e.target.value)}
-                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Branch Google Review Link
                 </label>
                 <input
@@ -649,14 +649,14 @@ export function LocationsClient({
                   value={editReviewUrl}
                   onChange={(e) => setEditReviewUrl(e.target.value)}
                   placeholder="https://g.page/r/... or https://search.google.com/local/writereview?placeid=..."
-                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[11px] text-[#4B5563]">
                   Open Google Maps → Share your shop → Copy link &amp; paste here.
                 </p>
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
                   Branch Kiosk PIN (4 digits, optional)
                 </label>
                 <input
@@ -668,23 +668,23 @@ export function LocationsClient({
                     setEditPin(e.target.value.replace(/\D/g, "").slice(0, 4))
                   }
                   placeholder="Leave blank to use main PIN"
-                  className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-sm tracking-widest outline-none focus:border-zinc-950 focus:bg-white"
+                  className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-sm tracking-widest text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
 
-              <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-3 space-y-2.5">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 space-y-2.5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#111827]">
                     Wallet Geofencing (Optional)
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                  <p className="mt-0.5 text-[11px] text-[#4B5563]">
                     Open Google Maps → long-press your shop pin → copy the two
                     numbers.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Latitude
                     </label>
                     <input
@@ -693,11 +693,11 @@ export function LocationsClient({
                       value={editLatitude}
                       onChange={(e) => setEditLatitude(e.target.value)}
                       placeholder="e.g. 13.2957"
-                      className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                      className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                       Longitude
                     </label>
                     <input
@@ -706,12 +706,12 @@ export function LocationsClient({
                       value={editLongitude}
                       onChange={(e) => setEditLongitude(e.target.value)}
                       placeholder="e.g. 77.5364"
-                      className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                      className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                     Nearby Alert Text
                   </label>
                   <input
@@ -720,9 +720,9 @@ export function LocationsClient({
                     value={editGeofenceMessage}
                     onChange={(e) => setEditGeofenceMessage(e.target.value)}
                     placeholder="You're near our store! Tap to collect a stamp."
-                    className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-950"
+                    className="mt-1 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-[11px] text-[#4B5563]">
                     Shown as lock-screen text on Apple Wallet. Google Wallet
                     shows nearby pass alerts automatically using
                     Latitude/Longitude.
@@ -733,7 +733,7 @@ export function LocationsClient({
               <button
                 type="submit"
                 disabled={isSavingEdit}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSavingEdit && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Branch

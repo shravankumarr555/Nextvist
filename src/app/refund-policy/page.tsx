@@ -24,14 +24,14 @@ const REFUND_SECTIONS: LegalSection[] = [
         from{" "}
         <Link
           href="/dashboard/billing"
-          className="font-semibold text-[#1C1917] underline underline-offset-4"
+          className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
         >
           /dashboard/billing
         </Link>{" "}
         or by emailing our support address at{" "}
         <a
           href={`mailto:${COMPLIANCE_INFO.supportEmail}`}
-          className="font-semibold text-[#1C1917] underline underline-offset-4"
+          className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
         >
           {COMPLIANCE_INFO.supportEmail}
         </a>
@@ -47,9 +47,9 @@ const REFUND_SECTIONS: LegalSection[] = [
       <div className="space-y-3">
         <p>
           First-time paid subscribers may request a full refund within{" "}
-          <strong className="text-[#1C1917]">7 calendar days</strong> of payment
+          <strong className="text-[#111827]">7 calendar days</strong> of payment
           if fewer than{" "}
-          <strong className="text-[#1C1917]">
+          <strong className="text-[#111827]">
             50 additional paid stamps
           </strong>{" "}
           have been issued during that billing cycle.
@@ -60,7 +60,7 @@ const REFUND_SECTIONS: LegalSection[] = [
           technical billing error. To request a refund review, email{" "}
           <a
             href={`mailto:${COMPLIANCE_INFO.supportEmail}`}
-            className="font-semibold text-[#1C1917] underline underline-offset-4"
+            className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
           >
             {COMPLIANCE_INFO.supportEmail}
           </a>{" "}
@@ -75,10 +75,10 @@ const REFUND_SECTIONS: LegalSection[] = [
     content: (
       <p>
         Approved refunds are initiated within{" "}
-        <strong className="text-[#1C1917]">2 business days</strong> of approval
+        <strong className="text-[#111827]">2 business days</strong> of approval
         and are credited back to the original payment method (UPI, bank account,
         debit card, or credit card) within{" "}
-        <strong className="text-[#1C1917]">5–7 business days</strong>, depending
+        <strong className="text-[#111827]">5–7 business days</strong>, depending
         on your bank or payment provider&apos;s settlement schedule.
       </p>
     ),

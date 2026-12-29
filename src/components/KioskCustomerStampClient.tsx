@@ -148,49 +148,49 @@ export function KioskCustomerStampClient({
       .join("") || "NV";
 
   return (
-    <div className="min-h-screen bg-[#2C2830] px-4 py-8 text-[#F8F7FA]">
+    <div className="min-h-screen bg-[#F8F9FA] px-4 py-8 text-[#111827]">
       <div className="mx-auto w-full max-w-md space-y-5">
         {/* Shop Banner */}
-        <div className="rounded-3xl border border-[#F3BF4C]/25 bg-gradient-to-br from-[#6B587C] to-[#4A3C57] p-6 text-center text-[#F8F7FA] shadow-xl">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center text-[#111827] shadow-sm">
           {merchant.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={merchant.logo_url}
               alt={merchant.shop_name}
-              className="mx-auto h-14 w-14 rounded-2xl object-cover ring-2 ring-[#F3BF4C]/60"
+              className="mx-auto h-14 w-14 rounded-2xl border border-[#E5E7EB] object-cover"
             />
           ) : (
             <span
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-base font-extrabold ring-2 ring-[#F3BF4C]/60"
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-base font-extrabold ring-1 ring-[#E5E7EB]"
               style={{ backgroundColor: bg, color: fg }}
             >
               {initials}
             </span>
           )}
-          <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[#F8F7FA]">
+          <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[#111827]">
             {merchant.shop_name}
           </h1>
-          <p className="mt-1 text-xs text-[#C5BCD0]">
+          <p className="mt-1 text-xs text-[#4B5563]">
             {program.stamps_required} stamps →{" "}
-            <span className="font-bold text-[#F3BF4C]">
+            <span className="font-bold text-[#0F766E]">
               {program.reward_title}
             </span>
           </p>
         </div>
 
         {/* Main Card */}
-        <div className="rounded-3xl border border-[#6B587C]/55 bg-[#362F3D] p-6 shadow-xl">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-sm">
           {stampedPass ? (
             <div className="text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F3BF4C] text-[#2C2830]">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F0FDFA] text-[#059669]">
                 <CheckCircle2 className="h-8 w-8" />
               </span>
-              <h2 className="mt-3 text-2xl font-extrabold text-[#F8F7FA]">
+              <h2 className="mt-3 text-2xl font-extrabold text-[#111827]">
                 Stamp Collected! (+1)
               </h2>
-              <p className="mt-1 text-sm text-[#C5BCD0]">
+              <p className="mt-1 text-sm text-[#4B5563]">
                 {stampedPass.customer_name} now has{" "}
-                <strong className="text-[#F3BF4C]">
+                <strong className="text-[#0F766E]">
                   {stampedPass.current_stamps} / {program.stamps_required}
                 </strong>{" "}
                 stamps.
@@ -204,8 +204,8 @@ export function KioskCustomerStampClient({
                       key={i}
                       className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                         filled
-                          ? "bg-[#F3BF4C] text-[#2C2830] shadow-xs"
-                          : "border border-[#6B587C]/60 bg-[#2C2830] text-[#C5BCD0]"
+                          ? "bg-[#0F766E] text-white shadow-xs"
+                          : "border border-[#E5E7EB] bg-[#F8F9FA] text-[#4B5563]"
                       }`}
                     >
                       {filled ? "✓" : i + 1}
@@ -227,9 +227,9 @@ export function KioskCustomerStampClient({
                   href={`/join/${program.id}?passId=${encodeURIComponent(
                     stampedPass.id
                   )}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#6B587C] bg-[#6B587C] px-5 py-3.5 text-sm font-bold text-[#F8F7FA] hover:bg-[#7A648D]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-bold text-white hover:bg-[#115E59]"
                 >
-                  <Sparkles className="h-4 w-4 text-[#F3BF4C]" />
+                  <Sparkles className="h-4 w-4" />
                   Open My Loyalty Card &amp; Wallet
                 </Link>
 
@@ -238,29 +238,29 @@ export function KioskCustomerStampClient({
                     href={googleReviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6B587C]/60 bg-[#2C2830] px-5 py-3 text-xs font-bold text-[#F8F7FA] hover:bg-[#6B587C]"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-5 py-3 text-xs font-bold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                   >
                     Leave a Google Review
-                    <ExternalLink className="h-3.5 w-3.5 text-[#F3BF4C]" />
+                    <ExternalLink className="h-3.5 w-3.5 text-[#0F766E]" />
                   </a>
                 )}
               </div>
             </div>
           ) : cooldownMsg ? (
             <div className="text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F3BF4C]/20 text-[#F3BF4C]">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-[#D97706]">
                 <Clock className="h-6 w-6" />
               </span>
-              <h2 className="mt-3 text-lg font-extrabold text-[#F8F7FA]">
+              <h2 className="mt-3 text-lg font-extrabold text-[#111827]">
                 Already stamped recently
               </h2>
-              <p className="mt-1.5 text-sm text-[#C5BCD0]">{cooldownMsg}</p>
+              <p className="mt-1.5 text-sm text-[#4B5563]">{cooldownMsg}</p>
               {savedPass && (
                 <Link
                   href={`/join/${program.id}?passId=${encodeURIComponent(
                     savedPass.id
                   )}`}
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#6B587C] px-5 py-3 text-xs font-bold text-[#F8F7FA] hover:bg-[#7A648D]"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#0F766E] px-5 py-3 text-xs font-bold text-white hover:bg-[#115E59]"
                 >
                   View My Card ({savedPass.current_stamps} /{" "}
                   {program.stamps_required})
@@ -269,22 +269,22 @@ export function KioskCustomerStampClient({
             </div>
           ) : savedPass ? (
             <div className="text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6B587C]/50 text-[#F3BF4C] shadow-2xs">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDFA] text-[#0F766E] shadow-2xs">
                 <Stamp className="h-6 w-6" />
               </span>
-              <h2 className="mt-3 text-xl font-extrabold text-[#F8F7FA]">
+              <h2 className="mt-3 text-xl font-extrabold text-[#111827]">
                 Welcome back, {savedPass.customer_name}!
               </h2>
-              <p className="mt-1 text-sm text-[#C5BCD0]">
+              <p className="mt-1 text-sm text-[#4B5563]">
                 Current progress:{" "}
-                <strong className="text-[#F3BF4C]">
+                <strong className="text-[#0F766E]">
                   {savedPass.current_stamps} / {program.stamps_required}
                 </strong>{" "}
                 stamps
               </p>
 
               {errorMsg && (
-                <div className="mt-4 rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs font-medium text-red-200">
+                <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-xs font-medium text-[#DC2626]">
                   {errorMsg}
                 </div>
               )}
@@ -308,14 +308,14 @@ export function KioskCustomerStampClient({
               <button
                 type="button"
                 onClick={() => setSavedPass(null)}
-                className="mt-4 text-xs font-semibold text-[#C5BCD0] underline hover:text-[#F3BF4C]"
+                className="mt-4 text-xs font-semibold text-[#4B5563] underline hover:text-[#0F766E]"
               >
                 Use a different phone number
               </button>
             </div>
           ) : (
             <div>
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#2C2830] p-1">
+              <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -324,8 +324,8 @@ export function KioskCustomerStampClient({
                   }}
                   className={`rounded-xl py-2 text-xs font-bold transition-colors ${
                     tab === "returning"
-                      ? "bg-[#6B587C] text-[#F8F7FA]"
-                      : "text-[#C5BCD0] hover:text-[#F8F7FA]"
+                      ? "bg-[#0F766E] text-white"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   I have a card
@@ -338,8 +338,8 @@ export function KioskCustomerStampClient({
                   }}
                   className={`rounded-xl py-2 text-xs font-bold transition-colors ${
                     tab === "new"
-                      ? "bg-[#6B587C] text-[#F8F7FA]"
-                      : "text-[#C5BCD0] hover:text-[#F8F7FA]"
+                      ? "bg-[#0F766E] text-white"
+                      : "text-[#4B5563] hover:text-[#111827]"
                   }`}
                 >
                   New customer
@@ -347,7 +347,7 @@ export function KioskCustomerStampClient({
               </div>
 
               {errorMsg && (
-                <div className="mt-4 rounded-2xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-xs font-medium text-red-200">
+                <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-xs font-medium text-[#DC2626]">
                   {errorMsg}
                 </div>
               )}
@@ -355,7 +355,7 @@ export function KioskCustomerStampClient({
               <form onSubmit={handleFormSubmit} className="mt-4 space-y-3.5">
                 {tab === "returning" ? (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                       Phone number or 6-letter code
                     </label>
                     <input
@@ -364,13 +364,13 @@ export function KioskCustomerStampClient({
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="e.g. 9876543210 or Q7K2ZD"
-                      className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/60 bg-[#2C2830] px-4 py-3.5 text-sm font-semibold text-[#F8F7FA] placeholder:text-[#C5BCD0]/55 outline-none focus:border-[#F3BF4C]"
+                      className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3.5 text-sm font-semibold text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                     />
                   </div>
                 ) : (
                   <>
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                         Your name
                       </label>
                       <input
@@ -379,11 +379,11 @@ export function KioskCustomerStampClient({
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="Alex"
-                        className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/60 bg-[#2C2830] px-4 py-3 text-sm font-semibold text-[#F8F7FA] placeholder:text-[#C5BCD0]/55 outline-none focus:border-[#F3BF4C]"
+                        className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#C5BCD0]">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
                         Phone number
                       </label>
                       <input
@@ -392,7 +392,7 @@ export function KioskCustomerStampClient({
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="98765 43210"
-                        className="mt-1.5 w-full rounded-2xl border border-[#6B587C]/60 bg-[#2C2830] px-4 py-3 text-sm font-semibold text-[#F8F7FA] placeholder:text-[#C5BCD0]/55 outline-none focus:border-[#F3BF4C]"
+                        className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                       />
                     </div>
                   </>

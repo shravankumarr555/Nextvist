@@ -25,12 +25,12 @@ const PRIVACY_SECTIONS: LegalSection[] = [
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
-            <strong className="text-[#1C1917]">Merchant Information:</strong>{" "}
+            <strong className="text-[#111827]">Merchant Information:</strong>{" "}
             owner name, business name, business address, email address, phone
             number, brand settings, and subscription status.
           </li>
           <li>
-            <strong className="text-[#1C1917]">End-Customer Information:</strong>{" "}
+            <strong className="text-[#111827]">End-Customer Information:</strong>{" "}
             customer name, phone number or email address (as configured by the
             merchant), current stamp count, reward redemptions, and visit
             history.
@@ -76,7 +76,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
         support address at{" "}
         <a
           href={`mailto:${COMPLIANCE_INFO.supportEmail}`}
-          className="font-semibold text-[#1C1917] underline underline-offset-4"
+          className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
         >
           {COMPLIANCE_INFO.supportEmail}
         </a>
@@ -88,7 +88,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     id: "grievance-officer",
     title: "Grievance Officer",
     content: (
-      <div className="rounded-2xl border border-black/10 bg-[#EFECE6] p-4 text-sm text-[#1C1917]">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-4 text-sm text-[#111827]">
         <p className="font-bold">
           Grievance Officer: {COMPLIANCE_INFO.proprietorName}
         </p>

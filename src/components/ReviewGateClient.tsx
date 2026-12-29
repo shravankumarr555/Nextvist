@@ -178,11 +178,11 @@ export function ReviewGateClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-zinc-950">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111827]">
       {toastMsg && (
         <div
           role="status"
-          className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-2xl bg-zinc-950 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl"
+          className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-2xl border border-[#0F766E]/20 bg-[#FFFFFF] px-4 py-3 text-center text-xs font-semibold text-[#111827] shadow-xl"
         >
           {toastMsg}
         </div>
@@ -218,12 +218,12 @@ export function ReviewGateClient({
 
       {/* Main Rating Card */}
       <div className="mx-auto -mt-10 max-w-md px-4 pb-16">
-        <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
+        <div className="rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-xl shadow-black/5 sm:p-8">
           <div className="text-center">
-            <h2 className="text-lg font-bold text-zinc-950">
+            <h2 className="text-lg font-bold text-[#111827]">
               Tap a star to rate your visit
             </h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[#4B5563]">
               Takes less than 15 seconds.
             </p>
 
@@ -245,7 +245,7 @@ export function ReviewGateClient({
                       className={`h-10 w-10 transition-colors ${
                         filled
                           ? "fill-amber-400 text-amber-400"
-                          : "fill-zinc-100 text-zinc-300"
+                          : "fill-[#F8F9FA] text-[#E5E7EB]"
                       }`}
                     />
                   </button>
@@ -255,19 +255,19 @@ export function ReviewGateClient({
           </div>
 
           {errorMsg && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+            <div className="mt-5 rounded-2xl border border-[#DC2626]/25 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]">
               {errorMsg}
             </div>
           )}
 
           {/* 3, 4, or 5 Stars -> Quick Chips + Copy & Post on Google Maps */}
           {selectedRating > 2 && (
-            <div className="mt-6 space-y-4 border-t border-zinc-100 pt-5">
+            <div className="mt-6 space-y-4 border-t border-[#E5E7EB] pt-5">
               <div>
-                <h3 className="text-sm font-bold text-zinc-950">
+                <h3 className="text-sm font-bold text-[#111827]">
                   Thanks for the {selectedRating}-star rating!
                 </h3>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-0.5 text-xs text-[#4B5563]">
                   {trimmedReviewUrl
                     ? "Tap a quick tag or write a few words—we'll copy it so you can paste & post in one tap."
                     : "Tap a quick tag or share a short note about your visit."}
@@ -287,8 +287,8 @@ export function ReviewGateClient({
                       onClick={() => handleChipTap(chip)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         selected
-                          ? "border-zinc-950 bg-zinc-950 text-white"
-                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-800 hover:border-zinc-400"
+                          ? "border-[#0F766E] bg-[#0F766E] text-white"
+                          : "border-[#E5E7EB] bg-[#F8F9FA] text-[#111827] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]"
                       }`}
                     >
                       {chip}
@@ -302,14 +302,14 @@ export function ReviewGateClient({
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Write a quick comment (optional)..."
-                className="w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                className="w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
 
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => void handleCopyAndPostPublic()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -324,8 +324,8 @@ export function ReviewGateClient({
               </button>
 
               {submittedPublic && (
-                <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-[#059669]/25 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#059669]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
                   <span>
                     {trimmedReviewUrl
                       ? "Copied! Just tap Paste & Post on Google Maps."
@@ -340,12 +340,12 @@ export function ReviewGateClient({
           {selectedRating >= 1 && selectedRating <= 2 && (
             <div className="mt-6">
               {submittedPrivate ? (
-                <div className="rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-5 text-center">
-                  <CheckCircle2 className="mx-auto h-7 w-7 text-zinc-900" />
-                  <h3 className="mt-2 text-base font-bold text-zinc-950">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8F9FA] p-5 text-center">
+                  <CheckCircle2 className="mx-auto h-7 w-7 text-[#059669]" />
+                  <h3 className="mt-2 text-base font-bold text-[#111827]">
                     Thank you for your feedback
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
                     Your note has been sent privately to {merchant.shop_name} so
                     we can improve your next visit.
                   </p>
@@ -353,13 +353,13 @@ export function ReviewGateClient({
               ) : (
                 <form
                   onSubmit={(e) => void handleSubmitPrivate(e)}
-                  className="space-y-3.5 border-t border-zinc-100 pt-5"
+                  className="space-y-3.5 border-t border-[#E5E7EB] pt-5"
                 >
                   <div>
-                    <h3 className="text-sm font-bold text-zinc-950">
+                    <h3 className="text-sm font-bold text-[#111827]">
                       How can we improve your next visit?
                     </h3>
-                    <p className="mt-0.5 text-xs text-zinc-500">
+                    <p className="mt-0.5 text-xs text-[#4B5563]">
                       Send a private note directly to the shop owner.
                     </p>
                   </div>
@@ -370,7 +370,7 @@ export function ReviewGateClient({
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="How can we improve your next visit?"
-                    className="w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                    className="w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-sm text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
@@ -379,21 +379,21 @@ export function ReviewGateClient({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Your name (optional)"
-                      className="rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                      className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-xs text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                     />
                     <input
                       type="tel"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="Phone (optional)"
-                      className="rounded-2xl border border-zinc-200 bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+                      className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-xs text-[#111827] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -411,7 +411,7 @@ export function ReviewGateClient({
                     href={trimmedReviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 underline underline-offset-2 hover:text-zinc-800"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#4B5563] underline underline-offset-2 hover:text-[#0F766E]"
                   >
                     Or leave a review on Google
                     <ExternalLink className="h-3 w-3" />
@@ -422,8 +422,8 @@ export function ReviewGateClient({
           )}
         </div>
 
-        <p className="mt-8 text-center text-xs text-zinc-400">
-          Powered by <span className="font-semibold text-zinc-600">NextVisit</span>
+        <p className="mt-8 text-center text-xs text-[#4B5563]">
+          Powered by <span className="font-semibold text-[#111827]">NextVisit</span>
         </p>
       </div>
     </div>

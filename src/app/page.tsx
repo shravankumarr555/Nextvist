@@ -47,8 +47,8 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#2C2830] text-[#F8F7FA]">
-      <Navbar variant="dark" initialUser={initialUser} />
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#111827]">
+      <Navbar variant="light" initialUser={initialUser} />
 
       <main className="flex-1">
         <HomeFuturisticClient

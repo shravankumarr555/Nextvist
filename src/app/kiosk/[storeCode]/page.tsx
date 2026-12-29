@@ -50,17 +50,17 @@ export default async function BranchKioskPage({
   const resolved = await getLocationByStoreCode(storeCode);
   if (!resolved) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#E6E3DD] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-8">
-          <h1 className="text-xl font-bold text-zinc-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Store ID not found
           </h1>
-          <p className="mt-2 text-sm text-zinc-600">
+          <p className="mt-2 text-sm text-[#4B5563]">
             No branch matched Store ID <strong>{storeCode}</strong>.
           </p>
           <Link
             href="/dashboard"
-            className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-bold text-white"
+            className="mt-5 inline-flex rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#115E59]"
           >
             Back to Dashboard
           </Link>
@@ -81,18 +81,18 @@ export default async function BranchKioskPage({
       membership.assignedLocationId !== resolved.location.id)
   ) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#E6E3DD] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-8">
-          <h1 className="text-xl font-bold text-zinc-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Unauthorized Branch Kiosk
           </h1>
-          <p className="mt-2 text-sm text-zinc-600">
+          <p className="mt-2 text-sm text-[#4B5563]">
             Your account does not have permission to open Counter Tablet for{" "}
             <strong>{resolved.location.name}</strong>.
           </p>
           <Link
             href="/dashboard"
-            className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-bold text-white"
+            className="mt-5 inline-flex rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#115E59]"
           >
             Go to My Dashboard
           </Link>
@@ -164,14 +164,14 @@ export default async function BranchKioskPage({
 
   if (!merchant || !selectedProgram) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#E6E3DD] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-8">
-          <h1 className="text-xl font-bold text-zinc-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111827]">
             Create a loyalty card first
           </h1>
           <Link
             href="/start"
-            className="mt-5 inline-flex rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-bold text-white"
+            className="mt-5 inline-flex rounded-full bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#115E59]"
           >
             Open Card Builder
           </Link>
@@ -192,7 +192,7 @@ export default async function BranchKioskPage({
     metadata.reviewSettings.googleReviewUrl;
 
   return (
-    <div className="min-h-screen bg-[#E6E3DD] p-4 sm:p-6">
+    <div className="min-h-screen bg-[#F8F9FA] p-4 text-[#111827] sm:p-6">
       <div className="mx-auto max-w-4xl">
         <KioskClient
           merchant={merchant}

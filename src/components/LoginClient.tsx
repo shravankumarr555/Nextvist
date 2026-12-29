@@ -252,9 +252,9 @@ export function LoginClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-3xl border border-black/10 bg-[#F4F2ED] p-6 shadow-xs sm:p-8">
+    <div className="mx-auto w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-sm sm:p-8">
       <div className="text-center">
-        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1C1917] text-sm font-extrabold text-[#A3E635]">
+        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F766E] text-sm font-extrabold text-white">
           {mode === "forgot" ? (
             <Mail className="h-5 w-5" />
           ) : mode === "invite_setup" ? (
@@ -263,7 +263,7 @@ export function LoginClient({
             "NV"
           )}
         </span>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#18181B]">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#111827]">
           {mode === "invite_setup"
             ? "Accept team invite"
             : mode === "forgot"
@@ -272,7 +272,7 @@ export function LoginClient({
             ? "Welcome back"
             : "Create NextVisit account"}
         </h1>
-        <p className="mt-1.5 text-sm text-[#52525B]">
+        <p className="mt-1.5 text-sm text-[#4B5563]">
           {mode === "invite_setup"
             ? "Set a password for future sign-ins or continue straight to your branch."
             : mode === "forgot"
@@ -284,7 +284,7 @@ export function LoginClient({
       </div>
 
       {mode !== "forgot" && mode !== "invite_setup" && (
-        <div className="mt-6 grid grid-cols-2 rounded-full border border-black/10 bg-[#EFECE6] p-1 text-xs font-bold">
+        <div className="mt-6 grid grid-cols-2 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => {
@@ -294,8 +294,8 @@ export function LoginClient({
             }}
             className={`rounded-full py-2 transition-all ${
               mode === "login"
-                ? "bg-[#1C1917] text-[#F4F2ED] shadow-xs"
-                : "text-[#52525B] hover:text-[#18181B]"
+                ? "bg-[#0F766E] text-white shadow-xs"
+                : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Log in
@@ -309,8 +309,8 @@ export function LoginClient({
             }}
             className={`rounded-full py-2 transition-all ${
               mode === "signup"
-                ? "bg-[#1C1917] text-[#F4F2ED] shadow-xs"
-                : "text-[#52525B] hover:text-[#18181B]"
+                ? "bg-[#0F766E] text-white shadow-xs"
+                : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Sign up
@@ -319,13 +319,13 @@ export function LoginClient({
       )}
 
       {errorMsg && (
-        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+        <div className="mt-4 rounded-2xl border border-[#DC2626]/20 bg-red-50 px-4 py-3 text-xs font-medium text-[#DC2626]">
           {errorMsg}
         </div>
       )}
 
       {noticeMsg && (
-        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+        <div className="mt-4 rounded-2xl border border-[#059669]/20 bg-emerald-50 px-4 py-3 text-xs font-medium text-[#059669]">
           {noticeMsg}
         </div>
       )}
@@ -335,7 +335,7 @@ export function LoginClient({
           <div>
             <label
               htmlFor="auth-email"
-              className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
             >
               Email
             </label>
@@ -346,7 +346,7 @@ export function LoginClient({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="owner@coffeeshop.com"
-              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
         )}
@@ -356,7 +356,7 @@ export function LoginClient({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="auth-password"
-                className="block text-xs font-bold uppercase tracking-wider text-[#52525B]"
+                className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]"
               >
                 {mode === "invite_setup" ? "Create Password" : "Password"}
               </label>
@@ -368,7 +368,7 @@ export function LoginClient({
                     setErrorMsg(null);
                     setNoticeMsg(null);
                   }}
-                  className="text-xs font-bold text-[#18181B] underline underline-offset-4 hover:text-[#52525B]"
+                  className="text-xs font-bold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
                 >
                   Forgot password?
                 </button>
@@ -382,7 +382,7 @@ export function LoginClient({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1.5 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-sm text-[#18181B] outline-none transition-all focus:border-[#1C1917]"
+              className="mt-1.5 w-full rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-3 text-sm text-[#111827] outline-none transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
         )}
@@ -390,7 +390,7 @@ export function LoginClient({
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-[#A3E635] px-6 py-3.5 text-sm font-extrabold text-[#141413] shadow-xs transition-colors hover:bg-[#bef264] disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] px-6 py-3.5 text-sm font-extrabold text-white shadow-xs transition-colors hover:bg-[#115E59] disabled:opacity-60"
         >
           {isLoading ? (
             <>
@@ -418,7 +418,7 @@ export function LoginClient({
               router.push(inviteDestination);
               router.refresh();
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-black/10 bg-[#EFECE6] px-4 py-2.5 text-xs font-bold text-[#18181B] hover:bg-white"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs font-bold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
           >
             Skip for now &amp; continue
             <ArrowRight className="h-3.5 w-3.5" />
@@ -433,7 +433,7 @@ export function LoginClient({
               setErrorMsg(null);
               setNoticeMsg(null);
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-black/10 bg-[#EFECE6] px-4 py-2.5 text-xs font-bold text-[#18181B] hover:bg-white"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs font-bold text-[#111827] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to log in
@@ -441,9 +441,9 @@ export function LoginClient({
         )}
       </form>
 
-      <div className="mt-6 border-t border-black/10 pt-5 text-center text-xs text-[#52525B]">
+      <div className="mt-6 border-t border-[#E5E7EB] pt-5 text-center text-xs text-[#4B5563]">
         Want to design your card first?{" "}
-        <Link href="/start" className="font-bold text-[#18181B] underline">
+        <Link href="/start" className="font-bold text-[#0F766E] underline hover:text-[#115E59]">
           Open card builder
         </Link>
       </div>
