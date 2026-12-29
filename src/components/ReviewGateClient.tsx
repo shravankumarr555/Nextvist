@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
+  Copy,
   ExternalLink,
   Loader2,
   Send,
@@ -15,71 +16,162 @@ interface ReviewGateClientProps {
   merchant: Merchant;
   program: LoyaltyProgram;
   googleReviewUrl: string;
+  locationId?: string | null;
+  passId?: string | null;
 }
+
+const QUICK_FILL_CHIPS = [
+  "Great service!",
+  "Friendly staff",
+  "Very clean & professional",
+  "Highly recommend",
+] as const;
 
 export function ReviewGateClient({
   merchant,
   program,
   googleReviewUrl,
+  locationId = null,
+  passId = null,
 }: ReviewGateClientProps) {
   const [selectedRating, setSelectedRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
-  const [feedback, setFeedback] = useState("");
+  const [comment, setComment] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedPrivate, setSubmittedPrivate] = useState(false);
-  const [redirectingGoogle, setRedirectingGoogle] = useState(false);
+  const [submittedPublic, setSubmittedPublic] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const brandBg = normalizeHex(merchant.brand_color, "#18181B");
   const brandFg = getContrastTextColor(brandBg);
 
   const activeRating = hoveredRating || selectedRating;
+  const trimmedReviewUrl = googleReviewUrl.trim();
+
+  function showToast(msg: string) {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 4000);
+  }
 
   function handleSelectStar(star: number) {
     setSelectedRating(star);
     setErrorMsg(null);
     setSubmittedPrivate(false);
+    setSubmittedPublic(false);
+  }
 
-    if (star >= 4 && googleReviewUrl.trim()) {
-      setRedirectingGoogle(true);
-      setTimeout(() => {
-        window.location.href = googleReviewUrl.trim();
-      }, 650);
+  function handleChipTap(chip: string) {
+    setComment((prev) => {
+      const clean = prev.trim();
+      if (!clean) return chip;
+      if (clean.toLowerCase().includes(chip.toLowerCase())) return prev;
+      return `${clean} ${chip}`;
+    });
+  }
+
+  function copyTextSafely(text: string) {
+    if (!text) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        void navigator.clipboard.writeText(text).catch(() => {});
+        return;
+      }
+    } catch {
+      // Fall back to execCommand below
+    }
+
+    try {
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+    } catch {
+      // Silent fallback if clipboard is blocked
+    }
+  }
+
+  async function saveReviewToApi(rating: number, text: string) {
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        programId: program.id,
+        pass_id: passId,
+        location_id: locationId,
+        rating,
+        comment: text,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+      }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      throw new Error(data.error || "Could not save your review.");
+    }
+  }
+
+  async function handleCopyAndPostPublic() {
+    if (selectedRating <= 2) return;
+    setErrorMsg(null);
+    setIsSubmitting(true);
+
+    const trimmedComment = comment.trim();
+
+    // 1. Copy comment synchronously & open Google Review URL immediately on user gesture
+    if (trimmedComment) {
+      copyTextSafely(trimmedComment);
+    }
+
+    if (trimmedReviewUrl) {
+      window.open(trimmedReviewUrl, "_blank", "noopener,noreferrer");
+      showToast(
+        trimmedComment
+          ? "Copied! Just tap Paste & Post on Google Maps."
+          : "Opening Google Maps — thanks for your review!"
+      );
     } else {
-      setRedirectingGoogle(false);
+      showToast("Thanks for your feedback!");
+    }
+
+    // 2. Persist { pass_id, location_id, rating, comment } to Supabase customer_reviews
+    try {
+      await saveReviewToApi(selectedRating, trimmedComment);
+      setSubmittedPublic(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not save your review."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   async function handleSubmitPrivate(e: FormEvent) {
     e.preventDefault();
-    if (!feedback.trim()) {
-      setErrorMsg("Please share what we could have done better.");
+    const trimmedComment = comment.trim();
+    if (!trimmedComment) {
+      setErrorMsg("Please share how we can improve your next visit.");
       return;
     }
 
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          programId: program.id,
-          rating: selectedRating,
-          feedback: feedback.trim(),
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-        }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || "Could not submit feedback.");
-      }
+      await saveReviewToApi(selectedRating, trimmedComment);
       setSubmittedPrivate(true);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to send note.");
+      setErrorMsg(
+        err instanceof Error ? err.message : "Failed to send feedback."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -87,6 +179,15 @@ export function ReviewGateClient({
 
   return (
     <div className="min-h-screen bg-[#F7F6F2] text-zinc-950">
+      {toastMsg && (
+        <div
+          role="status"
+          className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-2xl bg-zinc-950 px-4 py-3 text-center text-xs font-semibold text-white shadow-xl"
+        >
+          {toastMsg}
+        </div>
+      )}
+
       {/* Brand Header */}
       <div
         className="px-4 pb-16 pt-10 text-center"
@@ -153,49 +254,100 @@ export function ReviewGateClient({
             </div>
           </div>
 
-          {/* 4 or 5 Stars -> Redirect to Google Reviews */}
-          {selectedRating >= 4 && (
-            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-              <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
-              <h3 className="mt-2 text-base font-bold text-emerald-950">
-                Thank you for the {selectedRating}-star rating!
-              </h3>
-              {googleReviewUrl.trim() ? (
-                <>
-                  <p className="mt-1 text-xs text-emerald-800">
-                    {redirectingGoogle
-                      ? "Taking you to Google Reviews now…"
-                      : "Share your kind words on Google to help our local shop grow."}
-                  </p>
-                  <a
-                    href={googleReviewUrl.trim()}
-                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800"
-                  >
-                    Continue to Google Reviews
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </>
-              ) : (
-                <p className="mt-1 text-xs text-emerald-800">
-                  We appreciate your support! See you on your next visit at{" "}
-                  {merchant.shop_name}.
+          {errorMsg && (
+            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* 3, 4, or 5 Stars -> Quick Chips + Copy & Post on Google Maps */}
+          {selectedRating > 2 && (
+            <div className="mt-6 space-y-4 border-t border-zinc-100 pt-5">
+              <div>
+                <h3 className="text-sm font-bold text-zinc-950">
+                  Thanks for the {selectedRating}-star rating!
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  {trimmedReviewUrl
+                    ? "Tap a quick tag or write a few words—we'll copy it so you can paste & post in one tap."
+                    : "Tap a quick tag or share a short note about your visit."}
                 </p>
+              </div>
+
+              {/* 1-Tap Quick-Fill Chips */}
+              <div className="flex flex-wrap gap-2">
+                {QUICK_FILL_CHIPS.map((chip) => {
+                  const selected = comment
+                    .toLowerCase()
+                    .includes(chip.toLowerCase());
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => handleChipTap(chip)}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        selected
+                          ? "border-zinc-950 bg-zinc-950 text-white"
+                          : "border-zinc-200 bg-[#F7F6F2] text-zinc-800 hover:border-zinc-400"
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <textarea
+                rows={3}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Write a quick comment (optional)..."
+                className="w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
+              />
+
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => void handleCopyAndPostPublic()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : trimmedReviewUrl ? (
+                  <Copy className="h-4 w-4" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                {trimmedReviewUrl
+                  ? "Copy & Post on Google Maps"
+                  : "Send Feedback"}
+              </button>
+
+              {submittedPublic && (
+                <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    {trimmedReviewUrl
+                      ? "Copied! Just tap Paste & Post on Google Maps."
+                      : "Thanks for your feedback!"}
+                  </span>
+                </div>
               )}
             </div>
           )}
 
-          {/* 1 to 3 Stars -> Private Feedback Form */}
-          {selectedRating >= 1 && selectedRating <= 3 && (
+          {/* 1 or 2 Stars -> Private Feedback Form */}
+          {selectedRating >= 1 && selectedRating <= 2 && (
             <div className="mt-6">
               {submittedPrivate ? (
                 <div className="rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-5 text-center">
                   <CheckCircle2 className="mx-auto h-7 w-7 text-zinc-900" />
                   <h3 className="mt-2 text-base font-bold text-zinc-950">
-                    Sent privately to {merchant.shop_name}
+                    Thank you for your feedback
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                    Thank you for letting the owner know directly so they can
-                    make your next visit better.
+                    Your note has been sent privately to {merchant.shop_name} so
+                    we can improve your next visit.
                   </p>
                 </div>
               ) : (
@@ -205,26 +357,19 @@ export function ReviewGateClient({
                 >
                   <div>
                     <h3 className="text-sm font-bold text-zinc-950">
-                      Sorry we didn&apos;t hit 5 stars
+                      How can we improve your next visit?
                     </h3>
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      Send a private note straight to the shop owner so we can
-                      fix it right away.
+                      Send a private note directly to the shop owner.
                     </p>
                   </div>
-
-                  {errorMsg && (
-                    <div className="rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                      {errorMsg}
-                    </div>
-                  )}
 
                   <textarea
                     rows={3}
                     required
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    placeholder="Tell us what happened during your visit..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="How can we improve your next visit?"
                     className="w-full resize-none rounded-2xl border border-zinc-200 bg-[#F7F6F2] p-3.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus:bg-white"
                   />
 
@@ -255,9 +400,23 @@ export function ReviewGateClient({
                     ) : (
                       <Send className="h-4 w-4" />
                     )}
-                    Send private feedback to owner
+                    Send Private Feedback
                   </button>
                 </form>
+              )}
+
+              {trimmedReviewUrl && (
+                <div className="mt-4 text-center">
+                  <a
+                    href={trimmedReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 underline underline-offset-2 hover:text-zinc-800"
+                  >
+                    Or leave a review on Google
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               )}
             </div>
           )}

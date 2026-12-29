@@ -7,6 +7,13 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
+import {
+  getLocationsForMerchant,
+  parseLocationMappingMetadata,
+  resolvePassLocationId,
+  resolveProgramLocationId,
+} from "@/lib/multistore";
+import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import { ReviewGateClient } from "@/components/ReviewGateClient";
 import type { LoyaltyProgram, Merchant } from "@/types/loyalty";
 
@@ -18,10 +25,13 @@ export const dynamic = "force-dynamic";
 
 export default async function ReviewGatePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ programId: string }>;
+  searchParams: Promise<{ passId?: string; locationId?: string }>;
 }) {
   const { programId } = await params;
+  const query = await searchParams;
 
   if (!isSupabaseConfigured()) {
     return (
@@ -85,18 +95,88 @@ export default async function ReviewGatePage({
   const program: LoyaltyProgram = {
     id: programRow.id,
     merchant_id: programRow.merchant_id,
+    location_id:
+      (programRow as { location_id?: string | null }).location_id ?? null,
     stamps_required: programRow.stamps_required,
     reward_title: programRow.reward_title,
     created_at: programRow.created_at,
   };
 
+  let rawUm: Record<string, unknown> = {};
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const { data: ownerRes } =
+        await createAdminClient().auth.admin.getUserById(program.merchant_id);
+      rawUm = (ownerRes?.user?.user_metadata ?? {}) as Record<string, unknown>;
+    } catch {
+      rawUm = {};
+    }
+  }
+
   const merchantMeta = await getMerchantMetadataByUserId(program.merchant_id);
+  const { locationProgramMap, passLocationMap } =
+    parseLocationMappingMetadata(rawUm);
+  const locations = await getLocationsForMerchant(program.merchant_id, rawUm);
+  const defaultLocationId =
+    locations.find((l) => l.is_default)?.id ?? locations[0]?.id ?? null;
+
+  const requestedPassId = query.passId?.trim() || null;
+  let passLocationId: string | null = null;
+  if (requestedPassId) {
+    const { data: passRow } = await dbClient
+      .from("customer_passes")
+      .select("id, location_id")
+      .eq("id", requestedPassId)
+      .eq("program_id", program.id)
+      .maybeSingle<{ id: string; location_id?: string | null }>();
+    if (passRow) {
+      passLocationId = passRow.location_id ?? null;
+    }
+  }
+
+  const programLocationId = resolveProgramLocationId(
+    program,
+    locationProgramMap,
+    defaultLocationId
+  );
+  const requestedLocId = query.locationId?.trim() || null;
+  const resolvedLocationId =
+    (requestedLocId && locations.some((l) => l.id === requestedLocId)
+      ? requestedLocId
+      : null) ??
+    (requestedPassId
+      ? resolvePassLocationId(
+          { id: requestedPassId, location_id: passLocationId },
+          programLocationId,
+          passLocationMap
+        )
+      : programLocationId);
+
+  const branchLocation = resolvedLocationId
+    ? locations.find((l) => l.id === resolvedLocationId)
+    : undefined;
+
+  const rawReviewInput =
+    branchLocation?.google_review_url?.trim() ||
+    merchantMeta.reviewSettings.googleReviewUrl?.trim() ||
+    "";
+
+  const resolvedGoogleReviewUrl = rawReviewInput
+    ? resolveReviewAndLocationInput(
+        rawReviewInput,
+        branchLocation?.address?.trim() ||
+          merchantMeta.reviewSettings.shopLocationQuery?.trim() ||
+          ""
+      ).googleReviewUrl.trim()
+    : "";
 
   return (
     <ReviewGateClient
       merchant={merchant}
       program={program}
-      googleReviewUrl={merchantMeta.reviewSettings.googleReviewUrl}
+      googleReviewUrl={resolvedGoogleReviewUrl}
+      locationId={resolvedLocationId}
+      passId={requestedPassId}
     />
   );
 }
