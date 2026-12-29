@@ -7,7 +7,10 @@ import {
 } from "@/lib/supabase/env";
 import {
   createLocationForMerchant,
+  getGeofenceMetaMap,
   getLocationsForMerchant,
+  isMissingGeofenceColumnError,
+  parseGeofenceCoords,
   parseMultiStoreConfig,
   resolveUserMerchantMembership,
   type StoreLocation,
@@ -120,6 +123,9 @@ export async function POST(request: Request) {
       address?: string;
       googleReviewUrl?: string;
       kioskPin?: string;
+      latitude?: number | string | null;
+      longitude?: number | string | null;
+      geofenceMessage?: string | null;
     };
 
     const result = await createLocationForMerchant(
@@ -129,6 +135,9 @@ export async function POST(request: Request) {
         address: body.address,
         googleReviewUrl: body.googleReviewUrl,
         kioskPin: body.kioskPin,
+        latitude: body.latitude,
+        longitude: body.longitude,
+        geofenceMessage: body.geofenceMessage,
       },
       multiStore.maxLocations
     );
@@ -193,6 +202,9 @@ export async function PATCH(request: Request) {
       address?: string;
       googleReviewUrl?: string;
       kioskPin?: string;
+      latitude?: number | string | null;
+      longitude?: number | string | null;
+      geofenceMessage?: string | null;
     };
 
     const locationId = body.locationId?.trim() ?? "";
@@ -226,23 +238,51 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const hasGeofenceFields =
+      body.latitude !== undefined ||
+      body.longitude !== undefined ||
+      body.geofenceMessage !== undefined;
+
+    let parsedGeo: ReturnType<typeof parseGeofenceCoords> | null = null;
+    if (hasGeofenceFields) {
+      parsedGeo = parseGeofenceCoords({
+        latitude: body.latitude,
+        longitude: body.longitude,
+        geofenceMessage: body.geofenceMessage,
+      });
+      if (parsedGeo.error) {
+        return NextResponse.json({ error: parsedGeo.error }, { status: 400 });
+      }
+    }
+
     const dbClient = isSupabaseAdminConfigured() ? createAdminClient() : supabase;
 
-    const patchFields: Record<string, unknown> = {};
+    const basePatchFields: Record<string, unknown> = {};
     if (typeof body.name === "string" && body.name.trim()) {
-      patchFields.name = body.name.trim();
+      basePatchFields.name = body.name.trim();
     }
     if (typeof body.address === "string") {
-      patchFields.address = body.address.trim() || null;
+      basePatchFields.address = body.address.trim() || null;
     }
     if (typeof body.googleReviewUrl === "string") {
-      patchFields.google_review_url = body.googleReviewUrl.trim() || null;
+      basePatchFields.google_review_url = body.googleReviewUrl.trim() || null;
     }
     if (cleanPin !== undefined) {
-      patchFields.kiosk_pin = cleanPin || null;
+      basePatchFields.kiosk_pin = cleanPin || null;
     }
 
-    const { data: updated, error: updateErr } = await dbClient
+    const patchFields: Record<string, unknown> = {
+      ...basePatchFields,
+      ...(parsedGeo
+        ? {
+            latitude: parsedGeo.latitude,
+            longitude: parsedGeo.longitude,
+            geofence_message: parsedGeo.geofenceMessage,
+          }
+        : {}),
+    };
+
+    let { data: updated, error: updateErr } = await dbClient
       .from("locations")
       .update(patchFields)
       .eq("id", locationId)
@@ -250,8 +290,71 @@ export async function PATCH(request: Request) {
       .select("*")
       .maybeSingle<StoreLocation>();
 
+    let usedGeofenceMetaFallback = false;
+    if (updateErr && isMissingGeofenceColumnError(updateErr)) {
+      usedGeofenceMetaFallback = true;
+      if (Object.keys(basePatchFields).length > 0) {
+        const retryRes = await dbClient
+          .from("locations")
+          .update(basePatchFields)
+          .eq("id", locationId)
+          .eq("merchant_id", merchantId)
+          .select("*")
+          .maybeSingle<StoreLocation>();
+        updated = retryRes.data;
+        updateErr = retryRes.error;
+      } else {
+        const fetchRes = await dbClient
+          .from("locations")
+          .select("*")
+          .eq("id", locationId)
+          .eq("merchant_id", merchantId)
+          .maybeSingle<StoreLocation>();
+        updated = fetchRes.data;
+        updateErr = fetchRes.error;
+      }
+    }
+
     if (!updateErr && updated) {
-      return NextResponse.json({ ok: true, location: updated });
+      if (parsedGeo && isSupabaseAdminConfigured()) {
+        try {
+          const admin = createAdminClient();
+          const { data: ownerRes } = await admin.auth.admin.getUserById(merchantId);
+          const um =
+            (ownerRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+            {};
+          const existingGeoMap = getGeofenceMetaMap(um);
+          if (usedGeofenceMetaFallback) {
+            existingGeoMap[locationId] = {
+              latitude: parsedGeo.latitude,
+              longitude: parsedGeo.longitude,
+              geofence_message: parsedGeo.geofenceMessage,
+            };
+          } else {
+            delete existingGeoMap[locationId];
+          }
+          await admin.auth.admin.updateUserById(merchantId, {
+            user_metadata: {
+              ...um,
+              location_geofence_map: existingGeoMap,
+            },
+          });
+        } catch {
+          // Non-fatal fallback sync
+        }
+      }
+
+      return NextResponse.json({
+        ok: true,
+        location: parsedGeo
+          ? {
+              ...updated,
+              latitude: parsedGeo.latitude,
+              longitude: parsedGeo.longitude,
+              geofence_message: parsedGeo.geofenceMessage,
+            }
+          : updated,
+      });
     }
 
     // Metadata fallback
@@ -280,6 +383,13 @@ export async function PATCH(request: Request) {
             : {}),
           ...(patchFields.kiosk_pin !== undefined
             ? { kiosk_pin: patchFields.kiosk_pin as string | null }
+            : {}),
+          ...(parsedGeo
+            ? {
+                latitude: parsedGeo.latitude,
+                longitude: parsedGeo.longitude,
+                geofence_message: parsedGeo.geofenceMessage,
+              }
             : {}),
         };
         return matched;

@@ -58,6 +58,9 @@ export function LocationsClient({
   const [address, setAddress] = useState("");
   const [googleReviewUrl, setGoogleReviewUrl] = useState("");
   const [kioskPin, setKioskPin] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [geofenceMessage, setGeofenceMessage] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [hitSlotLimit, setHitSlotLimit] = useState(false);
@@ -68,6 +71,9 @@ export function LocationsClient({
   const [editAddress, setEditAddress] = useState("");
   const [editReviewUrl, setEditReviewUrl] = useState("");
   const [editPin, setEditPin] = useState("");
+  const [editLatitude, setEditLatitude] = useState("");
+  const [editLongitude, setEditLongitude] = useState("");
+  const [editGeofenceMessage, setEditGeofenceMessage] = useState("");
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -122,6 +128,9 @@ export function LocationsClient({
           address: address.trim(),
           googleReviewUrl: googleReviewUrl.trim(),
           kioskPin: kioskPin.trim(),
+          latitude: latitude.trim() || null,
+          longitude: longitude.trim() || null,
+          geofenceMessage: geofenceMessage.trim() || null,
         }),
       });
       const data = (await res.json()) as {
@@ -141,6 +150,9 @@ export function LocationsClient({
       setAddress("");
       setGoogleReviewUrl("");
       setKioskPin("");
+      setLatitude("");
+      setLongitude("");
+      setGeofenceMessage("");
       setShowAddForm(false);
       flash(`Branch "${data.location.name}" (${data.location.store_code}) added`);
       router.refresh();
@@ -157,6 +169,9 @@ export function LocationsClient({
     setEditAddress(loc.address ?? "");
     setEditReviewUrl(loc.google_review_url ?? "");
     setEditPin(loc.kiosk_pin ?? "");
+    setEditLatitude(loc.latitude != null ? String(loc.latitude) : "");
+    setEditLongitude(loc.longitude != null ? String(loc.longitude) : "");
+    setEditGeofenceMessage(loc.geofence_message ?? "");
   }
 
   async function handleSaveEdit(e: FormEvent) {
@@ -173,6 +188,9 @@ export function LocationsClient({
           address: editAddress.trim(),
           googleReviewUrl: editReviewUrl.trim(),
           kioskPin: editPin.trim(),
+          latitude: editLatitude.trim() || null,
+          longitude: editLongitude.trim() || null,
+          geofenceMessage: editGeofenceMessage.trim() || null,
         }),
       });
       const data = (await res.json()) as {
@@ -323,6 +341,59 @@ export function LocationsClient({
                 className="mt-1.5 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 font-mono text-sm tracking-widest outline-none focus:border-zinc-950"
               />
             </div>
+
+            <div className="sm:col-span-2 rounded-2xl border border-black/10 bg-white/75 p-3.5 space-y-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                  Wallet Geofencing (Optional Nearby Lock-Screen Alerts)
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-500">
+                  Open Google Maps → long-press your shop pin → copy the two
+                  numbers.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                    Latitude
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={latitude}
+                    onChange={(e) => setLatitude(e.target.value)}
+                    placeholder="e.g. 13.2957"
+                    className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                    Longitude
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={longitude}
+                    onChange={(e) => setLongitude(e.target.value)}
+                    placeholder="e.g. 77.5364"
+                    className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                  Nearby Alert Text (Apple Wallet)
+                </label>
+                <input
+                  type="text"
+                  maxLength={180}
+                  value={geofenceMessage}
+                  onChange={(e) => setGeofenceMessage(e.target.value)}
+                  placeholder="You're near our store! Tap to collect a stamp."
+                  className="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2 text-sm outline-none focus:border-zinc-950"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex justify-end">
@@ -455,6 +526,13 @@ export function LocationsClient({
                       Review link not set
                     </span>
                   )}
+
+                  {loc.latitude != null && loc.longitude != null && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                      <MapPin className="h-3 w-3 text-amber-600" />
+                      Geofence active
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -555,6 +633,59 @@ export function LocationsClient({
                   placeholder="Leave blank to use main PIN"
                   className="mt-1 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-sm tracking-widest outline-none focus:border-zinc-950 focus:bg-white"
                 />
+              </div>
+
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-3 space-y-2.5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                    Wallet Geofencing (Optional)
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                    Open Google Maps → long-press your shop pin → copy the two
+                    numbers.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                      Latitude
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={editLatitude}
+                      onChange={(e) => setEditLatitude(e.target.value)}
+                      placeholder="e.g. 13.2957"
+                      className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                      Longitude
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={editLongitude}
+                      onChange={(e) => setEditLongitude(e.target.value)}
+                      placeholder="e.g. 77.5364"
+                      className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-zinc-950"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+                    Nearby Alert Text (Apple Wallet)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={180}
+                    value={editGeofenceMessage}
+                    onChange={(e) => setEditGeofenceMessage(e.target.value)}
+                    placeholder="You're near our store! Tap to collect a stamp."
+                    className="mt-1 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-950"
+                  />
+                </div>
               </div>
 
               <button

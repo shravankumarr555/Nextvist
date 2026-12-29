@@ -9,6 +9,12 @@ import {
   type GoogleWalletApiResult,
 } from "@/lib/google-wallet";
 
+export interface WalletGeofenceLocation {
+  latitude: number;
+  longitude: number;
+  relevantText?: string;
+}
+
 export interface WalletPassPayload {
   passId: string;
   programId: string;
@@ -21,6 +27,7 @@ export interface WalletPassPayload {
   stampsRequired: number;
   rewardTitle: string;
   googleReviewUrl?: string | null;
+  geofenceLocations?: WalletGeofenceLocation[];
   action?: "create" | "stamp" | "redeem" | "broadcast";
   customChangeMessage?: string;
 }
@@ -149,6 +156,25 @@ function buildWalletWalletPassBody(
       }
     : undefined;
 
+  const geofenceEntries = (payload.geofenceLocations ?? [])
+    .filter(
+      (loc) => Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude)
+    )
+    .slice(0, 10);
+
+  const appleLocations = geofenceEntries.map((loc) => ({
+    latitude: loc.latitude,
+    longitude: loc.longitude,
+    relevantText:
+      loc.relevantText?.trim() ||
+      `You're near ${payload.shopName}! Tap to collect a stamp.`,
+  }));
+
+  const googleMerchantLocations = geofenceEntries.map((loc) => ({
+    latitude: loc.latitude,
+    longitude: loc.longitude,
+  }));
+
   return {
     barcodeValue: payload.passId,
     barcodeFormat: "QR",
@@ -159,6 +185,10 @@ function buildWalletWalletPassBody(
     credentials: "platform",
     primaryFields,
     secondaryFields,
+    ...(appleLocations.length > 0 ? { locations: appleLocations } : {}),
+    ...(googleMerchantLocations.length > 0
+      ? { merchantLocations: googleMerchantLocations }
+      : {}),
     ...(backFields.length > 0 ? { backFields } : {}),
     ...(linksModuleData ? { linksModuleData } : {}),
     ...(changeMessage ? { changeMessage } : {}),
@@ -422,6 +452,7 @@ export async function updateWalletPass(
         stampsRequired: payload.stampsRequired,
         rewardTitle: payload.rewardTitle,
         googleReviewUrl: payload.googleReviewUrl,
+        geofenceLocations: payload.geofenceLocations,
       });
     }
 

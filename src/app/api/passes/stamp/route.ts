@@ -7,6 +7,7 @@ import {
   parseUserMetadata,
 } from "@/lib/merchant-data";
 import {
+  buildBranchGeofenceLocations,
   getLocationsForMerchant,
   parseLocationMappingMetadata,
   resolvePassLocationId,
@@ -307,6 +308,12 @@ export async function POST(request: Request) {
       // Table may not exist yet
     }
 
+    const geofenceLocations = buildBranchGeofenceLocations(
+      locations,
+      merchant.shop_name,
+      stampLocationId
+    );
+
     let wallet;
     try {
       wallet = await updateWalletPass(updatedPass.wallet_pass_id, {
@@ -321,6 +328,7 @@ export async function POST(request: Request) {
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
         googleReviewUrl: resolvedReviewUrl || null,
+        geofenceLocations,
         action: "stamp",
       });
 

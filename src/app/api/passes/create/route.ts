@@ -7,6 +7,7 @@ import {
 } from "@/lib/supabase/env";
 import { getMerchantMetadataByUserId } from "@/lib/merchant-data";
 import {
+  buildBranchGeofenceLocations,
   getLocationsForMerchant,
   isMissingLocationColumnError,
   parseLocationMappingMetadata,
@@ -184,6 +185,12 @@ export async function POST(request: Request) {
       }
     }
 
+    const geofenceLocations = buildBranchGeofenceLocations(
+      locations,
+      merchant.shop_name,
+      branchLocationId
+    );
+
     let wallet;
     try {
       wallet = await createWalletPass({
@@ -198,6 +205,7 @@ export async function POST(request: Request) {
         stampsRequired: program.stamps_required,
         rewardTitle: program.reward_title,
         googleReviewUrl: resolvedReviewUrl || null,
+        geofenceLocations,
         action: "create",
       });
     } catch (walletErr) {
@@ -237,6 +245,7 @@ export async function POST(request: Request) {
             stampsRequired: program.stamps_required,
             rewardTitle: program.reward_title,
             googleReviewUrl: resolvedReviewUrl || null,
+            geofenceLocations,
             action: "stamp",
             customChangeMessage: `${customerName} joined using your invite link! +${bonusStamps} bonus stamp added at ${merchant.shop_name}.`,
           });

@@ -285,6 +285,11 @@ export async function patchGoogleWalletObject(params: {
   stampsRequired: number;
   rewardTitle: string;
   googleReviewUrl?: string | null;
+  geofenceLocations?: {
+    latitude: number;
+    longitude: number;
+    relevantText?: string;
+  }[];
   objectType?: GoogleWalletObjectType;
 }): Promise<GoogleWalletApiResult> {
   const creds = getGoogleWalletConfig();
@@ -322,6 +327,16 @@ export async function patchGoogleWalletObject(params: {
         }
       : {};
 
+    const merchantLocations = (params.geofenceLocations ?? [])
+      .filter(
+        (loc) => Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude)
+      )
+      .slice(0, 10)
+      .map((loc) => ({
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+      }));
+
     const patchBody =
       objectType === "genericObject"
         ? {
@@ -333,6 +348,7 @@ export async function patchGoogleWalletObject(params: {
                 body: `${stampLabel} (${params.rewardTitle})`,
               },
             ],
+            ...(merchantLocations.length > 0 ? { merchantLocations } : {}),
             ...linksModuleData,
           }
         : {
@@ -350,6 +366,7 @@ export async function patchGoogleWalletObject(params: {
                 body: params.rewardTitle,
               },
             ],
+            ...(merchantLocations.length > 0 ? { merchantLocations } : {}),
             ...linksModuleData,
           };
 

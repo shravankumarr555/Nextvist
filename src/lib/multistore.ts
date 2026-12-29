@@ -24,8 +24,184 @@ export interface StoreLocation {
   address: string | null;
   google_review_url: string | null;
   kiosk_pin: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  geofence_message?: string | null;
   is_default: boolean;
   created_at: string;
+}
+
+export interface WalletGeofenceLocation {
+  latitude: number;
+  longitude: number;
+  relevantText?: string;
+}
+
+export interface GeofenceMetadataEntry {
+  latitude: number | null;
+  longitude: number | null;
+  geofence_message: string | null;
+}
+
+export function parseGeofenceCoords(input: {
+  latitude?: unknown;
+  longitude?: unknown;
+  geofenceMessage?: unknown;
+}): {
+  latitude: number | null;
+  longitude: number | null;
+  geofenceMessage: string | null;
+  error?: string;
+} {
+  const rawLat =
+    typeof input.latitude === "number"
+      ? String(input.latitude)
+      : typeof input.latitude === "string"
+        ? input.latitude.trim()
+        : "";
+  const rawLng =
+    typeof input.longitude === "number"
+      ? String(input.longitude)
+      : typeof input.longitude === "string"
+        ? input.longitude.trim()
+        : "";
+  const geofenceMessage =
+    typeof input.geofenceMessage === "string"
+      ? input.geofenceMessage.trim().slice(0, 180) || null
+      : null;
+
+  if (!rawLat && !rawLng) {
+    return { latitude: null, longitude: null, geofenceMessage };
+  }
+
+  if (!rawLat || !rawLng) {
+    return {
+      latitude: null,
+      longitude: null,
+      geofenceMessage,
+      error:
+        "Please enter both latitude and longitude coordinates, or leave both blank.",
+    };
+  }
+
+  const lat = Number(rawLat);
+  const lng = Number(rawLng);
+
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return {
+      latitude: null,
+      longitude: null,
+      geofenceMessage,
+      error: "Latitude must be a valid number between -90 and 90.",
+    };
+  }
+
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return {
+      latitude: null,
+      longitude: null,
+      geofenceMessage,
+      error: "Longitude must be a valid number between -180 and 180.",
+    };
+  }
+
+  return {
+    latitude: Number(lat.toFixed(6)),
+    longitude: Number(lng.toFixed(6)),
+    geofenceMessage,
+  };
+}
+
+export function isMissingGeofenceColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = (err.code ?? "").toUpperCase();
+  const msg = (err.message ?? "").toLowerCase();
+  return (
+    code === "42703" ||
+    code === "PGRST204" ||
+    ((msg.includes("latitude") ||
+      msg.includes("longitude") ||
+      msg.includes("geofence_message")) &&
+      (msg.includes("does not exist") || msg.includes("could not find")))
+  );
+}
+
+export function getGeofenceMetaMap(
+  rawUm: Record<string, unknown> | null | undefined
+): Record<string, GeofenceMetadataEntry> {
+  const raw = rawUm?.location_geofence_map;
+  if (!raw || typeof raw !== "object") return {};
+  const map: Record<string, GeofenceMetadataEntry> = {};
+  for (const [id, entry] of Object.entries(raw)) {
+    if (!entry || typeof entry !== "object") continue;
+    const rec = entry as Record<string, unknown>;
+    const lat =
+      typeof rec.latitude === "number" && Number.isFinite(rec.latitude)
+        ? rec.latitude
+        : null;
+    const lng =
+      typeof rec.longitude === "number" && Number.isFinite(rec.longitude)
+        ? rec.longitude
+        : null;
+    const msg =
+      typeof rec.geofence_message === "string" && rec.geofence_message.trim()
+        ? rec.geofence_message.trim()
+        : null;
+    map[id] = { latitude: lat, longitude: lng, geofence_message: msg };
+  }
+  return map;
+}
+
+export function buildBranchGeofenceLocations(
+  locations: StoreLocation[],
+  shopName: string,
+  preferredLocationId?: string | null
+): WalletGeofenceLocation[] {
+  const ordered = [...locations].sort((a, b) => {
+    if (preferredLocationId) {
+      if (a.id === preferredLocationId && b.id !== preferredLocationId) return -1;
+      if (b.id === preferredLocationId && a.id !== preferredLocationId) return 1;
+    }
+    if (a.is_default && !b.is_default) return -1;
+    if (b.is_default && !a.is_default) return 1;
+    return 0;
+  });
+
+  const seen = new Set<string>();
+  const result: WalletGeofenceLocation[] = [];
+
+  for (const loc of ordered) {
+    const lat = loc.latitude != null ? Number(loc.latitude) : NaN;
+    const lng = loc.longitude != null ? Number(loc.longitude) : NaN;
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      continue;
+    }
+
+    const key = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    result.push({
+      latitude: lat,
+      longitude: lng,
+      relevantText:
+        loc.geofence_message?.trim() ||
+        `You're near ${shopName}! Tap to collect a stamp.`,
+    });
+
+    if (result.length >= 10) break;
+  }
+
+  return result;
 }
 
 export interface StoreMember {
@@ -110,6 +286,18 @@ export async function getLocationsForMerchant(
     ? createAdminClient()
     : await createSafeClient();
 
+  let um = fallbackUm ?? null;
+  if (!um && isSupabaseAdminConfigured()) {
+    try {
+      const { data: userRes } =
+        await createAdminClient().auth.admin.getUserById(merchantId);
+      um = (userRes?.user?.user_metadata as Record<string, unknown> | undefined) ?? null;
+    } catch {
+      um = null;
+    }
+  }
+  const geofenceMap = getGeofenceMetaMap(um);
+
   if (dbClient) {
     const { data, error } = await dbClient
       .from("locations")
@@ -120,7 +308,17 @@ export async function getLocationsForMerchant(
 
     if (!error && Array.isArray(data)) {
       if (data.length > 0) {
-        return data as StoreLocation[];
+        return (data as StoreLocation[]).map((loc) => {
+          const metaEntry = geofenceMap[loc.id];
+          if (!metaEntry) return loc;
+          return {
+            ...loc,
+            latitude: loc.latitude ?? metaEntry.latitude,
+            longitude: loc.longitude ?? metaEntry.longitude,
+            geofence_message:
+              loc.geofence_message ?? metaEntry.geofence_message,
+          };
+        });
       }
 
       // Auto-create default "Main Store" location row for existing single-store merchants
@@ -142,18 +340,6 @@ export async function getLocationsForMerchant(
       if (!insertErr && inserted) {
         return [inserted];
       }
-    }
-  }
-
-  // Fallback to user_metadata.locations_list if SQL table doesn't exist yet
-  let um = fallbackUm ?? null;
-  if (!um && isSupabaseAdminConfigured()) {
-    try {
-      const { data: userRes } =
-        await createAdminClient().auth.admin.getUserById(merchantId);
-      um = (userRes?.user?.user_metadata as Record<string, unknown> | undefined) ?? null;
-    } catch {
-      um = null;
     }
   }
 
@@ -404,6 +590,9 @@ export async function createLocationForMerchant(
     address?: string;
     googleReviewUrl?: string;
     kioskPin?: string;
+    latitude?: unknown;
+    longitude?: unknown;
+    geofenceMessage?: unknown;
   },
   maxLocations: number
 ): Promise<{ location?: StoreLocation; error?: string; status?: number }> {
@@ -415,6 +604,15 @@ export async function createLocationForMerchant(
   const cleanPin = (input.kioskPin ?? "").replace(/\D/g, "").slice(0, 4);
   if (input.kioskPin && cleanPin.length !== 4) {
     return { error: "Branch Kiosk PIN must be 4 digits.", status: 400 };
+  }
+
+  const parsedGeo = parseGeofenceCoords({
+    latitude: input.latitude,
+    longitude: input.longitude,
+    geofenceMessage: input.geofenceMessage,
+  });
+  if (parsedGeo.error) {
+    return { error: parsedGeo.error, status: 400 };
   }
 
   const dbClient = isSupabaseAdminConfigured()
@@ -441,11 +639,14 @@ export async function createLocationForMerchant(
     address: input.address?.trim() || null,
     google_review_url: input.googleReviewUrl?.trim() || null,
     kiosk_pin: cleanPin.length === 4 ? cleanPin : null,
+    latitude: parsedGeo.latitude,
+    longitude: parsedGeo.longitude,
+    geofence_message: parsedGeo.geofenceMessage,
     is_default: currentLocations.length === 0,
     created_at: new Date().toISOString(),
   };
 
-  const { data: inserted, error: insertErr } = await dbClient
+  let { data: inserted, error: insertErr } = await dbClient
     .from("locations")
     .insert({
       id: newLocation.id,
@@ -455,14 +656,78 @@ export async function createLocationForMerchant(
       address: newLocation.address,
       google_review_url: newLocation.google_review_url,
       kiosk_pin: newLocation.kiosk_pin,
+      latitude: newLocation.latitude,
+      longitude: newLocation.longitude,
+      geofence_message: newLocation.geofence_message,
       is_default: newLocation.is_default,
     })
     .select("*")
     .single<StoreLocation>();
 
+  let usedGeofenceMetaFallback = false;
+  if (insertErr && isMissingGeofenceColumnError(insertErr)) {
+    usedGeofenceMetaFallback = true;
+    const retryRes = await dbClient
+      .from("locations")
+      .insert({
+        id: newLocation.id,
+        merchant_id: merchantId,
+        store_code: newLocation.store_code,
+        name: newLocation.name,
+        address: newLocation.address,
+        google_review_url: newLocation.google_review_url,
+        kiosk_pin: newLocation.kiosk_pin,
+        is_default: newLocation.is_default,
+      })
+      .select("*")
+      .single<StoreLocation>();
+    inserted = retryRes.data;
+    insertErr = retryRes.error;
+  }
+
   if (!insertErr && inserted) {
+    if (
+      usedGeofenceMetaFallback &&
+      isSupabaseAdminConfigured() &&
+      (newLocation.latitude != null ||
+        newLocation.longitude != null ||
+        newLocation.geofence_message)
+    ) {
+      try {
+        const admin = createAdminClient();
+        const { data: userRes } = await admin.auth.admin.getUserById(merchantId);
+        const um =
+          (userRes?.user?.user_metadata as Record<string, unknown> | undefined) ??
+          {};
+        const existingGeoMap = getGeofenceMetaMap(um);
+        await admin.auth.admin.updateUserById(merchantId, {
+          user_metadata: {
+            ...um,
+            location_geofence_map: {
+              ...existingGeoMap,
+              [inserted.id]: {
+                latitude: newLocation.latitude ?? null,
+                longitude: newLocation.longitude ?? null,
+                geofence_message: newLocation.geofence_message ?? null,
+              },
+            },
+          },
+        });
+      } catch {
+        // Non-fatal fallback
+      }
+    }
     await createBranchProgramForLocation(merchantId, inserted.id);
-    return { location: inserted, status: 201 };
+    return {
+      location: {
+        ...inserted,
+        latitude: inserted.latitude ?? newLocation.latitude ?? null,
+        longitude: inserted.longitude ?? newLocation.longitude ?? null,
+        geofence_message:
+          inserted.geofence_message ?? newLocation.geofence_message ?? null,
+      },
+      status: 201,
+    };
   }
 
   // Fallback to user_metadata.locations_list if SQL table doesn't exist yet

@@ -19,6 +19,7 @@ import {
 } from "@/lib/merchant-data";
 import { resolveReviewAndLocationInput } from "@/lib/reviews";
 import {
+  buildBranchGeofenceLocations,
   getLocationsForMerchant,
   parseLocationMappingMetadata,
   parseMultiStoreConfig,
@@ -246,6 +247,18 @@ export async function POST(request: Request) {
         }
 
         try {
+          const passBranchId =
+            resolvePassLocationId(
+              currentPass,
+              progLocById.get(currentPass.program_id) ?? null,
+              passLocationMap
+            ) ?? activeLocationId;
+          const geofenceLocations = buildBranchGeofenceLocations(
+            locations,
+            merchant.shop_name,
+            passBranchId
+          );
+
           const result = await updateWalletPass(currentPass.wallet_pass_id, {
             passId: currentPass.id,
             programId: program.id,
@@ -258,6 +271,7 @@ export async function POST(request: Request) {
             stampsRequired: program.stamps_required,
             rewardTitle: program.reward_title,
             googleReviewUrl: resolvedReviewUrl || null,
+            geofenceLocations,
             action: "broadcast",
             customChangeMessage: changeMessage,
           });
