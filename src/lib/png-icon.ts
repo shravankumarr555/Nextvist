@@ -193,6 +193,38 @@ function isPixelInGlyph(
   return false;
 }
 
+export async function encodeRgbaScanlinesPng(
+  raw: Uint8Array,
+  width: number,
+  height: number
+): Promise<Uint8Array> {
+  const ihdr = new Uint8Array(13);
+  const ihdrView = new DataView(ihdr.buffer);
+  ihdrView.setUint32(0, width, false);
+  ihdrView.setUint32(4, height, false);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+
+  const compressed = await deflateZlib(raw);
+  const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const ihdrChunk = makePngChunk("IHDR", ihdr);
+  const idatChunk = makePngChunk("IDAT", compressed);
+  const iendChunk = makePngChunk("IEND", new Uint8Array(0));
+
+  const total =
+    signature.length + ihdrChunk.length + idatChunk.length + iendChunk.length;
+  const png = new Uint8Array(total);
+  let pos = 0;
+  for (const part of [signature, ihdrChunk, idatChunk, iendChunk]) {
+    png.set(part, pos);
+    pos += part.length;
+  }
+  return png;
+}
+
 export async function generateMonogramPng(
   text: string,
   bgHex: string,
@@ -232,29 +264,5 @@ export async function generateMonogramPng(
     }
   }
 
-  const ihdr = new Uint8Array(13);
-  const ihdrView = new DataView(ihdr.buffer);
-  ihdrView.setUint32(0, size, false);
-  ihdrView.setUint32(4, size, false);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
-
-  const compressed = await deflateZlib(raw);
-  const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-  const ihdrChunk = makePngChunk("IHDR", ihdr);
-  const idatChunk = makePngChunk("IDAT", compressed);
-  const iendChunk = makePngChunk("IEND", new Uint8Array(0));
-
-  const total =
-    signature.length + ihdrChunk.length + idatChunk.length + iendChunk.length;
-  const png = new Uint8Array(total);
-  let pos = 0;
-  for (const part of [signature, ihdrChunk, idatChunk, iendChunk]) {
-    png.set(part, pos);
-    pos += part.length;
-  }
-  return png;
+  return encodeRgbaScanlinesPng(raw, size, size);
 }

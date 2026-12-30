@@ -1,9 +1,13 @@
 import type { WalletPassResult } from "@/types/loyalty";
 import { getRuntimeEnvVar } from "@/lib/supabase/env";
 import {
+  buildGoogleWalletHeroUrl,
+  createDirectGoogleWalletPass,
   getGoogleWalletConfig,
   isGoogleWalletDirectConfigured,
   patchGoogleWalletObject,
+  resolveGoogleWalletBrandColor,
+  resolveGoogleWalletLogoUrl,
   resolveGoogleWalletResourceId,
   sendGoogleWalletAddMessage,
   type GoogleWalletApiResult,
@@ -98,9 +102,33 @@ function buildMockWalletResult(
   };
 }
 
+function mapHexToWalletPreset(
+  hex: string
+): "dark" | "blue" | "green" | "red" | "purple" | "orange" {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return "blue";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max - min < 22) {
+    return max > 180 ? "blue" : "dark";
+  }
+  if (g >= r && g >= b) return "green";
+  if (b >= r && b >= g) return "blue";
+  if (r > g && r > b) {
+    if (b > g + 25) return "purple";
+    if (g > 75 && b < 80) return "orange";
+    return "red";
+  }
+  return "blue";
+}
+
 function buildWalletWalletPassBody(
   payload: WalletPassPayload,
-  changeMessage?: string
+  changeMessage?: string,
+  includeRichAssets = true
 ) {
   const stampValue = `${payload.currentStamps} / ${payload.stampsRequired} Stamps`;
   const isBroadcast = payload.action === "broadcast";
@@ -175,13 +203,62 @@ function buildWalletWalletPassBody(
     longitude: loc.longitude,
   }));
 
+  const brandHex = resolveGoogleWalletBrandColor(payload.brandColor);
+  const colorPreset = mapHexToWalletPreset(brandHex);
+  const logoUri = resolveGoogleWalletLogoUrl({
+    shopName: payload.shopName,
+    brandColor: brandHex,
+    logoUrl: payload.logoUrl,
+  });
+  const heroUri = buildGoogleWalletHeroUrl({
+    currentStamps: payload.currentStamps,
+    stampsRequired: payload.stampsRequired,
+    brandColor: brandHex,
+    rewardTitle: payload.rewardTitle,
+  });
+
   return {
     barcodeValue: payload.passId,
     barcodeFormat: "QR",
     title: payload.shopName,
     logoText: payload.shopName,
     organizationName: payload.shopName,
-    colorPreset: "dark",
+    colorPreset,
+    ...(includeRichAssets
+      ? {
+          color: brandHex,
+          hexBackgroundColor: brandHex,
+          logoURL: logoUri,
+          stripURL: heroUri,
+          programLogo: {
+            sourceUri: { uri: logoUri },
+            contentDescription: {
+              defaultValue: {
+                language: "en-US",
+                value: `${payload.shopName} logo`,
+              },
+            },
+          },
+          logo: {
+            sourceUri: { uri: logoUri },
+            contentDescription: {
+              defaultValue: {
+                language: "en-US",
+                value: `${payload.shopName} logo`,
+              },
+            },
+          },
+          heroImage: {
+            sourceUri: { uri: heroUri },
+            contentDescription: {
+              defaultValue: {
+                language: "en-US",
+                value: `${payload.currentStamps} of ${payload.stampsRequired} stamps`,
+              },
+            },
+          },
+        }
+      : {}),
     credentials: "platform",
     primaryFields,
     secondaryFields,
@@ -196,33 +273,82 @@ function buildWalletWalletPassBody(
 }
 
 /**
- * Issues a new Apple Wallet + Google Wallet pass via WalletWallet (or mock pass in MOCK_WALLET_MODE).
+ * Issues a new Apple Wallet + Google Wallet pass via WalletWallet (or Direct Google Wallet / mock pass).
  */
 export async function createWalletPass(
   payload: WalletPassPayload
 ): Promise<WalletPassResult> {
   const now = new Date().toISOString();
+  const mockMode = isMockWalletMode();
+  const directGoogleCreds = getGoogleWalletConfig();
 
-  if (isMockWalletMode()) {
+  if (mockMode && !directGoogleCreds) {
     console.warn(
       `[WalletAPI] MOCK_WALLET_MODE=true -> skipping live createWalletPass for passId=${payload.passId}`
     );
     return buildMockWalletResult(payload.passId);
   }
 
+  if (mockMode && directGoogleCreds) {
+    const directRes = await createDirectGoogleWalletPass({
+      passId: payload.passId,
+      programId: payload.programId,
+      shopName: payload.shopName,
+      brandColor: payload.brandColor,
+      logoUrl: payload.logoUrl,
+      customerName: payload.customerName,
+      currentStamps: payload.currentStamps,
+      stampsRequired: payload.stampsRequired,
+      rewardTitle: payload.rewardTitle,
+      googleReviewUrl: payload.googleReviewUrl,
+      geofenceLocations: payload.geofenceLocations,
+    });
+    if (!directRes.ok) {
+      throw new Error(directRes.error || "Google Wallet create failed.");
+    }
+    return {
+      walletPassId: directRes.resourceId,
+      serialNumber: directRes.resourceId,
+      appleWalletUrl: `/api/passes/${encodeURIComponent(payload.passId)}/pkpass`,
+      googleWalletUrl: directRes.googleSaveUrl,
+      googleSaveUrl: directRes.googleSaveUrl,
+      applePass: null,
+      shareUrl: directRes.googleSaveUrl,
+      isMock: false,
+      provider: "google_wallet",
+      updatedAt: now,
+      synced: true,
+      syncStatus: directRes.status,
+    };
+  }
+
   const { apiKey, baseUrl } = getWalletWalletConfig();
   const endpoint = `${baseUrl}/api/passes`;
 
-  const response = await fetch(endpoint, {
+  let response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify(buildWalletWalletPassBody(payload)),
+    body: JSON.stringify(buildWalletWalletPassBody(payload, undefined, true)),
   });
 
-  const rawBody = await response.text().catch(() => "");
+  let rawBody = await response.text().catch(() => "");
+  if (response.status === 400) {
+    console.warn(
+      `[WalletWallet] POST ${endpoint} returned 400 with rich branding fields, retrying with base preset payload: ${rawBody}`
+    );
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(buildWalletWalletPassBody(payload, undefined, false)),
+    });
+    rawBody = await response.text().catch(() => "");
+  }
   if (!response.ok) {
     console.error(
       `[WalletWallet] POST ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
@@ -387,21 +513,40 @@ export async function updateWalletPass(
     }
 
     const endpoint = `${baseUrl}/api/passes/${encodeURIComponent(activeSerial)}`;
-    const response = await fetch(endpoint, {
+    let response = await fetch(endpoint, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        ...buildWalletWalletPassBody(payload, changeMessage),
+        ...buildWalletWalletPassBody(payload, changeMessage, true),
         notifyPreference: "notifyOnUpdate",
         messageType: "TEXT_AND_NOTIFY",
         message_type: "TEXT_AND_NOTIFY",
       }),
     });
 
-    const rawBody = await response.text().catch(() => "");
+    let rawBody = await response.text().catch(() => "");
+    if (response.status === 400) {
+      console.warn(
+        `[WalletWallet] PUT ${endpoint} returned 400 with rich branding fields, retrying with base preset payload: ${rawBody}`
+      );
+      response = await fetch(endpoint, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          ...buildWalletWalletPassBody(payload, changeMessage, false),
+          notifyPreference: "notifyOnUpdate",
+          messageType: "TEXT_AND_NOTIFY",
+          message_type: "TEXT_AND_NOTIFY",
+        }),
+      });
+      rawBody = await response.text().catch(() => "");
+    }
     if (!response.ok) {
       console.error(
         `[WalletWallet] PUT ${endpoint} -> HTTP ${response.status} | body=${rawBody}`
@@ -444,13 +589,17 @@ export async function updateWalletPass(
       payload.passId
     );
 
-    // Patch pass fields with notifyPreference: "notifyOnUpdate" when stamps/reward state changed
+    // Patch pass fields with notifyPreference: "notifyOnUpdate" and updated heroImage when stamps/reward state changed
     if (payload.action !== "broadcast") {
       await patchGoogleWalletObject({
         resourceId,
         currentStamps: payload.currentStamps,
         stampsRequired: payload.stampsRequired,
         rewardTitle: payload.rewardTitle,
+        programId: payload.programId,
+        shopName: payload.shopName,
+        brandColor: payload.brandColor,
+        logoUrl: payload.logoUrl,
         googleReviewUrl: payload.googleReviewUrl,
         geofenceLocations: payload.geofenceLocations,
       });
